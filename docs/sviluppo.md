@@ -1,0 +1,65 @@
+# Come sviluppare il gioco
+
+Il gioco cresce a tappe. Ogni tappa finisce con qualcosa che si può giocare, così puoi provarla e decidere se cambiare strada prima di andare avanti.
+
+## Dove siamo
+
+Funzionano: le due visuali, la colonia che vive mentre esplori, cinque specie di ragni, una reliquia, la seconda epoca con tre vie, le ondate sempre più grandi, computer e telefono. Mancano: una vittoria, il resto delle caverne, i salvataggi e la musica.
+
+## Tappa 1. Una partita che si può vincere
+
+È la più importante: oggi si può solo perdere. Finché manca un finale non si capisce se il gioco diverte dall'inizio alla fine.
+
+- La Matriarca combatte: genera piccoli, sputa acido, si ferisce colpendo gli occhi quando urla.
+- Schermata di vittoria con durata, ondate respinte e via scelta.
+- Tempo di gioco previsto: 10 minuti.
+
+Fatta quando una persona che non conosce il gioco arriva in fondo da sola.
+
+## Tappa 2. Il circolo completo
+
+- Seconda reliquia, il rampino: raggiunge le piattaforme alte e apre una nuova zona della grotta.
+- Terza reliquia, la tuta stagna: permette di camminare nell'acido.
+- Terza epoca, con un edificio e una truppa diversi per ogni via.
+- Salvataggio nel browser: si riprende da dove si era rimasti.
+
+Fatta quando una partita dura 20-30 minuti e le tre vie si giocano in modo diverso.
+
+## Tappa 3. Più specie, più scelte
+
+Nuovi ragni, uno alla volta, ognuno con un modo diverso di mettere in difficoltà:
+
+- **Tessitrice**: lancia ragnatele che rallentano, spinge a muoversi prima di sparare.
+- **Scavatore**: sparisce sotto terra ed esce alle spalle, si riconosce dalla polvere.
+- **Mimetico**: quasi invisibile finché resta fermo, lo tradiscono gli occhi.
+- **Portascudo**: protegge gli altri, si colpisce solo di fianco.
+
+In superficie: una seconda risorsa ricavata dai ragni abbattuti, tecnologie da scegliere, altri nidi da distruggere.
+
+## Tappa 4. Atmosfera e comodità
+
+- Musica che cresce quando il pericolo si avvicina.
+- Pausa, volume, sensibilità del mouse, qualità grafica.
+- Una guida iniziale dentro il gioco, un comando alla volta.
+
+## Tappa 5. Prova con altre persone e versione 1.0
+
+- Manda il link a cinque persone e guarda dove si fermano, dove muoiono, quando smettono.
+- Regola i numeri: quasi tutti stanno in `js/specie.js` e all'inizio dei blocchi di `js/colony.js`.
+- Scegli la licenza e controlla che il nome «Xenogenesi» sia libero, se vuoi vendere il gioco.
+- Oltre al sito, puoi caricarlo su itch.io, dove chi cerca giochi indipendenti lo trova.
+
+## Il lavoro sotto il cofano
+
+Non serve subito, ma conviene sapere quando fare ogni passo.
+
+- **Moduli e Vite**: quando il codice raddoppia o lavora più di una persona. Oggi i file si caricano in ordine, senza passaggi intermedi, e per questa dimensione è un vantaggio.
+- **Modelli fatti con Blender**: se vuoi creature più dettagliate di quelle generate dal codice. Le ossa e l'animazione restano le stesse.
+- **Un solo disegno per tutti i piccoli**: quando le ondate superano la cinquantina di nemici e i telefoni rallentano.
+
+## Il metodo
+
+1. Descrivi una sola cosa che vuoi, come hai fatto con i ragni.
+2. Claude la costruisce in una copia separata del progetto e aggiunge una prova automatica.
+3. GitHub esegue tutte le prove e la modifica entra solo se passano.
+4. Il sito si aggiorna, la provi sul telefono e dici che cosa cambiare.
