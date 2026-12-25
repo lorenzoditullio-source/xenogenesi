@@ -15,10 +15,11 @@ async function finche(f, secondi, cosa) {
 
 /* la grafica non deve interrompersi mentre il gioco si prepara. Succede a caso, quindi si apre più volte:
    "navigate" vuol dire partito al primo colpo, "reload" che si è dovuto ricaricare da solo */
+const scheda = p => p.evaluate(() => { const g = R.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER); });
 async function avvii(executablePath, args, quanti) {
   for (let i = 1; i <= quanti; i++) {
     const a = await _electron.launch({ executablePath, args, timeout: 60000 });
-    try { const p = await a.firstWindow(); await finche(() => p.evaluate(() => !!window.__x), 40, `avvio ${i} di ${quanti}`); assert.equal(await p.evaluate(() => performance.getEntriesByType('navigation')[0].type), 'navigate', 'la grafica si è interrotta durante l’avvio'); } finally { await a.close(); }
+    try { const p = await a.firstWindow(); await finche(() => p.evaluate(() => !!window.__x), 90, `avvio ${i} di ${quanti}`); if (i == 1) console.log('  scheda grafica:', await scheda(p)); assert.equal(await p.evaluate(() => performance.getEntriesByType('navigation')[0].type), 'navigate', 'la grafica si è interrotta durante l’avvio'); } finally { await a.close(); }
   }
   passo('ogni volta parte al primo colpo');
 }
@@ -29,7 +30,7 @@ async function gioca(executablePath, args) {
     const p = await a.firstWindow(), errori = [], finestra = f => a.evaluate(({ BrowserWindow }, f) => BrowserWindow.getAllWindows()[0][f](), f);
     p.on('pageerror', e => errori.push(e.message)); p.on('console', m => { if (m.type() == 'error' && !m.location().url.includes('example.invalid')) errori.push(m.text()); });
     await finche(() => p.evaluate(() => !!window.__x && document.getElementById('load').hidden), 90, 'il gioco si avvia');
-    console.log('  scheda grafica:', await p.evaluate(() => { const g = R.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER); }));
+    console.log('  scheda grafica:', await scheda(p));
     assert.equal(await p.title(), 'Xenogenesi'); assert.equal(await a.evaluate(({ Menu }) => Menu.getApplicationMenu()), null); await finche(() => finestra('isVisible'), 20, 'la finestra compare, senza menu');
     await a.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; w.unmaximize(); w.setSize(800, 560); });   // piccola: le macchine di prova non hanno una scheda grafica
 
@@ -45,8 +46,9 @@ async function gioca(executablePath, args) {
       await a.evaluate(({ BrowserWindow }) => { const c = BrowserWindow.getAllWindows()[0].webContents; for (const type of ['keyDown', 'keyUp']) c.sendInputEvent({ type, keyCode: 'F11' }); });
       await finche(async () => await finestra('isFullScreen') == pieno, 20, pieno ? 'F11 mette a schermo intero' : 'F11 di nuovo torna alla finestra');
     }
-    const due = spawn(executablePath, args, { stdio: 'ignore' }); let uscita = null; due.on('exit', c => { uscita = c ?? 1; });
-    await finche(async () => uscita !== null, 40, 'aprirlo due volte non crea una seconda copia'); assert.equal(await a.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length), 1);
+    /* a gioco fermo: senza scheda grafica il disegno occupa tutta la macchina e la seconda copia non riesce a parlare con la prima */
+    await p.evaluate(() => { __x.manual = true; }); const due = spawn(executablePath, args, { stdio: 'ignore' }); let uscita = null; due.on('exit', c => { uscita = c ?? 1; });
+    await finche(async () => uscita !== null, 40, 'aprirlo due volte non crea una seconda copia'); assert.equal(await a.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length), 1); await p.evaluate(() => { __x.manual = false; });
 
     /* la scena si vede davvero? quota di punti illuminati e numero di colori diversi */
     fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });

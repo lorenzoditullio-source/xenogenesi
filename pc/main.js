@@ -3,7 +3,7 @@
 const { app, BrowserWindow, Menu, session } = require('electron'), path = require('node:path');
 
 app.commandLine.appendSwitch('force_high_performance_gpu');    // sui portatili con due schede grafiche usa quella veloce
-app.commandLine.appendSwitch('enable-unsafe-swiftshader');     // senza scheda grafica il gioco parte lo stesso, solo più lento
+if (process.platform != 'win32') app.commandLine.appendSwitch('enable-unsafe-swiftshader');   // senza scheda grafica il gioco parte lo stesso, solo più lento. Windows ha già un ripiego suo, più veloce
 
 /* nei primi istanti Chromium decide se disegnare con la scheda grafica o con il processore, e se cambia idea interrompe la grafica già avviata:
    il gioco si apre dopo la scelta (qualche decimo di secondo), o comunque dopo 3 secondi */
