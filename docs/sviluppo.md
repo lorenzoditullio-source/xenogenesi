@@ -4,7 +4,7 @@ Il gioco cresce a tappe. Ogni tappa finisce con qualcosa che si può giocare, co
 
 ## Dove siamo
 
-Funzionano: una partita completa dal pozzo alla vittoria, le due visuali, la colonia che vive mentre esplori, cinque specie di ragni, la Matriarca, una reliquia, la seconda epoca con tre vie, le ondate sempre più grandi, computer e telefono. Mancano: il resto delle caverne, i salvataggi e la musica. La prossima è la tappa 2.
+Funzionano: una partita completa dal pozzo alla vittoria, le due visuali, la colonia che vive mentre esplori, cinque specie di ragni, la Matriarca, una reliquia, la seconda epoca con tre vie, le ondate sempre più grandi, computer e telefono, il programma da installare su Windows. Mancano: il resto delle caverne, i salvataggi e la musica. La prossima è la tappa 2.
 
 ## Tappa 1. Una partita che si può vincere (costruita)
 
@@ -44,7 +44,8 @@ In superficie: una seconda risorsa ricavata dai ragni abbattuti, tecnologie da s
 - Manda il link a cinque persone e guarda dove si fermano, dove muoiono, quando smettono.
 - Regola i numeri: quasi tutti stanno in `js/specie.js` e all'inizio dei blocchi di `js/colony.js`.
 - Scegli la licenza e controlla che il nome «Xenogenesi» sia libero, se vuoi vendere il gioco.
-- Oltre al sito, puoi caricarlo su itch.io, dove chi cerca giochi indipendenti lo trova.
+- Oltre al sito, puoi caricarlo su itch.io, dove chi cerca giochi indipendenti lo trova. Accetta sia la versione per browser sia l'installatore per Windows.
+- Se lo distribuisci ad altri come programma, compra una firma digitale: senza, Windows avvisa che l'autore è sconosciuto.
 
 ## Il lavoro sotto il cofano
 
