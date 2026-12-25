@@ -82,6 +82,7 @@ Per farlo comparire:
 | `js/rig.js` | la base dell'animazione: passo agganciato al terreno, ginocchia, molle |
 | `js/gfx.js`, `js/shapes.js`, `js/audio.js` | materiali, luci, particelle, forme e suoni |
 | `js/ui.js`, `js/main.js` | comandi, messaggi, mappa, ciclo del gioco |
+| `js/avvio.js` | se la grafica o la connessione falliscono all'avvio, riprova da solo e poi lo dice |
 | `pc/` | il programma per Windows: finestra, installatore, icona e la sua prova |
 
 Non ci sono modelli o suoni scaricati: forme, superfici e rumori sono generati dal codice.

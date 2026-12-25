@@ -43,7 +43,7 @@ kbd{font:inherit;border:1.5px solid currentColor;border-radius:4px;padding:0 5px
 #epoch button{text-align:left;padding:18px;display:block;font-weight:500}#epoch button b{display:block;font-size:22px;margin-bottom:8px}
 #epoch button::before{content:"";display:block;height:56px;border-radius:4px;background:var(--k);margin-bottom:14px}
 #iris{position:fixed;inset:0;background:#0d2a2c;opacity:0;pointer-events:none}
-#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#0d2a2c;color:var(--bone);padding:20px}#load b{font-size:44px;line-height:1.1}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#0d2a2c;color:var(--bone);padding:20px}#load b{font-size:44px;line-height:1.1}#load span{max-width:34ch;margin-inline:auto}#load button{justify-self:center;margin-top:18px}
 #touch{display:none}#stick{position:absolute;left:18px;bottom:22px;width:124px;height:124px;border-radius:50%;background:#f1eadb55;pointer-events:auto;touch-action:none}
 #stick i{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:var(--bone)}
 #acts{position:absolute;right:16px;bottom:26px;display:flex;gap:10px}#acts button{width:78px;height:78px;border-radius:50%;padding:0}#fire{background:var(--coral);color:#fff}
