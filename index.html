@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Xenogenesi</title>
+<meta name="claude:search" content="Xenogenesi, prototipo giocabile in 3D che unisce strategia in tempo reale, civiltà per epoche ed esplorazione metroidvania. Si esplora una caverna aliena in terza persona contro ragni mostruosi di specie diverse, fra cui uno che genera piccoli ogni cinque secondi e uno che morendo lascia una pozza di acido, poi si passa alla visuale dall'alto per costruire la colonia e comandare le truppe contro le ondate dello sciame.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head><body class="cave">
+<canvas id="c" aria-label="Scena di gioco 3D"></canvas>
+<div id="hud">
+ <div id="tags"></div><div id="box" hidden></div><div id="aim"></div>
+ <div id="top"><div class="plate"><h1>Xenogenesi</h1><div class="tanks" id="tanks" aria-label="Energia"></div><div id="col" style="margin-top:5px"></div><div class="res" id="res" hidden></div></div>
+ <div id="btns"><button id="mute">Audio acceso</button><button id="swap"></button></div></div>
+ <div id="alarm" hidden><span>La colonia è sotto attacco</span><button id="def">Torna a difenderla</button></div>
+ <div id="msg" role="status"></div>
+ <div id="map" class="plate"><canvas id="mm" width="300" height="300"></canvas></div>
+ <div id="keys" class="plate">Clicca per prendere la mira, poi muovi il mouse. WASD per correre, spazio per saltare (tienilo premuto per andare più in alto), clic per sparare.</div>
+ <div id="cmd" class="plate" hidden><p id="sel"></p>
+  <button id="bEx">Estrattore<small>75 cristalli</small></button><button id="bTu">Torretta<small>100 cristalli</small></button><button id="bSo">Soldato<small>50 cristalli</small></button>
+  <button id="evo" disabled>Nuova epoca: serve una reliquia</button></div>
+ <div id="touch"><div id="stick"><i></i></div><div id="acts"><button id="jump">Salta</button><button id="fire">Spara</button></div></div>
+ <div id="epoch" hidden><div><h2>La reliquia apre tre strade alla colonia</h2><section id="ways"></section></div></div>
+</div>
+<div id="over" hidden><div><h2>La colonia è caduta</h2><p>Lo sciame ha sfondato il nucleo mentre le difese erano troppo deboli.</p><button id="again">Riprova dall’ultima ondata</button></div></div>
+<div id="iris"></div><div id="load"><b>Xenogenesi</b><span id="lt">Preparo il pianeta…</span></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/shapes.js"></script>
+<script src="js/rig.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/specie.js"></script>
+<script src="js/creatures.js"></script>
+<script src="js/units.js"></script>
+<script src="js/cave.js"></script>
+<script src="js/colony.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body></html>

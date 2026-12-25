@@ -1,0 +1,110 @@
+// In superficie: terreno, edifici, truppe, ondate dello sciame
+
+/* ---------- il deserto ---------- */
+const land = new T.Scene(); land.background = new T.Color(0x6a444a); land.fog = new T.Fog(0x6a444a, 50, 125); land.environment = envMap(0x7a6a78, 0x2b1a20, [[0xffb070, 14, -14, 9, 6, 3]]); land.dustC = 0xb08070;
+const hill = (x, z) => { const r = Math.hypot(x, z), k = smooth(r, 36, 50); return k * (4 + nz(x * .017, .5, z * .017) * 15) + (nz(x * .03, .1, z * .03) - .5) * .35; };
+const floorL = (x, z) => hill(x, z) - .15;
+{
+  const g = new T.PlaneGeometry(190, 190, coarse ? 130 : 220, coarse ? 130 : 220).rotateX(-Math.PI / 2), p = g.attributes.position, c = [], a = new T.Color(0x9a7468), b = new T.Color(0x43303c), t = new T.Color();
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = hill(x, z); p.setY(i, y - .15); t.copy(a).lerp(b, clamp(y / 7, 0, 1)); c.push(t.r, t.g, t.b); }
+  g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); add(land, g, mat(0xffffff, { vertexColors: true, kind: 'sand' })).castShadow = false;
+  const rocks = [], fang = []; for (let i = 0; i < 150; i++) { const a = rnd() * 6.28, r = 21 + rnd() * 28, x = Math.cos(a) * r, z = Math.sin(a) * r, s = .2 + rnd() ** 2 * 1.9; if (Math.hypot(x - 28, z + 20) < 8) continue; i % 5 ? rocks.push([x, hill(x, z), z, s, s * .75, 0, rnd() * 6]) : fang.push([x, hill(x, z) + 1.2 + s, z, .5 + s * .4, 3 + s * 2, .15, rnd() * 6]); }
+  const rg = G.ball(1, 2), rp = rg.attributes.position; for (let i = 0; i < rp.count; i++) { const v = V(rp.getX(i), rp.getY(i), rp.getZ(i)); v.multiplyScalar(.65 + nz(v.x * .22 + .5, v.y * .22 + .5, v.z * .22 + .5) * .75); rp.setXYZ(i, v.x, v.y, v.z); } rg.computeVertexNormals();
+  const rm = mat(0x75565a, { kind: 'rock', flatShading: true }); scatter(land, rg, rm, rocks); scatter(land, loft([[0, -.5, 0, 1], [.2, -.1, 0, .6], [.7, .3, 0, .25], [1.4, .5, 0, .01]], 14, 8), rm, fang);
+}
+land.add(new T.HemisphereLight(0xb0a4c0, 0x3a2430, 1)); const sun = new T.DirectionalLight(0xffd2a6, 3.6); sun.position.set(-40, 27, 16); sun.castShadow = true; sun.shadow.mapSize.setScalar(coarse ? 1536 : 3072); sun.shadow.bias = -.0008; sun.shadow.normalBias = .06; Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 42, bottom: -42, near: 1, far: 120 }); land.add(sun);
+for (const [c, i, x, y, z] of [[COL.ice, 90, 0, 3, 7], [COL.coral, 60, -12, 2.5, 9], [0xff2a10, 110, 28, 5, -18], [COL.acid, 60, -4, 2.5, 13]]) { const l = new T.PointLight(c, i, 26); l.position.set(x, y, z); land.add(l); }
+const wind = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(Array.from({ length: 2100 }, (_, i) => i % 3 == 1 ? rnd() * 16 : rnd() * 100 - 50), 3)), new T.PointsMaterial({ color: 0xffb890, size: .12, transparent: true, opacity: .55 })); wind.frustumCulled = false; land.add(wind);
+const haze = Array.from({ length: 12 }, () => { const o = new T.Sprite(new T.SpriteMaterial({ map: puff, color: 0xc77a64, transparent: true, opacity: .12, depthWrite: false })); o.position.set(rnd() * 90 - 45, 2.5, rnd() * 80 - 40); o.scale.set(26, 11, 1); land.add(o); return o; });
+makeFx(land); makePools(land, floorL);
+
+/* ---------- edifici, cristalli, pozzo, nido ---------- */
+const sites = [], ore = [], crew = [], foes = [], lost = [];
+const SIZE = { hub: 5.8, barracks: 3.6, extractor: 1.8, turret: 1.5 };
+function place(kind, x, z, grow = true) { const g = build[kind](); g.position.set(x, 0, z); land.add(g); const b = { kind, g, x, z, r: SIZE[kind] || 3, k: grow ? 0 : 1, cd: 0, rec: 0, s: g.scale.x }; sites.push(b); return b; }
+place('hub', 0, 0, false); place('barracks', -11, 5, false); place('extractor', 9.5, 8.5, false); place('turret', 9, -7, false);
+for (const [cx, cz] of [[13, 11], [-17, -9]]) for (let i = 0; i < 9; i++) { const a = i * .7 + cx, r = 1.4 + (i % 3) * .9, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r; add(land, G.cone(.45, 1.6 + (i % 4) * .7, 5), M.crystal, x, .7, z, .2 * Math.sin(a), a, .25 * Math.cos(a)); ore.push([cx, cz]); }
+const shaft = { x: -4, z: 13 }; add(land, G.cyl(2.7, 3, .6, 12), M.bone, shaft.x, .2, shaft.z); add(land, G.cyl(2.1, 2.1, .1, 12), M.acid, shaft.x, .53, shaft.z); for (let i = 0; i < 4; i++) add(land, G.box(.4, 1.8, .4), M.cobalt, shaft.x + Math.cos(i * 1.57 + .78) * 2.7, .9, shaft.z + Math.sin(i * 1.57 + .78) * 2.7);
+const nest = { x: 28, z: -20 };
+{
+  const l = []; for (let i = 0; i < 16; i++) { const a = i * .393, c = Math.cos(a), s = Math.sin(a), h = 3.5 + (i % 4) * 1.5; l.push([loft([[c * 7, -.4, s * 7, .15], [c * 4.6, .7, s * 4.6, .5], [c * 3, h * .7, s * 3, .55], [c * 1.5 - s, h, s * 1.5 + c, .28], [c * 2.6 - s * 2, h + 1.3, s * 2.6 + c * 2, .02]], 22, 8), i % 2 ? 0x2a1420 : 0x4a1a22]); }
+  const n = add(land, fuse(l), M.flesh, nest.x, 0, nest.z); add(n, G.ball(2.1), M.maw, 0, 1.1, 0).castShadow = false; for (let i = 0; i < 9; i++) add(n, G.ball(.5 + (i % 3) * .2), mat(0x5a1a20, { kind: 'flesh', rim: 0xff3a20 }), Math.cos(i * .7) * (5.4 + i % 2), .4, Math.sin(i * .7) * (5.4 + i % 2)).scale.y = 1.4;
+}
+
+/* ---------- stato della partita ---------- */
+const C = { ore: 220, hp: 100, era: 1, way: '', wave: 26, n: 0, alarm: 0, tx: innerWidth < 700 ? 5 : 8, tz: -5, d: innerWidth < 700 ? 58 : 48, plan: null, over: false };
+land.ear = { x: C.tx, z: C.tz }; land.earR = 46; land.earV = .4;
+const near = (a, list, r) => { let m = null, d = r; for (const f of list) { const k = Math.hypot(f.x - a.x, f.z - a.z); if (k < d) { d = k; m = f; } } return m; };
+const ghost = add(land, new T.RingGeometry(1.4, 1.8, 28), new T.MeshBasicMaterial({ color: COL.bone, side: 2 }), 0, .15, 0, -Math.PI / 2); ghost.visible = ghost.castShadow = false;
+
+/* raggi delle armi: una riserva fissa */
+const beamM = new T.MeshBasicMaterial({ color: new T.Color(6, 4.2, 1.6) }), beams = Array.from({ length: 40 }, () => { const o = add(land, G.box(.06, .06, 1), beamM); o.castShadow = o.visible = false; return { o, t: 0 }; });
+const eA = V(0, 0, 0), eB = V(0, 0, 0);
+function beam(from, f, big) {
+  if (land.hidden) return; const b = beams.find(q => !q.o.visible); eB.set(f.x + (Math.random() - .5) * f.S * .5, f.y + f.h + (Math.random() - .5) * f.S * .4, f.z + (Math.random() - .5) * f.S * .5);
+  if (b) { b.o.visible = true; b.t = .07; b.o.position.copy(from).lerp(eB, .5); b.o.lookAt(eB); b.o.scale.set(big ? 1.8 : 1, big ? 1.8 : 1, from.distanceTo(eB)); }
+  puffAt(land, from.x, from.y, from.z, { c: 0xffb45a, size: big ? 1.5 : .8, grow: 1.4, life: .08, o: .8, vy: 0, add: true }); burst(land, eB, { n: big ? 5 : 3, c: f.s.pozza ? 0x9ad01c : 0xff9a50, k: 1.8, sp: 3, up: 2.5, size: .06, life: .35 });
+}
+
+/* ---------- truppe ---------- */
+function recruit(x, z, big = false) { const g = makeUnit(big ? 'camminatore' : 'fante'); land.add(g); const u = { g, x, z, vx: 0, vz: 0, tx: x, tz: z, hp: (big ? 22 : 9) * (C.way == 'militare' ? 1.5 : 1), big, sel: false, cd: Math.random() * .4, face: null, out: V(x, 1.4, z), dead: 0, hit: 0 }; g.A.hip = Math.PI; g.A.q.onStep = f => { if (big && !land.hidden) puffAt(land, f.a.x, .2, f.a.z, { c: land.dustC, size: .9, grow: 2, life: .6, o: .3, vy: .3 }); }; crew.push(u); return u; }
+[[8, -11], [10, -12.5], [12, -11], [13.5, -9], [15, -11]].forEach(a => recruit(...a)); recruit(12, -7, true); crew.forEach(u => u.sel = true);
+function wound(u, n) { u.hp -= n; u.hit = 1; if (u.hp > 0 || u.dead) return; u.dead = .001; C.alarm = 4; u.side = Math.random() < .5 ? -1 : 1; u.sel = false; u.face = null; u.g.ring.visible = false; crew.splice(crew.indexOf(u), 1); lost.push(u); burst(land, { x: u.x, y: 1, z: u.z }, { n: 14, c: COL.coral, k: 2, sp: 4, up: 4, size: .08, life: .6 }); if (!land.hidden) noise(.4, .3, 600, 80, 1, 'lowpass'); }
+function stepUnit(u, dt, t) {
+  let dx = u.tx - u.x, dz = u.tz - u.z, d = Math.hypot(dx, dz); const q = inPool(land, u.x, u.z, .15), f = near(u, foes, u.big ? 11 : 9), max = u.big ? 4.2 : 6;
+  if (q) {   // l'acido corrode: chi è fermo si sposta da solo sul bordo
+    wound(u, (u.big ? 1.6 : 2.2) * dt); u.hit = Math.max(u.hit, .5); if (u.dead) return; if (Math.random() < dt * 7) puffAt(land, u.x, .6, u.z, { c: 0xb8dc50, size: .8, grow: 2.2, life: .7, o: .35, vy: 1.4 });
+    if (d < .7) { const ex = u.x - q.x, ez = u.z - q.z, e = Math.hypot(ex, ez) || 1; u.tx = clamp(q.x + ex / e * (q.r + 1.5), -36, 36); u.tz = clamp(q.z + ez / e * (q.r + 1.5), -36, 36); dx = u.tx - u.x; dz = u.tz - u.z; d = Math.hypot(dx, dz); }
+  }
+  const v = d > .22 ? Math.min(max, d * 4) / d : 0, k = damp(u.big ? 5 : 9, dt); u.vx += (dx * v - u.vx) * k; u.vz += (dz * v - u.vz) * k; u.x += u.vx * dt; u.z += u.vz * dt;
+  for (const o of crew) if (o != u) push(u, o.x, o.z, u.big || o.big ? 2.1 : 1.3); for (const s of sites) push(u, s.x, s.z, s.r + (u.big ? 1.2 : .5));
+  u.cd -= dt; u.face = f ? Math.atan2(u.x - f.x, u.z - f.z) : null; const A = u.g.A;
+  if (f && u.cd < 0 && (land.hidden || Math.abs(wrap(u.face - A.hip - A.tw)) < .3 && A.aim > .7)) { u.cd = u.big ? .8 : .5; A.rec = 1; beam(u.out, f, u.big); damage(f, u.big ? 3 : 1, f.x - u.x, f.z - u.z); if (!land.hidden) noise(.08, u.big ? .12 : .06, 2600, 500); }
+  u.g.ring.visible = u.sel; if (!land.hidden) animUnit(u, dt, t, floorL);
+}
+
+/* ---------- sciame in superficie ---------- */
+const TOUGH = 1.8, CROWD = 44, kidsL = m => { let n = 0; for (const f of foes) if (f.mother == m) n++; return n; };
+/* composizione dell'ondata n */
+const swarm = n => { const l = [], tot = 4 + Math.min(20, n + Math.max(0, n - 6)); if (n % 3 == 0) for (let i = 0; i < 1 + n / 8 | 0; i++) l.push('colosso'); if (n > 1) for (let i = 0; i < Math.min(3, 1 + (n >> 2)); i++) l.push('covatrice'); for (let i = 0; i < Math.min(5, 1 + (n >> 1)); i++) l.push('corrosivo'); while (l.length < tot) l.push('straziatore'); return C.way == 'simbiosi' ? l.filter((_, i) => i % 4 != 3) : l; };
+function rise(kind, x, z, y, yaw) { const f = spawnSpider(land, kind, x, y ?? floorL(x, z), z, yaw ?? Math.random() * 6, floorL); f.hp *= TOUGH; f.eye = V(0, 0, 0); f.orbit = Math.random() < .5 ? -1 : 1; foes.push(f); return f; }
+function wave(list, x = nest.x, z = nest.z) { for (const k of list) if (foes.length < 28) rise(k, x + Math.random() * 7 - 3.5, z + Math.random() * 7 - 3.5); }
+function damage(f, n, dx = 0, dz = 0) {
+  if (f.dead) return; f.hp -= n; const d = Math.hypot(dx, dz) || 1; flinch(f, dx / d, dz / d, .5 / Math.sqrt(f.S)); if (f.hp > 0) return;
+  foes.splice(foes.indexOf(f), 1); f.surf0 = floorL; killSpider(f, view == 'colony' ? .3 * (.3 + near01(f)) : 0); burst(land, { x: f.x, y: f.y + f.h, z: f.z }, { n: f.s.leggero ? 6 : 14, c: f.s.pozza ? 0x8fc41a : 0x7a1018, sp: 4 * Math.sqrt(f.S), up: 5, size: .1 * Math.sqrt(f.S), life: .7 });
+}
+function stepFoe(f, dt, t) {
+  const s = f.s, g = near(f, crew, 10) || near(f, sites, 200), R = g.r || (g.big ? 1 : .45), dx = g.x - f.x, dz = g.z - f.z, d = Math.hypot(dx, dz) || 1, to = Math.atan2(-dx, -dz), off = Math.abs(wrap(to - f.yaw)), ux = dx / d, uz = dz / d, reach = f.S * (f.K.skull ? 2.1 : 1.65) + .3 + R; f.cd -= dt;
+  if (s.avviso && view == 'colony' && sayT <= 0 && !met.has(f.kind) && Math.hypot(f.x - C.tx, f.z - C.tz) < 24) { met.add(f.kind); say(s.avviso, 6); }
+  f.look = d < 16 ? f.eye.set(g.x, g.r ? 1.8 : 1.2, g.z) : null; f.rage = d < 9 ? 1 : .25;
+  if (f.air) { f.vy -= 20 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; const y = floorL(f.x, f.z); if (f.y <= y && f.vy < 0) { f.y = y; f.air = false; f.vx *= .3; f.vz *= .3; } }
+  else {
+    let wx = 0, wz = 0; const v = s.velocita * (.35 + .65 * Math.max(0, Math.cos(off))) * (s.leggero ? .85 : 1);
+    if (!f.act) { if (s.distanza) { const far = s.distanza + 1 + R, k = d > far ? 1 : d < far - 3 ? -.7 : 0; wx = ux * k * v - uz * f.orbit * (k ? 0 : .6); wz = uz * k * v + ux * f.orbit * (k ? 0 : .6); } else if (d > reach * .85) { const w = Math.sin(t * 1.7 + f.seed) * (d > 6 ? .35 : .1); wx = (ux - uz * w) * v; wz = (uz + ux * w) * v; } }
+    steer(f, dt, wx, wz, f.act == 'colpo' && f.at > BITE.up ? f.yaw : to, s.leggero ? 9 : 5 / Math.sqrt(f.S)); f.y = floorL(f.x, f.z);
+    if (!f.act && !s.distanza && d < reach && off < .7 && f.cd < 0) { act(f, 'colpo'); f.cd = 1.15 + Math.random() * .3; }
+    if (f.act == 'colpo' && f.at > BITE.up + .05 && !f.done) { f.done = true; if (d < reach + .4) { if (g.g?.ring) wound(g, s.morso); else { C.hp -= s.morso * .35; C.alarm = 4; if (!land.hidden) burst(land, { x: f.x + ux * f.S * 1.8, y: 1.2, z: f.z + uz * f.S * 1.8 }, { n: 5, c: 0xffc070, k: 2, sp: 3, up: 3, size: .05, life: .4 }); if (C.hp <= 0) fall(); } } }
+    for (const o of foes) if (o != f && !o.air) push(f, o.x, o.z, (f.S + o.S) * .95); for (const b of sites) push(f, b.x, b.z, b.r + f.S * .7); push(f, shaft.x, shaft.z, 2.6);
+  }
+  if (s.figli) stepBrood(f, dt, kidsL(f), CROWD - foes.length, (k, x, y, z, a) => rise(k, x, z, y, a)); animSpider(f, dt, t);
+}
+
+/* ---------- un passo della superficie: gira anche mentre sei nella grotta ---------- */
+function stepLand(dt, t) {
+  C.ore += sites.filter(s => s.kind == 'extractor' && s.k >= 1).length * (C.way == 'scientifica' ? 3.3 : 2.2) * dt; C.wave -= dt; C.alarm = Math.max(0, C.alarm - dt);
+  if (C.wave < 0) { C.wave = 30; C.n++; const l = swarm(C.n); if (view == 'colony') { say(C.n % 3 ? 'Lo sciame esce dal nido.' : C.n < 8 ? 'Un Colosso esce dal nido.' : 'I Colossi escono dal nido.'); shriek(.7, C.n % 3 ? 1 : .5); } wave(l); }
+  if (view == 'colony') { const pan = 24 * dt; C.tx = clamp(C.tx + ((keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0)) * pan, -32, 32); C.tz = clamp(C.tz + ((keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0)) * pan, -32, 32); land.ear.x = C.tx; land.ear.z = C.tz; }
+  for (const s of sites) {
+    if (s.k < 1) { s.k = Math.min(1, s.k + dt / 1.6); s.g.scale.set(s.s, s.s * Math.max(.02, s.k), s.s); } if (s.g.spin) s.g.spin.rotation.y = t * 4;
+    if (s.g.head && s.k >= 1) {   // torretta: gira, punta, rincula
+      const big = s.kind == 'militare', f = near(s, foes, big ? 20 : 13), h = s.g.head; s.cd -= dt; s.rec *= Math.exp(-9 * dt); s.g.guns.position.z = s.rec * .28;
+      if (f) { const a = Math.atan2(s.x - f.x, s.z - f.z); h.rotation.y = turnTo(h.rotation.y, a, 5.5 * dt); if (s.cd < 0 && Math.abs(wrap(a - h.rotation.y)) < .12) { s.cd = .55; s.rec = 1; const e = 1.8 * s.s; beam(eA.set(s.x - Math.sin(a) * e, e, s.z - Math.cos(a) * e), f, true); damage(f, big ? 5 : 2, f.x - s.x, f.z - s.z); if (!land.hidden) noise(.12, .1, 1500, 200); } } else h.rotation.y += Math.sin(t * .4 + s.x) * dt * .4;
+    }
+  }
+  for (const u of [...crew]) stepUnit(u, dt, t); for (const f of [...foes]) if (!f.dead) stepFoe(f, dt, t);
+  for (let i = lost.length; i--;) { const u = lost[i]; u.dead += dt; u.vx = u.vz = 0; if (!land.hidden) animUnit(u, dt, t, floorL); if (u.dead > 3.4) { land.remove(u.g); u.g.skeleton.dispose(); u.g.material.dispose(); lost.splice(i, 1); } }
+  for (const b of beams) if (b.o.visible && (b.t -= dt) < 0) b.o.visible = false; wind.position.x = (t * 5) % 30 - 15; haze.forEach((o, i) => { o.position.x += dt * (1.2 + i % 3 * .5); if (o.position.x > 55) o.position.x = -55; });
+  if (view == 'colony') { cam.position.set(C.tx, C.d * .74, C.tz + C.d * .7); cam.lookAt(C.tx, 0, C.tz); }
+}
+function fall() { if (C.over) return; C.hp = 0; C.over = true; if (document.pointerLockElement) document.exitPointerLock(); firing = false; $('over').hidden = false; shriek(1, .4); }
+function retry() { foes.forEach(releaseSpider); foes.length = 0; land.pools.forEach(q => q.t = q.life); Object.assign(C, { hp: 100, over: false, wave: 30, n: 0, alarm: 0, ore: Math.max(C.ore, 200) }); while (crew.length < 6) recruit(6 + crew.length, -9); $('over').hidden = true; }

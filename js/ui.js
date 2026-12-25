@@ -1,0 +1,82 @@
+// Interfaccia: messaggi, comandi da tastiera, mouse e tocco, mappa
+
+let view = 'cave', trans = 0, swapped = false, sayT = 0;
+const tanks = () => { $('tanks').innerHTML = Array.from({ length: TANKS }, (_, i) => `<i style="--f:${clamp(H.hp - i, 0, 1) * 100}%"></i>`).join(''); $('tanks').setAttribute('aria-label', `Energia ${H.hp} su ${TANKS}`); };
+function say(s, t = 4.5) { $('msg').textContent = s; $('msg').hidden = false; sayT = t; }
+function evo() { const b = $('evo'); b.disabled = !H.relic || C.era > 1; b.textContent = C.era > 1 ? `Epoca 2, via ${C.way}` : H.relic ? 'Scegli la nuova epoca' : 'Nuova epoca: serve una reliquia'; }
+function setView(v) {
+  view = v; const c = v == 'cave'; cave.hidden = !c; land.hidden = c;
+  /* la scena che torna visibile riappoggia piedi e zampe dove si trovano ora i corpi */
+  for (const b of c ? bugs : foes) replant(b); if (queen) replant(queen); for (const u of crew) u.g.A.q.fresh = true; hero.A.q.fresh = true; hero.A.y = null; H.held = false;
+  document.body.classList.toggle('cave', c); document.body.classList.toggle('colony', !c);
+  for (const i of ['col', 'tanks', 'aim', 'keys', 'touch']) $(i).hidden = !c; for (const i of ['res', 'cmd', 'tags']) $(i).hidden = c;
+  $('swap').innerHTML = (c ? 'Sali alla colonia' : 'Scendi nelle caverne') + '<kbd>V</kbd>'; firing = false; C.plan = null; ghost.visible = false; resize();
+  say(c ? (H.relic ? 'Spara alla membrana corallo in fondo alla grotta.' : 'Supera l’acido e raggiungi la reliquia. Guarda anche il soffitto.') : coarse ? 'Tocca il terreno per muovere la squadra, trascina per spostare la vista.' : 'Trascina per selezionare, clic destro per muovere, rotella per lo zoom.', 6);
+}
+function swap() { if (trans > 0 || C.over) return; if (document.pointerLockElement) document.exitPointerLock(); $('epoch').hidden = true; trans = .001; swapped = false; }
+const ways = [['militare', '#2546c7', 'Un bastione pesante protegge la colonia. Le truppe resistono la metà in più.'], ['scientifica', '#8fdde8', 'Un osservatorio studia il pianeta. Gli estrattori rendono la metà in più.'], ['simbiosi', '#e8503f', 'Un germoglio alieno cresce nella base. Un ragno su quattro non attacca più.']];
+$('ways').innerHTML = ways.map(([k, c, d]) => `<button data-k="${k}" style="--k:${c}"><b>Via ${k == 'simbiosi' ? 'della simbiosi' : k}</b>${d}</button>`).join('');
+function evolve(k) { C.era = 2; C.way = k; place(k, 2, -13); if (k == 'militare') crew.forEach(u => u.hp *= 1.5); $('epoch').hidden = true; evo(); say(`La colonia entra nella seconda epoca, via ${k}.`); }
+$('ways').onclick = e => { const b = e.target.closest('button'); if (b) evolve(b.dataset.k); };
+$('again').onclick = retry;
+$('evo').onclick = () => $('epoch').hidden = false; $('def').onclick = swap; $('mute').onclick = e => { audio(); muted = !muted; if (master) master.gain.value = muted ? 0 : .5; e.currentTarget.textContent = muted ? 'Audio spento' : 'Audio acceso'; e.currentTarget.blur(); };
+addEventListener('pointerdown', audio); addEventListener('keydown', audio);
+$('swap').onclick = e => { e.currentTarget.blur(); swap(); };
+const plan = (k, c) => () => { if (C.ore < c) return say('Cristalli insufficienti.'); C.plan = C.plan?.k == k ? null : { k, c }; if (C.plan) say('Scegli dove costruire.'); };
+$('bEx').onclick = plan('extractor', 75); $('bTu').onclick = plan('turret', 100);
+$('bSo').onclick = () => { if (crew.length >= 40) return say('La caserma è piena: massimo 40 soldati.'); if (C.ore < 50) return say('Cristalli insufficienti.'); C.ore -= 50; recruit(-11 + Math.random() * 2, 9.5); const u = crew.at(-1); u.tx = -9 + Math.random() * 5; u.tz = 9; };
+
+const ray = new T.Raycaster(), flat = new T.Plane(V(0, 1, 0), 0), at = (x, y) => { ray.setFromCamera(new T.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), cam); return ray.ray.intersectPlane(flat, V(0, 0, 0)); };
+const order = p => { const s = crew.filter(u => u.sel), w = Math.ceil(Math.sqrt(s.length)); s.forEach((u, i) => { u.tx = clamp(p.x + (i % w - (w - 1) / 2) * 1.8, -36, 36); u.tz = clamp(p.z + (Math.floor(i / w) - (w - 1) / 2) * 1.8, -36, 36); }); if (s.length) burst(land, { x: p.x, y: .3, z: p.z }, { n: 10, c: COL.ice, k: 2, sp: 3, up: 2, size: .06, life: .45, g: 4 }); };
+function buildAt(p) { const { k, c } = C.plan; if (Math.hypot(p.x, p.z) > 34 || sites.some(s => Math.hypot(s.x - p.x, s.z - p.z) < s.r + 2) || Math.hypot(p.x - shaft.x, p.z - shaft.z) < 5) return say('Qui non c’è spazio.'); if (k == 'extractor' && !ore.some(o => Math.hypot(o[0] - p.x, o[1] - p.z) < 7)) return say('L’estrattore va messo accanto ai cristalli.'); C.ore -= c; place(k, p.x, p.z); C.plan = null; }
+const cv = $('c'), ptr = new Map(); let drag = null, pinch = 0;
+const locked = () => document.pointerLockElement == cv;
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('pointerdown', e => {
+  if (document.activeElement != document.body) document.activeElement.blur(); ptr.set(e.pointerId, [e.clientX, e.clientY]);
+  if (view == 'cave') { if (e.pointerType == 'mouse') { if (!locked()) { try { cv.requestPointerLock()?.catch?.(() => {}); } catch { } } firing = e.button == 0; } return; }
+  if (e.button == 2) { const p = at(e.clientX, e.clientY); C.plan ? C.plan = null : p && order(p); return; }
+  drag = { x: e.clientX, y: e.clientY, touch: e.pointerType != 'mouse', moved: false };
+});
+addEventListener('pointermove', e => {
+  if (view == 'cave') { const q = ptr.get(e.pointerId), l = locked(); if (l || q) { const dx = l ? e.movementX : e.clientX - q[0], dy = l ? e.movementY : e.clientY - q[1], k = e.pointerType == 'mouse' ? .0024 : .006; H.yaw -= dx * k; H.pitch = clamp(H.pitch - dy * k, -.9, .7); if (q) ptr.set(e.pointerId, [e.clientX, e.clientY]); } return; }
+  if (C.plan) { const p = at(e.clientX, e.clientY); if (p) { ghost.position.set(p.x, .15, p.z); } }
+  if (!drag) return; const q = ptr.get(e.pointerId); if (!q) return; ptr.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptr.size == 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) C.d = clamp(C.d * pinch / d, 20, 70); pinch = d; drag.moved = true; return; }
+  if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) drag.moved = true;
+  if (drag.touch) { const k = C.d / innerHeight * .9; C.tx -= (e.clientX - q[0]) * k; C.tz -= (e.clientY - q[1]) * k * 1.2; }
+  else if (drag.moved && !C.plan) Object.assign($('box').style, { left: Math.min(drag.x, e.clientX) + 'px', top: Math.min(drag.y, e.clientY) + 'px', width: Math.abs(e.clientX - drag.x) + 'px', height: Math.abs(e.clientY - drag.y) + 'px' }), $('box').hidden = false;
+});
+const scr = (x, y, z) => { const p = V(x, y, z).project(cam); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight]; };
+function up(e) {
+  ptr.delete(e.pointerId); if (ptr.size < 2) pinch = 0; firing = false; $('box').hidden = true; const d = drag; if (!d || ptr.size) return; drag = null; if (view != 'colony' || e.type == 'pointercancel') return;
+  const p = at(e.clientX, e.clientY); if (C.plan) { if (p && !(d.touch && d.moved)) buildAt(p); return; }
+  if (d.moved) { if (d.touch) return; const [x0, x1] = [d.x, e.clientX].sort((a, b) => a - b), [y0, y1] = [d.y, e.clientY].sort((a, b) => a - b); crew.forEach(u => { const [x, y] = scr(u.x, .8, u.z); u.sel = x >= x0 && x <= x1 && y >= y0 && y <= y1; }); return; }
+  if (!p) return; if (Math.hypot(p.x - shaft.x, p.z - shaft.z) < 3) return swap(); const u = near(p, crew, 1.6); if (u) crew.forEach(o => o.sel = o == u || d.touch && o.sel); else if (d.touch) { if (!crew.some(o => o.sel)) crew.forEach(o => o.sel = true); order(p); } else crew.forEach(o => o.sel = false);
+}
+addEventListener('pointerup', up); addEventListener('pointercancel', up);
+cv.addEventListener('wheel', e => { e.preventDefault(); if (view == 'colony') C.d = clamp(C.d * (1 + e.deltaY * .001), 20, 70); }, { passive: false });
+addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey) return; const onBtn = document.activeElement?.tagName == 'BUTTON'; if (e.code == 'KeyV' && !e.repeat) return swap(); if (e.code == 'Escape') { $('epoch').hidden = true; C.plan = null; } keys[e.code] = true; if (e.code == 'Space' && !onBtn) { e.preventDefault(); if (view == 'cave' && !e.repeat) jump(); } if (e.code == 'KeyF' && view == 'cave') shoot(); if (e.code.startsWith('Arrow')) e.preventDefault(); });
+addEventListener('keyup', e => { keys[e.code] = false; if (e.code == 'Space') H.held = false; }); addEventListener('blur', () => { for (const k in keys) keys[k] = false; firing = false; });
+const st = $('stick'), nub = st.firstElementChild; let sid = null;
+const mv = e => { const r = st.getBoundingClientRect(); let x = (e.clientX - r.left - 62) / 50, y = (e.clientY - r.top - 62) / 50; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } stick.x = x; stick.y = y; nub.style.transform = `translate(${x * 36}px,${y * 36}px)`; };
+st.onpointerdown = e => { sid = e.pointerId; st.setPointerCapture(sid); mv(e); }; st.onpointermove = e => { if (e.pointerId == sid) mv(e); }; st.onpointerup = st.onpointercancel = () => { sid = null; stick.x = stick.y = 0; nub.style.transform = ''; };
+$('jump').onpointerdown = jump; $('fire').onpointerdown = e => { e.stopPropagation(); firing = true; }; $('fire').oncontextmenu = $('jump').oncontextmenu = e => e.preventDefault();
+
+$('tags').innerHTML = ['Colonia', 'Pozzo delle caverne', 'Nido dello sciame'].map(s => `<span class="tag">${s}</span>`).join(''); const tags = [[0, 7.6, 0], [shaft.x, 2.6, shaft.z], [nest.x, 5.4, nest.z]];
+const m2 = $('mm').getContext('2d');
+function mini() {
+  const c = m2; c.fillStyle = view == 'cave' ? '#12302f' : '#c9785f'; c.fillRect(0, 0, 300, 300);
+  if (view == 'cave') { for (let i = 0; i < 9; i++) { c.fillStyle = H.seen.has(i) ? '#2546c7' : '#2c5452'; const w = i == 5 ? 110 : i % 2 ? 76 : 92; c.fillRect(150 - w / 2, 264 - i * 30, w, 26); } c.fillStyle = '#d4f03c'; c.fillRect(112, 160, 76, 8); if (!H.relic) { c.fillStyle = '#bdf6ff'; c.beginPath(); c.arc(150, 107, 9, 0, 7); c.fill(); } c.fillStyle = '#ff5f4a'; if (H.open < 1) c.fillRect(112, 48, 76, 6); const y = 290 - (8 - H.p.z) / 9 * 30, x = 150 + H.p.x * 4; c.fillStyle = '#f1eadb'; c.save(); c.translate(x, y); c.rotate(-H.yaw); c.beginPath(); c.moveTo(0, -14); c.lineTo(10, 10); c.lineTo(-10, 10); c.fill(); c.restore(); return; }
+  const P = v => 150 + v * 3.7, d = (l, k, s) => { c.fillStyle = k; for (const o of l) c.fillRect(P(o.x) - s / 2, P(o.z) - s / 2, s, s); };
+  c.fillStyle = '#1f8f9a'; for (const [x, z] of [[13, 11], [-17, -9]]) { c.beginPath(); c.arc(P(x), P(z), 10, 0, 7); c.fill(); }
+  d([nest], '#4a2342', 28); d(sites, '#f1eadb', 16); d([shaft], '#d4f03c', 14); d(crew, '#2546c7', 9); d(foes, '#4a2342', 9); c.strokeStyle = '#f1eadb'; c.lineWidth = 3; const w = C.d * 3.7 * Math.min(cam.aspect, 1.6) * .75, h = C.d * 2.9; c.strokeRect(P(C.tx) - w / 2, P(C.tz) - h / 2, w, h);
+}
+$('mm').onpointerdown = e => { if (view == 'cave') return; const r = $('mm').getBoundingClientRect(); C.tx = ((e.clientX - r.left) / r.width * 300 - 150) / 3.7; C.tz = ((e.clientY - r.top) / r.height * 300 - 150) / 3.7; };
+function hud() {
+  const at = C.alarm > 0; $('alarm').hidden = view != 'cave' || !at; if (at && view == 'cave' && !C.rang) { tone(.5, .2, 620, 410, 'square'); setTimeout(() => tone(.5, .2, 620, 410, 'square'), 600); } C.rang = at; $('col').innerHTML = `Colonia <b>${Math.ceil(C.hp)}%</b>`;
+  if (view == 'cave') return; const n = crew.filter(u => u.sel);
+  $('res').innerHTML = [['Cristalli', Math.floor(C.ore)], ['Truppe', crew.length], ['Epoca', C.era], ['Colonia', Math.round(C.hp) + '%']].map(([a, b]) => `<span>${a} <b>${b}</b></span>`).join('');
+  $('sel').textContent = C.plan ? 'Scegli il punto sul terreno' : n.length ? `Squadra: ${n.filter(u => !u.big).length} fanti, ${n.filter(u => u.big).length} camminatori` : 'Nessuna unità selezionata';
+  $('bEx').classList.toggle('on', C.plan?.k == 'extractor'); $('bTu').classList.toggle('on', C.plan?.k == 'turret'); ghost.visible = !!C.plan;
+}

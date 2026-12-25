@@ -1,0 +1,19 @@
+# Xenogenesi: progetto (approvato in chat il 25/12/2026)
+
+**Intento.** Un gioco 3D da browser che fonde la crescita per epoche di Civilization, la base e le battaglie in tempo reale di StarCraft e l'esplorazione a sblocchi di Metroid.
+
+**Circolo di gioco.** Esplori le caverne, trovi una reliquia, la colonia avanza di epoca (militare, scientifica o simbiosi), conquisti territorio, raggiungi caverne nuove.
+
+**Due visuali.** Sotto terra: terza persona, salto e sparo. In superficie: dall'alto, con costruzione e squadre. Si passa dall'una all'altra con un tasto.
+
+**Prima versione.** Una mappa, 3 epoche, 3 reliquie, un guardiano finale, partite di 20-30 minuti. PC come piattaforma principale. Low-poly, nomi e creature originali.
+
+**Fuori dalla prima versione.** Multigiocatore, più mappe, più fazioni giocabili, salvataggi in rete.
+
+**Approcci considerati.** (1) Mondo unico con due visuali: scelto, tiene insieme i tre giochi. (2) Strategia con missioni sotterranee separate: più semplice ma slegato. (3) Avventura con colonia ridotta a menu: perde StarCraft.
+
+**Scelte tecniche mie.** Three.js, pagina web senza installazione, geometrie generate da codice.
+
+**Deciso il 25/12/2026.** La colonia continua a vivere mentre esplori, con un avviso quando viene attaccata. Grafica più ricca e creature spaventose: tono da orrore spaziale, buio, agguati, suoni.
+
+**Aggiunto il 25/12/2026.** Animazioni rifatte da zero: corpo articolato, piedi e zampe agganciati al terreno, inerzia. Cinque specie di ragni, fra cui la Covatrice, che ogni 5 secondi genera piccoli, e il Corrosivo, che morendo lascia una pozza di acido. Le tre vie della seconda epoca hanno un effetto: truppe più resistenti, estrazione più rapida, meno ragni all'attacco.

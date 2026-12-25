@@ -1,1 +1,83 @@
-# xenogenesi
+# Xenogenesi
+
+Un gioco 3D che si apre nel browser, senza installare nulla. Unisce tre idee: la colonia da costruire e difendere in tempo reale, la civiltà che avanza per epoche e l'esplorazione di caverne in terza persona. Le due parti vivono insieme: mentre esplori, la colonia continua a estrarre cristalli e a difendersi.
+
+È un prototipo giocabile. Oggi ci sono una caverna, una reliquia, la seconda epoca con tre vie, cinque specie di ragni e la Matriarca, che per ora si mostra ma non combatte. Il percorso verso la versione completa è in [docs/sviluppo.md](docs/sviluppo.md), l'idea di partenza in [docs/progetto.md](docs/progetto.md).
+
+## Comandi
+
+| | Computer | Telefono |
+|---|---|---|
+| Muoversi | W A S D o frecce | leva a sinistra |
+| Guardare e mirare | clic nella scena, poi mouse | trascina il dito |
+| Saltare | spazio, tenuto premuto si sale di più | Salta |
+| Sparare | clic o F | Spara |
+| Cambiare visuale | V | pulsante rosso in alto |
+| Selezionare le truppe | trascina un riquadro | tocca un'unità |
+| Mandarle in un punto | clic destro | tocca il terreno |
+| Avvicinare e allontanare | rotella | due dita |
+
+## I ragni
+
+| Specie | Che cosa fa | Come affrontarla |
+|---|---|---|
+| Straziatore | attacca con le falci e ti salta addosso | quando si accuccia, spostati di lato |
+| Corrosivo | quando muore scoppia e lascia per 8 secondi una pozza di acido | abbattilo da lontano |
+| Covatrice | resta a distanza e ogni 5 secondi genera 3 piccoli, fino a 6 vivi insieme | eliminala per prima |
+| Piccolo | debole ma veloce | basta un colpo |
+| Colosso | lento e corazzato, esce dal nido ogni tre ondate | concentra il fuoco di tutta la squadra |
+| Matriarca | ti aspetta dietro la membrana corallo | lo scontro è la prossima tappa |
+
+## Provarlo sul tuo computer
+
+Scarica la cartella e apri `index.html` con un doppio clic. Serve la connessione a Internet, perché la libreria grafica viene caricata dalla rete.
+
+## Pubblicarlo con GitHub Pages
+
+1. Su GitHub apri il repository, poi **Settings** e **Pages**.
+2. In **Source** scegli **Deploy from a branch**.
+3. In **Branch** scegli `main` e la cartella `/ (root)`, poi **Save**.
+
+Dopo qualche minuto GitHub mostra in quella pagina l'indirizzo del gioco. Da quel momento ogni modifica unita a `main` aggiorna il sito da sola. Con un account gratuito il repository deve essere pubblico.
+
+## Aggiungere un ragno
+
+Copia un blocco in `js/specie.js`, dagli un nome nuovo e cambia i numeri. In cima al file è spiegato che cosa significa ogni voce. Il corpo, le zampe e l'animazione vengono costruiti da soli a partire da quel blocco. Per esempio, un ragno che lascia una pozza enorme e genera due piccoli alla volta si ottiene soltanto con `pozza` e `figli`.
+
+Per farlo comparire:
+
+- nella grotta, aggiungi una riga a `LAIR` in `js/cave.js`: specie, posizione e modo di apparire (`terra`, `soffitto` o `agguato`);
+- in superficie, aggiungilo a `swarm` in `js/colony.js`, che decide chi esce dal nido a ogni ondata.
+
+## Com'è fatto
+
+| File | Contenuto |
+|---|---|
+| `js/specie.js` | i numeri di ogni ragno |
+| `js/cave.js` | la grotta: esploratrice, telecamera, colpi, comportamento dei ragni |
+| `js/colony.js` | la superficie: edifici, truppe, ondate |
+| `js/creatures.js` | corpo, animazione, morte e pozze dei ragni |
+| `js/hero.js`, `js/units.js` | corpo e animazione dell'esploratrice, delle truppe e degli edifici |
+| `js/rig.js` | la base dell'animazione: passo agganciato al terreno, ginocchia, molle |
+| `js/gfx.js`, `js/shapes.js`, `js/audio.js` | materiali, luci, particelle, forme e suoni |
+| `js/ui.js`, `js/main.js` | comandi, messaggi, mappa, ciclo del gioco |
+
+Non ci sono modelli o suoni scaricati: forme, superfici e rumori sono generati dal codice.
+
+## Prove automatiche
+
+Le prove aprono il gioco vero in un browser, lo fanno avanzare e controllano che tutto funzioni: comandi, nascite, pozze, ondate, epoche, telefono.
+
+```
+npm install
+npx playwright install chromium
+npm test
+```
+
+GitHub le esegue da solo a ogni proposta di modifica.
+
+## Crediti e licenza
+
+La grafica usa [Three.js](https://threejs.org), distribuito con licenza MIT. Il carattere è Saira, con licenza Open Font. Nomi e creature sono originali.
+
+La licenza del gioco non è ancora stata scelta: finché manca, chi guarda il codice non ha il permesso di riutilizzarlo.
