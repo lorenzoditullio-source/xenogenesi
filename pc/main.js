@@ -21,7 +21,8 @@ else {
   app.on('window-all-closed', () => app.quit());
   app.whenReady().then(() => {
     Menu.setApplicationMenu(null);                             // niente menu: così Ctrl+W o Ctrl+R non chiudono la partita per sbaglio
-    session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (_, fine) => fine({ cancel: true }));   // il gioco non usa mai la rete
+    const s = session.defaultSession; s.setSpellCheckerLanguages([]); s.setSpellCheckerEnabled(false);   // altrimenti scarica un dizionario
+    s.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (_, fine) => fine({ cancel: true }));   // il gioco non usa mai la rete
     apri();
   });
 }
