@@ -60,9 +60,9 @@ module.exports = prova => [
     assert.equal(r.hp, 5); assert.ok(r.z > -20.5);
   }),
 
-  prova('con il raggio termico la membrana si apre e la Matriarca ruggisce', async p => {
-    const r = await p.evaluate(() => { only(() => false); stand(0, -58); H.yaw = 0; H.pitch = .02; shoot(); run(1); const chiusa = H.open; H.relic = true; for (let i = 0; i < 4; i++) { shoot(); run(.3); } run(4.5); return { chiusa, aperta: H.open, ruggito: H.roar }; });
-    assert.equal(r.chiusa, 0); assert.equal(r.aperta, 1); assert.ok(r.ruggito);
+  prova('la membrana cede solo al raggio termico', async p => {
+    const r = await p.evaluate(() => { only(() => false); stand(0, -58); H.yaw = 0; H.pitch = .02; shoot(); run(1); const chiusa = H.open; H.relic = true; for (let i = 0; i < 4; i++) { shoot(); run(.3); } run(1.5); return { chiusa, aperta: H.open }; });
+    assert.deepEqual(r, { chiusa: 0, aperta: 1 });
   }),
 
   prova('energia finita: si cade e si riparte dal pozzo', async p => {

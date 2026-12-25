@@ -11,14 +11,26 @@ function setView(v) {
   document.body.classList.toggle('cave', c); document.body.classList.toggle('colony', !c);
   for (const i of ['col', 'tanks', 'aim', 'keys', 'touch']) $(i).hidden = !c; for (const i of ['res', 'cmd', 'tags']) $(i).hidden = c;
   $('swap').innerHTML = (c ? 'Sali alla colonia' : 'Scendi nelle caverne') + '<kbd>V</kbd>'; firing = false; C.plan = null; ghost.visible = false; resize();
-  say(c ? (H.relic ? 'Spara alla membrana corallo in fondo alla grotta.' : 'Supera l’acido e raggiungi la reliquia. Guarda anche il soffitto.') : coarse ? 'Tocca il terreno per muovere la squadra, trascina per spostare la vista.' : 'Trascina per selezionare, clic destro per muovere, rotella per lo zoom.', 6);
+  say(c ? (Q.won ? 'La grotta è silenziosa.' : Q.on ? 'La Matriarca non se n’è andata.' : H.open ? 'La Matriarca ti aspetta oltre la membrana.' : H.relic ? 'Spara alla membrana corallo in fondo alla grotta.' : 'Supera l’acido e raggiungi la reliquia. Guarda anche il soffitto.') : Q.won ? 'Lo sciame si è spento. La colonia può crescere in pace.' : coarse ? 'Tocca il terreno per muovere la squadra, trascina per spostare la vista.' : 'Trascina per selezionare, clic destro per muovere, rotella per lo zoom.', 6);
 }
-function swap() { if (trans > 0 || C.over) return; if (document.pointerLockElement) document.exitPointerLock(); $('epoch').hidden = true; trans = .001; swapped = false; }
+function swap() { if (trans > 0 || C.over || !$('win').hidden) return; if (document.pointerLockElement) document.exitPointerLock(); $('epoch').hidden = true; trans = .001; swapped = false; }
 const ways = [['militare', '#2546c7', 'Un bastione pesante protegge la colonia. Le truppe resistono la metà in più.'], ['scientifica', '#8fdde8', 'Un osservatorio studia il pianeta. Gli estrattori rendono la metà in più.'], ['simbiosi', '#e8503f', 'Un germoglio alieno cresce nella base. Un ragno su quattro non attacca più.']];
 $('ways').innerHTML = ways.map(([k, c, d]) => `<button data-k="${k}" style="--k:${c}"><b>Via ${k == 'simbiosi' ? 'della simbiosi' : k}</b>${d}</button>`).join('');
 function evolve(k) { C.era = 2; C.way = k; place(k, 2, -13); if (k == 'militare') crew.forEach(u => u.hp *= 1.5); $('epoch').hidden = true; evo(); say(`La colonia entra nella seconda epoca, via ${k}.`); }
 $('ways').onclick = e => { const b = e.target.closest('button'); if (b) evolve(b.dataset.k); };
 $('again').onclick = retry;
+
+/* ---------- vittoria e nuova partita ---------- */
+const FINALI = { militare: 'Il bastione resta acceso, ma alle mura non bussa più nessuno.', scientifica: 'L’osservatorio ascolta il nido, e per la prima volta non risponde nulla.', simbiosi: 'Il germoglio mette radici dove c’era il nido.' };
+function victory() {
+  if (document.pointerLockElement) document.exitPointerLock(); for (const k in keys) keys[k] = false; firing = false; const s = Math.floor(stats.t), righe = [['Durata', `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`], ['Ondate respinte', stats.waves], ['Ragni abbattuti', stats.kills], ['Soldati caduti', stats.lost], ['Volte in cui sei caduta', stats.falls], ['Via della colonia', C.way || 'nessuna']];
+  $('fine').textContent = FINALI[C.way] || 'La colonia può finalmente crescere.'; $('conti').innerHTML = righe.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''); $('win').hidden = false; [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(1.6, .12, f, f, 'sine'), i * 170));
+}
+function newGame() {
+  for (const c of corpses) releaseSpider(c); corpses.length = 0; for (const sc of [cave, land]) { sc.fx.list.length = 0; for (const q of sc.fx.puffs) q.s.visible = false; }
+  resetCave(); resetLand(); $('win').hidden = $('over').hidden = $('epoch').hidden = true; trans = 0; swapped = false; tanks(); evo(); setView('cave');
+}
+$('again2').onclick = newGame; $('stay').onclick = () => { $('win').hidden = true; say('Lo sciame si è spento. Puoi tornare in superficie e far crescere la colonia.', 7); };
 $('evo').onclick = () => $('epoch').hidden = false; $('def').onclick = swap; $('mute').onclick = e => { audio(); muted = !muted; if (master) master.gain.value = muted ? 0 : .5; e.currentTarget.textContent = muted ? 'Audio spento' : 'Audio acceso'; e.currentTarget.blur(); };
 addEventListener('pointerdown', audio); addEventListener('keydown', audio);
 $('swap').onclick = e => { e.currentTarget.blur(); swap(); };
@@ -67,7 +79,11 @@ $('tags').innerHTML = ['Colonia', 'Pozzo delle caverne', 'Nido dello sciame'].ma
 const m2 = $('mm').getContext('2d');
 function mini() {
   const c = m2; c.fillStyle = view == 'cave' ? '#12302f' : '#c9785f'; c.fillRect(0, 0, 300, 300);
-  if (view == 'cave') { for (let i = 0; i < 9; i++) { c.fillStyle = H.seen.has(i) ? '#2546c7' : '#2c5452'; const w = i == 5 ? 110 : i % 2 ? 76 : 92; c.fillRect(150 - w / 2, 264 - i * 30, w, 26); } c.fillStyle = '#d4f03c'; c.fillRect(112, 160, 76, 8); if (!H.relic) { c.fillStyle = '#bdf6ff'; c.beginPath(); c.arc(150, 107, 9, 0, 7); c.fill(); } c.fillStyle = '#ff5f4a'; if (H.open < 1) c.fillRect(112, 48, 76, 6); const y = 290 - (8 - H.p.z) / 9 * 30, x = 150 + H.p.x * 4; c.fillStyle = '#f1eadb'; c.save(); c.translate(x, y); c.rotate(-H.yaw); c.beginPath(); c.moveTo(0, -14); c.lineTo(10, 10); c.lineTo(-10, 10); c.fill(); c.restore(); return; }
+  if (view == 'cave') {   // la grotta dall'alto, larga quanto è davvero: 9 metri per tratto
+    const Y = z => 292 - (8 - z) * 2.5; for (let i = 0; i < 13; i++) { c.fillStyle = H.seen.has(i) ? '#2546c7' : '#2c5452'; const w = cR(3.5 - i * 9) * 6.4; c.fillRect(150 - w / 2, Y(-1 - i * 9), w, 20); }
+    const dot = (x, z, r, k) => { c.fillStyle = k; c.beginPath(); c.arc(150 + x * 4, Y(z), r, 0, 7); c.fill(); }; c.fillStyle = '#d4f03c'; c.fillRect(112, Y(-30), 76, 9); if (!H.relic) dot(0, -47, 9, '#bdf6ff'); if (gate < .5) { c.fillStyle = '#ff5f4a'; c.fillRect(118, Y(-63), 64, 6); } if (queen && H.open >= 1) dot(queen.x, queen.z, 15, '#ff5f4a');
+    const y = Y(H.p.z), x = 150 + H.p.x * 4; c.fillStyle = '#f1eadb'; c.save(); c.translate(x, y); c.rotate(-H.yaw); c.beginPath(); c.moveTo(0, -14); c.lineTo(10, 10); c.lineTo(-10, 10); c.fill(); c.restore(); return;
+  }
   const P = v => 150 + v * 3.7, d = (l, k, s) => { c.fillStyle = k; for (const o of l) c.fillRect(P(o.x) - s / 2, P(o.z) - s / 2, s, s); };
   c.fillStyle = '#1f8f9a'; for (const [x, z] of [[13, 11], [-17, -9]]) { c.beginPath(); c.arc(P(x), P(z), 10, 0, 7); c.fill(); }
   d([nest], '#4a2342', 28); d(sites, '#f1eadb', 16); d([shaft], '#d4f03c', 14); d(crew, '#2546c7', 9); d(foes, '#4a2342', 9); c.strokeStyle = '#f1eadb'; c.lineWidth = 3; const w = C.d * 3.7 * Math.min(cam.aspect, 1.6) * .75, h = C.d * 2.9; c.strokeRect(P(C.tx) - w / 2, P(C.tz) - h / 2, w, h);
@@ -75,6 +91,7 @@ function mini() {
 $('mm').onpointerdown = e => { if (view == 'cave') return; const r = $('mm').getBoundingClientRect(); C.tx = ((e.clientX - r.left) / r.width * 300 - 150) / 3.7; C.tz = ((e.clientY - r.top) / r.height * 300 - 150) / 3.7; };
 function hud() {
   const at = C.alarm > 0; $('alarm').hidden = view != 'cave' || !at; if (at && view == 'cave' && !C.rang) { tone(.5, .2, 620, 410, 'square'); setTimeout(() => tone(.5, .2, 620, 410, 'square'), 600); } C.rang = at; $('col').innerHTML = `Colonia <b>${Math.ceil(C.hp)}%</b>`;
+  const boss = view == 'cave' && Q.on && queen; $('boss').hidden = !boss; document.body.classList.toggle('fight', !!boss); if (boss) { const k = clamp(queen.hp / queen.s.vita, 0, 1); $('vita').style.width = k * 100 + '%'; $('boss').setAttribute('aria-valuenow', Math.round(k * 100)); }
   if (view == 'cave') return; const n = crew.filter(u => u.sel);
   $('res').innerHTML = [['Cristalli', Math.floor(C.ore)], ['Truppe', crew.length], ['Epoca', C.era], ['Colonia', Math.round(C.hp) + '%']].map(([a, b]) => `<span>${a} <b>${b}</b></span>`).join('');
   $('sel').textContent = C.plan ? 'Scegli il punto sul terreno' : n.length ? `Squadra: ${n.filter(u => !u.big).length} fanti, ${n.filter(u => u.big).length} camminatori` : 'Nessuna unità selezionata';

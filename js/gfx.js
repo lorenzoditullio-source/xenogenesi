@@ -76,7 +76,7 @@ const KIND = {
     aux: 1, scale: .42, bump: 1.05,
     color: 'float dq=n1.a*.62+n2.a*.38;if(uDie>0.&&dq<uDie*1.05)discard;diffuseColor.rgb*=mix(.4,1.5,n1.a);',
     rough: 'roughnessFactor=mix(.16,.55,n2.a);',
-    glow: 'float fr=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);float own=step(.004,dot(vAux.rgb,vec3(1.)));totalEmissiveRadiance+=uCrack*smoothstep(.37,.25,n1.a*.45+n2.a*.55)*(1.+.5*sin(uT*3.))*(1.-own)+uRim*fr*.75+vAux.rgb*uPulse*mix(.35,1.35,n1.a)+vec3(1.,.82,.7)*uHit*(.1+fr);if(uDie>0.)totalEmissiveRadiance+=uBurn*smoothstep(.08,0.,dq-uDie*1.05)*3.;'
+    glow: 'float fr=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);float own=step(.004,dot(vAux.rgb,vec3(1.)));totalEmissiveRadiance+=uCrack*smoothstep(.37,.25,n1.a*.45+n2.a*.55)*(1.+.5*sin(uT*3.))*(1.-own)+uRim*fr*.75+vAux.rgb*uPulse*mix(.35,1.35,n1.a)+vec3(1.,.82,.7)*uHit*(.1+fr);if(vAux.w>.9){diffuseColor.rgb=totalEmissiveRadiance=vec3(0.);roughnessFactor=metalnessFactor=1.;}if(uDie>0.)totalEmissiveRadiance+=uBurn*smoothstep(.08,0.,dq-uDie*1.05)*3.;'
   },
   /* armature animate: pannelli, usura, luci */
   suit: {
