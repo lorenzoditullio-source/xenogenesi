@@ -7,7 +7,7 @@
 // balzo      true se ti salta addosso              distanza  se c'è, resta lontano invece di attaccare
 // figli      dopo: secondi prima di partorire, quanti: piccoli ogni volta, massimo: vivi insieme
 // pozza      acido lasciato alla morte: raggio in metri, durata in secondi
-// forma      zampe 6 o 8; armi: falci, palpi o nessuna; testa: teschio o ragno; addome: coda, acido, uova, corazza, liscio
+// forma      zampe 6 o 8; armi: falci, palpi o nessuna; testa: teschio, ragno o regina (un grande occhio con le palpebre); addome: coda, acido, uova, corazza, liscio
 // colori     pelle, piastra, osso, luce (occhi e sacche), bordo (alone), crepe (vene accese)
 
 const SPECIE = {
@@ -39,8 +39,8 @@ const SPECIE = {
     colori: { pelle: 0x3a2a30, piastra: 0x17131a, osso: 0x8f7c60, luce: 0xff4a10, bordo: 0x8a3018, crepe: 0xff4a08 }
   },
   matriarca: {
-    nome: 'Matriarca', vita: 200, velocita: 2.6, vista: 60, danno: 2, morso: 10, scala: 3.1, premio: 0,
-    forma: { zampe: 8, armi: 'falci', testa: 'teschio', addome: 'uova', spessore: 1.15, corona: true },
+    nome: 'Matriarca', vita: 480, velocita: 3.2, vista: 60, danno: 2, morso: 10, scala: 3.1, premio: 0, figli: { specie: 'piccolo', dopo: 1e9, quanti: 3, massimo: 6 },   // partorisce dopo l'urlo: vedi js/queen.js
+    forma: { zampe: 8, armi: 'falci', testa: 'regina', addome: 'uova', spessore: 1.15, corona: true },
     colori: { pelle: 0x4a2632, piastra: 0x1f1220, osso: 0xc4b088, luce: 0xff2a10, bordo: 0xb02a1c, crepe: 0xc01c05 }
   }
 };

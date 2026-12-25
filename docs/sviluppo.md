@@ -4,17 +4,14 @@ Il gioco cresce a tappe. Ogni tappa finisce con qualcosa che si può giocare, co
 
 ## Dove siamo
 
-Funzionano: le due visuali, la colonia che vive mentre esplori, cinque specie di ragni, una reliquia, la seconda epoca con tre vie, le ondate sempre più grandi, computer e telefono. Mancano: una vittoria, il resto delle caverne, i salvataggi e la musica.
+Funzionano: una partita completa dal pozzo alla vittoria, le due visuali, la colonia che vive mentre esplori, cinque specie di ragni, la Matriarca, una reliquia, la seconda epoca con tre vie, le ondate sempre più grandi, computer e telefono. Mancano: il resto delle caverne, i salvataggi e la musica. La prossima è la tappa 2.
 
-## Tappa 1. Una partita che si può vincere
+## Tappa 1. Una partita che si può vincere (costruita)
 
-È la più importante: oggi si può solo perdere. Finché manca un finale non si capisce se il gioco diverte dall'inizio alla fine.
+- La Matriarca combatte in tre fasi: falci, sputi di acido, carica, salto dal soffitto e covata. Si ferisce colpendo l'occhio quando urla o quando resta stordita.
+- Schermata di vittoria con durata, ondate respinte, ragni abbattuti e via scelta. Da lì si comincia una nuova partita.
 
-- La Matriarca combatte: genera piccoli, sputa acido, si ferisce colpendo gli occhi quando urla.
-- Schermata di vittoria con durata, ondate respinte e via scelta.
-- Tempo di gioco previsto: 10 minuti.
-
-Fatta quando una persona che non conosce il gioco arriva in fondo da sola.
+Resta una verifica che nessuna prova automatica può fare: guardare una persona che non conosce il gioco e vedere se arriva in fondo da sola, in circa 10 minuti. Se si blocca, i numeri dello scontro stanno in cima a `js/queen.js`.
 
 ## Tappa 2. Il circolo completo
 

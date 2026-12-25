@@ -17,3 +17,5 @@
 **Deciso il 25/12/2026.** La colonia continua a vivere mentre esplori, con un avviso quando viene attaccata. Grafica più ricca e creature spaventose: tono da orrore spaziale, buio, agguati, suoni.
 
 **Aggiunto il 25/12/2026.** Animazioni rifatte da zero: corpo articolato, piedi e zampe agganciati al terreno, inerzia. Cinque specie di ragni, fra cui la Covatrice, che ogni 5 secondi genera piccoli, e il Corrosivo, che morendo lascia una pozza di acido. Le tre vie della seconda epoca hanno un effetto: truppe più resistenti, estrazione più rapida, meno ragni all'attacco.
+
+**Aggiunto il 25/12/2026.** Scontro finale con la Matriarca in tre fasi. Regole: ogni colpo si annuncia a terra prima di arrivare, si ferisce solo l'occhio, chi cade riparte dalla membrana e dall'inizio della fase. Morta la Matriarca lo sciame si spegne e compare il riepilogo della partita.

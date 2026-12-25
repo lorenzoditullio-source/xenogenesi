@@ -2,7 +2,7 @@
 
 Un gioco 3D che si apre nel browser, senza installare nulla. Unisce tre idee: la colonia da costruire e difendere in tempo reale, la civiltà che avanza per epoche e l'esplorazione di caverne in terza persona. Le due parti vivono insieme: mentre esplori, la colonia continua a estrarre cristalli e a difendersi.
 
-È un prototipo giocabile. Oggi ci sono una caverna, una reliquia, la seconda epoca con tre vie, cinque specie di ragni e la Matriarca, che per ora si mostra ma non combatte. Il percorso verso la versione completa è in [docs/sviluppo.md](docs/sviluppo.md), l'idea di partenza in [docs/progetto.md](docs/progetto.md).
+È un prototipo che si gioca dall'inizio alla vittoria. Oggi ci sono una caverna, una reliquia, la seconda epoca con tre vie, cinque specie di ragni e lo scontro finale con la Matriarca. Il percorso verso la versione completa è in [docs/sviluppo.md](docs/sviluppo.md), l'idea di partenza in [docs/progetto.md](docs/progetto.md).
 
 ## Comandi
 
@@ -26,7 +26,19 @@ Un gioco 3D che si apre nel browser, senza installare nulla. Unisce tre idee: la
 | Covatrice | resta a distanza e ogni 5 secondi genera 3 piccoli, fino a 6 vivi insieme | eliminala per prima |
 | Piccolo | debole ma veloce | basta un colpo |
 | Colosso | lento e corazzato, esce dal nido ogni tre ondate | concentra il fuoco di tutta la squadra |
-| Matriarca | ti aspetta dietro la membrana corallo | lo scontro è la prossima tappa |
+| Matriarca | cala dal soffitto dietro la membrana corallo, ultimo scontro della partita | spara all'occhio quando si apre |
+
+### La Matriarca
+
+Si entra nella sua sala bruciando la membrana con il raggio termico, che si ottiene dalla reliquia. La corazza assorbe quasi tutto: conta soltanto l'occhio, che si apre quando urla e quando resta stordita. Ogni colpo in arrivo è annunciato da un segno luminoso a terra, quindi c'è sempre il tempo di spostarsi.
+
+| Fase | Mosse nuove | Come rispondere |
+|---|---|---|
+| 1 | falci, sputi di acido, urlo | esci dai segni, spara mentre urla |
+| 2 | carica, covata di piccoli | spostati di lato all'ultimo momento: contro la parete resta stordita |
+| 3 | sale sul soffitto e si lascia cadere | segui l'ombra, poi salta l'onda |
+
+Chi cade riparte dalla membrana e ritrova la Matriarca all'inizio della fase in cui era arrivato. Intanto in superficie esce solo metà dello sciame.
 
 ## Provarlo sul tuo computer
 
@@ -55,6 +67,7 @@ Per farlo comparire:
 |---|---|
 | `js/specie.js` | i numeri di ogni ragno |
 | `js/cave.js` | la grotta: esploratrice, telecamera, colpi, comportamento dei ragni |
+| `js/queen.js` | lo scontro con la Matriarca: mosse, fasi, segni a terra, morte. I numeri da regolare sono in cima |
 | `js/colony.js` | la superficie: edifici, truppe, ondate |
 | `js/creatures.js` | corpo, animazione, morte e pozze dei ragni |
 | `js/hero.js`, `js/units.js` | corpo e animazione dell'esploratrice, delle truppe e degli edifici |
@@ -66,13 +79,15 @@ Non ci sono modelli o suoni scaricati: forme, superfici e rumori sono generati d
 
 ## Prove automatiche
 
-Le prove aprono il gioco vero in un browser, lo fanno avanzare e controllano che tutto funzioni: comandi, nascite, pozze, ondate, epoche, telefono.
+Le prove aprono il gioco vero in un browser, lo fanno avanzare e controllano che tutto funzioni: comandi, nascite, pozze, ondate, epoche, telefono. Una prova gioca una partita intera, dal pozzo alla vittoria.
 
 ```
 npm install
 npx playwright install chromium
 npm test
 ```
+
+Per lanciarne una parte sola basta un pezzo del nome: `SOLO="Matriarca" npm test`.
 
 GitHub le esegue da solo a ogni proposta di modifica.
 

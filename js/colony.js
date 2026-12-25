@@ -25,10 +25,10 @@ function place(kind, x, z, grow = true) { const g = build[kind](); g.position.se
 place('hub', 0, 0, false); place('barracks', -11, 5, false); place('extractor', 9.5, 8.5, false); place('turret', 9, -7, false);
 for (const [cx, cz] of [[13, 11], [-17, -9]]) for (let i = 0; i < 9; i++) { const a = i * .7 + cx, r = 1.4 + (i % 3) * .9, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r; add(land, G.cone(.45, 1.6 + (i % 4) * .7, 5), M.crystal, x, .7, z, .2 * Math.sin(a), a, .25 * Math.cos(a)); ore.push([cx, cz]); }
 const shaft = { x: -4, z: 13 }; add(land, G.cyl(2.7, 3, .6, 12), M.bone, shaft.x, .2, shaft.z); add(land, G.cyl(2.1, 2.1, .1, 12), M.acid, shaft.x, .53, shaft.z); for (let i = 0; i < 4; i++) add(land, G.box(.4, 1.8, .4), M.cobalt, shaft.x + Math.cos(i * 1.57 + .78) * 2.7, .9, shaft.z + Math.sin(i * 1.57 + .78) * 2.7);
-const nest = { x: 28, z: -20 };
+const nest = { x: 28, z: -20, maw: null };
 {
   const l = []; for (let i = 0; i < 16; i++) { const a = i * .393, c = Math.cos(a), s = Math.sin(a), h = 3.5 + (i % 4) * 1.5; l.push([loft([[c * 7, -.4, s * 7, .15], [c * 4.6, .7, s * 4.6, .5], [c * 3, h * .7, s * 3, .55], [c * 1.5 - s, h, s * 1.5 + c, .28], [c * 2.6 - s * 2, h + 1.3, s * 2.6 + c * 2, .02]], 22, 8), i % 2 ? 0x2a1420 : 0x4a1a22]); }
-  const n = add(land, fuse(l), M.flesh, nest.x, 0, nest.z); add(n, G.ball(2.1), M.maw, 0, 1.1, 0).castShadow = false; for (let i = 0; i < 9; i++) add(n, G.ball(.5 + (i % 3) * .2), mat(0x5a1a20, { kind: 'flesh', rim: 0xff3a20 }), Math.cos(i * .7) * (5.4 + i % 2), .4, Math.sin(i * .7) * (5.4 + i % 2)).scale.y = 1.4;
+  const n = add(land, fuse(l), M.flesh, nest.x, 0, nest.z); nest.maw = add(n, G.ball(2.1), glow(0xff2a10, 1.5), 0, 1.1, 0); nest.maw.castShadow = false; for (let i = 0; i < 9; i++) add(n, G.ball(.5 + (i % 3) * .2), mat(0x5a1a20, { kind: 'flesh', rim: 0xff3a20 }), Math.cos(i * .7) * (5.4 + i % 2), .4, Math.sin(i * .7) * (5.4 + i % 2)).scale.y = 1.4;
 }
 
 /* ---------- stato della partita ---------- */
@@ -48,8 +48,9 @@ function beam(from, f, big) {
 
 /* ---------- truppe ---------- */
 function recruit(x, z, big = false) { const g = makeUnit(big ? 'camminatore' : 'fante'); land.add(g); const u = { g, x, z, vx: 0, vz: 0, tx: x, tz: z, hp: (big ? 22 : 9) * (C.way == 'militare' ? 1.5 : 1), big, sel: false, cd: Math.random() * .4, face: null, out: V(x, 1.4, z), dead: 0, hit: 0 }; g.A.hip = Math.PI; g.A.q.onStep = f => { if (big && !land.hidden) puffAt(land, f.a.x, .2, f.a.z, { c: land.dustC, size: .9, grow: 2, life: .6, o: .3, vy: .3 }); }; crew.push(u); return u; }
-[[8, -11], [10, -12.5], [12, -11], [13.5, -9], [15, -11]].forEach(a => recruit(...a)); recruit(12, -7, true); crew.forEach(u => u.sel = true);
-function wound(u, n) { u.hp -= n; u.hit = 1; if (u.hp > 0 || u.dead) return; u.dead = .001; C.alarm = 4; u.side = Math.random() < .5 ? -1 : 1; u.sel = false; u.face = null; u.g.ring.visible = false; crew.splice(crew.indexOf(u), 1); lost.push(u); burst(land, { x: u.x, y: 1, z: u.z }, { n: 14, c: COL.coral, k: 2, sp: 4, up: 4, size: .08, life: .6 }); if (!land.hidden) noise(.4, .3, 600, 80, 1, 'lowpass'); }
+function firstCrew() { [[8, -11], [10, -12.5], [12, -11], [13.5, -9], [15, -11]].forEach(a => recruit(...a)); recruit(12, -7, true); crew.forEach(u => u.sel = true); }
+firstCrew();
+function wound(u, n) { u.hp -= n; u.hit = 1; if (u.hp > 0 || u.dead) return; u.dead = .001; stats.lost++; C.alarm = 4; u.side = Math.random() < .5 ? -1 : 1; u.sel = false; u.face = null; u.g.ring.visible = false; crew.splice(crew.indexOf(u), 1); lost.push(u); burst(land, { x: u.x, y: 1, z: u.z }, { n: 14, c: COL.coral, k: 2, sp: 4, up: 4, size: .08, life: .6 }); if (!land.hidden) noise(.4, .3, 600, 80, 1, 'lowpass'); }
 function stepUnit(u, dt, t) {
   let dx = u.tx - u.x, dz = u.tz - u.z, d = Math.hypot(dx, dz); const q = inPool(land, u.x, u.z, .15), f = near(u, foes, u.big ? 11 : 9), max = u.big ? 4.2 : 6;
   if (q) {   // l'acido corrode: chi è fermo si sposta da solo sul bordo
@@ -71,7 +72,7 @@ function rise(kind, x, z, y, yaw) { const f = spawnSpider(land, kind, x, y ?? fl
 function wave(list, x = nest.x, z = nest.z) { for (const k of list) if (foes.length < 28) rise(k, x + Math.random() * 7 - 3.5, z + Math.random() * 7 - 3.5); }
 function damage(f, n, dx = 0, dz = 0) {
   if (f.dead) return; f.hp -= n; const d = Math.hypot(dx, dz) || 1; flinch(f, dx / d, dz / d, .5 / Math.sqrt(f.S)); if (f.hp > 0) return;
-  foes.splice(foes.indexOf(f), 1); f.surf0 = floorL; killSpider(f, view == 'colony' ? .3 * (.3 + near01(f)) : 0); burst(land, { x: f.x, y: f.y + f.h, z: f.z }, { n: f.s.leggero ? 6 : 14, c: f.s.pozza ? 0x8fc41a : 0x7a1018, sp: 4 * Math.sqrt(f.S), up: 5, size: .1 * Math.sqrt(f.S), life: .7 });
+  foes.splice(foes.indexOf(f), 1); stats.kills++; f.surf0 = floorL; killSpider(f, view == 'colony' ? .3 * (.3 + near01(f)) : 0); burst(land, { x: f.x, y: f.y + f.h, z: f.z }, { n: f.s.leggero ? 6 : 14, c: f.s.pozza ? 0x8fc41a : 0x7a1018, sp: 4 * Math.sqrt(f.S), up: 5, size: .1 * Math.sqrt(f.S), life: .7 });
 }
 function stepFoe(f, dt, t) {
   const s = f.s, g = near(f, crew, 10) || near(f, sites, 200), R = g.r || (g.big ? 1 : .45), dx = g.x - f.x, dz = g.z - f.z, d = Math.hypot(dx, dz) || 1, to = Math.atan2(-dx, -dz), off = Math.abs(wrap(to - f.yaw)), ux = dx / d, uz = dz / d, reach = f.S * (f.K.skull ? 2.1 : 1.65) + .3 + R; f.cd -= dt;
@@ -92,7 +93,8 @@ function stepFoe(f, dt, t) {
 /* ---------- un passo della superficie: gira anche mentre sei nella grotta ---------- */
 function stepLand(dt, t) {
   C.ore += sites.filter(s => s.kind == 'extractor' && s.k >= 1).length * (C.way == 'scientifica' ? 3.3 : 2.2) * dt; C.wave -= dt; C.alarm = Math.max(0, C.alarm - dt);
-  if (C.wave < 0) { C.wave = 30; C.n++; const l = swarm(C.n); if (view == 'colony') { say(C.n % 3 ? 'Lo sciame esce dal nido.' : C.n < 8 ? 'Un Colosso esce dal nido.' : 'I Colossi escono dal nido.'); shriek(.7, C.n % 3 ? 1 : .5); } wave(l); }
+  if (Q.won) { C.wave = Infinity; if (foes.length && Math.random() < dt * 9) damage(foes[0], 1e9); nest.maw.material.emissiveIntensity = Math.max(.02, nest.maw.material.emissiveIntensity - dt * .5); }   // morta la Matriarca lo sciame si spegne
+  if (C.wave < 0) { C.wave = 30; C.n++; stats.waves++; const l = swarm(C.n).filter((_, i) => !Q.on || i % 2 == 0);   /* mentre combatte, la Matriarca tiene con sé metà dello sciame */ if (view == 'colony') { say(C.n % 3 ? 'Lo sciame esce dal nido.' : C.n < 8 ? 'Un Colosso esce dal nido.' : 'I Colossi escono dal nido.'); shriek(.7, C.n % 3 ? 1 : .5); } wave(l); }
   if (view == 'colony') { const pan = 24 * dt; C.tx = clamp(C.tx + ((keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0)) * pan, -32, 32); C.tz = clamp(C.tz + ((keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0)) * pan, -32, 32); land.ear.x = C.tx; land.ear.z = C.tz; }
   for (const s of sites) {
     if (s.k < 1) { s.k = Math.min(1, s.k + dt / 1.6); s.g.scale.set(s.s, s.s * Math.max(.02, s.k), s.s); } if (s.g.spin) s.g.spin.rotation.y = t * 4;
@@ -108,3 +110,10 @@ function stepLand(dt, t) {
 }
 function fall() { if (C.over) return; C.hp = 0; C.over = true; if (document.pointerLockElement) document.exitPointerLock(); firing = false; $('over').hidden = false; shriek(1, .4); }
 function retry() { foes.forEach(releaseSpider); foes.length = 0; land.pools.forEach(q => q.t = q.life); Object.assign(C, { hp: 100, over: false, wave: 30, n: 0, alarm: 0, ore: Math.max(C.ore, 200) }); while (crew.length < 6) recruit(6 + crew.length, -9); $('over').hidden = true; }
+/* la superficie torna come all'inizio */
+const FIRST = ['straziatore', 'straziatore', 'corrosivo', 'straziatore', 'straziatore', 'corrosivo'];
+function resetLand() {
+  foes.forEach(releaseSpider); foes.length = 0; for (const q of land.pools) { q.m.visible = false; q.now = 0; } for (const u of [...crew, ...lost]) { land.remove(u.g); u.g.skeleton.dispose(); u.g.material.dispose(); } crew.length = lost.length = 0;
+  for (const s of sites.splice(4)) land.remove(s.g); for (const s of sites) { s.cd = 0; s.rec = 0; } beams.forEach(b => b.o.visible = false); nest.maw.material.emissiveIntensity = 1.5;
+  Object.assign(C, { ore: 220, hp: 100, era: 1, way: '', wave: 26, n: 0, alarm: 0, tx: innerWidth < 700 ? 5 : 8, tz: -5, d: innerWidth < 700 ? 58 : 48, plan: null, over: false }); firstCrew(); wave(FIRST, 21, -15);
+}
