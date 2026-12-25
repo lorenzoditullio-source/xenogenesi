@@ -17,6 +17,11 @@ class Spring {
   constructor(k = 200, d = 20) { this.k = k; this.d = d; this.x = 0; this.v = 0; }
   step(to, dt) { this.v += ((to - this.x) * this.k - this.v * this.d) * dt; this.x += this.v * dt; return this.x; }
 }
+/* raggiunge un valore senza scatti e senza oscillare, anche se il bersaglio cambia di colpo; w è la rapidità */
+class Ease {
+  constructor() { this.x = 0; this.v = 0; }
+  step(to, w, dt) { const e = Math.exp(-w * dt), d = this.x - to, n = (this.v + w * d) * dt; this.v = (this.v - w * n) * e; return this.x = to + (d + n) * e; }
+}
 
 const rA = V(0, 0, 0), rB = V(0, 0, 0), rC = V(0, 0, 0), rX = V(0, 0, 0), rY = V(0, 0, 0), rZ = V(0, 0, 0);
 /* orienta un osso libero da a verso b; la faccia +Z guarda verso "fuori" (il lato in cui l'arto piega) */

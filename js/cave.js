@@ -100,7 +100,7 @@ function respawn() {
   const porta = H.open >= 1 && H.p.z < -36, z = porta ? DOOR + 5.5 : 0; stats.falls++;   // bruciata la membrana si riparte da lì
   H.hp = TANKS; H.down = 0; H.hurt = 1; H.p.set(0, porta ? floorH(0, z) : 0, z); H.v.set(0, 0, 0); H.ground = true; H.yaw = 0; hero.A.y = null; hero.A.q.fresh = true;
   for (let i = bugs.length; i--;) { const b = bugs[i]; if (b.mother) { releaseSpider(b); bugs.splice(i, 1); continue; } if (b.st == 'agguato') continue; if (porta && b.hz < -50) b.hz = -48; Object.assign(b, { x: b.hx, z: b.hz, st: 'terra', air: false, roll: 0, vx: 0, vy: 0, vz: 0, act: '', rage: 0, look: null, surf: walkS }); b.y = floorH(b.x, b.z); if (b.s.figli) b.brood = b.s.figli.dopo; replant(b); }
-  restQueen(); say(!porta ? 'Armatura esaurita. Riparti dal pozzo.' : queen?.phase > 1 ? 'Armatura esaurita. La Matriarca resta ferita: riparti dalla membrana.' : 'Armatura esaurita. Riparti dalla membrana.'); tanks();
+  restQueen(); say(!porta ? 'Armatura esaurita. Riparti dal pozzo.' : queen?.phase > 1 && !Q.won ? 'Armatura esaurita. La Matriarca resta ferita: riparti dalla membrana.' : 'Armatura esaurita. Riparti dalla membrana.'); tanks();
 }
 
 const wish = V(0, 0, 0), keys = {}, stick = { x: 0, y: 0 }; let firing = false;
@@ -125,7 +125,7 @@ function stepHero(dt, t) {
 
   /* acido: lago e pozze */
   if (H.p.y < -1.3) { burst(cave, H.p, { n: 30, c: COL.acid, k: 1.2, sp: 4, up: 7, size: .1, life: .8 }); H.hurt = 0; H.p.set(0, .3, H.p.z < -34 ? -37 : -18.5); H.v.set(0, 0, 0); hero.A.y = null; hero.A.q.fresh = true; hurt(1); say('L’acido corrode. Salta da una colonna all’altra.'); }
-  const wet = inPool(cave, H.p.x, H.p.z); if (wet && H.p.y - floorH(H.p.x, H.p.z) < .3 && hurt(.5)) { noise(.8, .3, 4800, 2600, .8, 'highpass'); say('La pozza acida brucia: esci in fretta.', 2.5); }
+  const wet = !Q.won && inPool(cave, H.p.x, H.p.z); if (wet && H.p.y - floorH(H.p.x, H.p.z) < .3 && hurt(.5)) { noise(.8, .3, 4800, 2600, .8, 'highpass'); say('La pozza acida brucia: esci in fretta.', 2.5); }
   if (wet && H.ground && Math.random() < dt * 14) puffAt(cave, H.p.x + (Math.random() - .5) * .5, H.p.y + .1, H.p.z + (Math.random() - .5) * .5, { c: 0xb8dc50, size: .4, grow: 2.5, life: .7, o: .3, vy: 1.4 });
 
   H.hurt -= dt; H.cd -= dt; if (firing) shoot();

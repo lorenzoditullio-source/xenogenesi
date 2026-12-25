@@ -118,7 +118,7 @@ function spawnSpider(sc, kind, x, y, z, yaw = 0, surf = () => 0) {
   return {
     kind, s, K, m, u, sc, S: s.scala, h: K.h * s.scala, x, y, z, yaw, roll: 0, vx: 0, vy: 0, vz: 0, w: 0, surf, hp: s.vita, age: 0, seed: Math.random() * 50, ph: Math.random(),
     act: '', at: 0, done: false, cd: Math.random(), rage: 0, look: null, air: false, was: false, hit: 0, dead: 0, curl: 0, swell: 0, brood: s.figli ? s.figli.dopo : 0, kids: 0,
-    hy: 0, hp2: 0, tw: 0, tv: 0, gy: 0, gp: 0, gr: 0, px: new Spring(170, 13), pz: new Spring(170, 13), sac: new Spring(130, 8), tail: 0, lx: 0, lz: 0, th: 0, eg: 0, fly: 0, beat: 0, busy: 0, reach: 0, pose: new Float32Array(9), pose0: new Float32Array(9), mix: 1, prev: '', pa: 0,
+    hy: 0, hp2: 0, tw: 0, tv: 0, gy: 0, gp: 0, gr: 0, px: new Spring(170, 13), pz: new Spring(170, 13), sac: new Spring(130, 8), tail: 0, lx: 0, lz: 0, th: 0, eg: 0, fly: 0, beat: 0, busy: 0, reach: 0, ny: new Ease(), np: new Ease(), dip: new Ease(), om: 9, fall: 0, yp: 0, soft: 0, pose: new Float32Array(9), pose0: new Float32Array(9), mix: 1, prev: '', pa: 0,
     legs: K.legs.map(() => ({ a: V(NaN, 0, 0), from: V(0, 0, 0), l: V(0, 0, 0), s: 1, d: .2, ox: 0, oz: 0 }))
   };
 }
@@ -167,10 +167,12 @@ function animSpider(c, dt, t) {
   ps[0] = raise; ps[1] = lunge; ps[2] = crouch; ps[3] = jaw; ps[4] = pitch; ps[5] = blade; ps[6] = birth; ps[7] = limp; ps[8] = scrape; c.fly += ((c.air ? 1 : 0) - c.fly) * damp(12 / G, dt);
 
   /* zampe */
-  const sp = Math.hypot(c.vx, c.vz), prog = sp + Math.abs(c.w) * S * .9, live = !c.dead, moving = prog > .25, D = .56;
+  const sp = Math.hypot(c.vx, c.vz), prog = sp + Math.abs(c.w) * S * .9, live = !c.dead, moving = prog > .25, D = .56; let hit = 1;
   if (c.legs[0].a.x !== c.legs[0].a.x) c.legs.forEach((l, i) => { const r = K.legs[i]; l.a.set(r.rest[0], 0, r.rest[1]).applyMatrix4(m.matrix); l.a.y = c.surf(l.a.x, l.a.z); });
   if (!c.air && live) {
-    if (c.was) c.legs.forEach(l => { l.s = 0; l.d = .09 * G; l.from.copy(l.a); });
+    if (c.was) {   // atterraggio: il corpo prosegue la caduta, affonda sulle zampe e risale
+      c.legs.forEach(l => { l.s = 0; l.d = .09 * G; l.from.copy(l.a); }); const v = Math.min(0, c.fall) / S; c.dip.x -= Math.max(0, -v * dt - (c.yp - c.y) / S); c.dip.v = v; c.om = Math.max(9 / G, -v / .92); c.soft = 1; hit = 0;
+    }
     const cyc = K.cyc * S * lerp(.62, 1, Math.min(1, sp / s.velocita)) * clamp(sp / s.velocita / 1.6, 1, 1.35); c.ph = (c.ph + prog * dt / cyc) % 1;
     const lead = moving ? D * cyc / Math.max(prog, .5) * .5 * smooth(prog, .25, 1.4) : 0, stay = damp(12 / G, dt), ya = c.yaw + clamp(c.w * lead, -.5, .5), ca = Math.cos(ya), sa = Math.sin(ya); let busy = 0; for (const l of c.legs) if (l.s < 1) busy++;
     c.legs.forEach((l, i) => {   // ox, oz: appoggio previsto rispetto al corpo; cambia con continuità anche a passo iniziato
@@ -184,14 +186,14 @@ function animSpider(c, dt, t) {
     sT.set(r.rest[0] * lerp(.8, .9, f), lerp(1.15, .45, f) + (c.vy < 0 ? -.2 : .1), r.rest[1] * lerp(1.15, 1.25, f) + lerp(-.3, .3, f)); if (k) sT.lerp(sK.set(r.s * (.24 + f * .1), .08 + (i % 3) * .1, r.hip[2] * 1.2), k); sT.y += j; sT.x += j * .6;
     if (near) sT.lerp(sK.set(r.rest[0], 0, r.rest[1]), near); l.l.lerp(sT, damp(k ? 9 : 14 / G, dt)); l.a.copy(l.l).applyMatrix4(m.matrix); l.s = 1;
   }); }
-  c.was = c.air;
+  c.was = c.air; c.yp = c.y; if (c.air) c.fall = c.vy; c.soft *= Math.exp(-7 / G * dt);
 
   /* corpo: media delle zampe, respiro, oscillazione, contraccolpi */
   let gy = 0, gp = 0, gr = 0; if (!c.air && live) c.legs.forEach((l, i) => { const r = K.legs[i], y = Math.min(l.l.y, .5); gy += y / n; gp -= y * r.rest[1]; gr += y * r.rest[0]; });
-  const q = damp(10, dt); c.gy += (gy - c.gy) * q; c.gp += (clamp(gp / n * .45, -.4, .4) - c.gp) * q; c.gr += (clamp(gr / n * .45, -.4, .4) - c.gr) * q;
+  const q = damp(10, dt), on = 1 - c.soft; c.gy += (gy * on - c.gy) * q; c.gp += (clamp(gp / n * .45, -.4, .4) * on - c.gp) * q; c.gr += (clamp(gr / n * .45, -.4, .4) * on - c.gr) * q;
   const mv = Math.min(1, prog / 2.5) * (c.air ? 0 : 1), w = c.ph * TAU, br = Math.sin(t * 2.1 + c.seed), ax = dt ? (c.vx - c.lx) / dt : 0, az = dt ? (c.vz - c.lz) / dt : 0; c.lx = c.vx; c.lz = c.vz;
   const acc = clamp((-sy * ax - cy * az) * .01, -.25, .25), fx = c.px.step(-acc * .5, dt), fz = c.pz.step(0, dt), sac = c.sac.step(clamp(-acc * 1.6, -.4, .4), dt), b = B.corpo;
-  b.position.set(b.home.x + Math.sin(w) * .06 * mv, b.home.y + c.gy * .85 + Math.cos(w * 2) * .035 * mv + br * .018 - crouch * .42 - (live ? 0 : .02), b.home.z - lunge);
+  b.position.set(b.home.x + Math.sin(w) * .06 * mv, b.home.y + c.gy * .85 + Math.cos(w * 2) * .035 * mv + br * .018 - crouch * .42 - (live ? 0 : .02) + c.dip.step(0, c.om, dt * hit), b.home.z - lunge);
   b.rotation.set(c.gp + pitch + fx + Math.sin(w * 2 + .6) * .03 * mv, Math.sin(w) * .05 * mv, c.gr + fz + Math.sin(w + 1) * .045 * mv + limp * (.13 + Math.sin(t * 1.9) * .07), 'YXZ'); b.updateMatrix();
 
   /* addome: segue in ritardo, si gonfia */
@@ -204,7 +206,7 @@ function animSpider(c, dt, t) {
   let hy = Math.sin(t * .8 + c.seed) * .3, hp = Math.sin(t * 1.3 + c.seed) * .1;
   if (c.look && live) { sL.copy(c.look).applyMatrix4(sI); hy = Math.atan2(-sL.x, -sL.z - .8); if (Math.abs(hy) > 2.3) hy = Math.abs(hy) * (c.hy < 0 ? -1 : 1); hy = clamp(hy, -.95, .95);   /* preda alle spalle: resta girata dalla stessa parte */ hp = clamp(Math.atan2(sL.y - 1.2, Math.hypot(sL.x, sL.z)), -.6, .7); }
   if (t > c.tw) { c.tw = t + .8 + Math.random() * 4; c.tv = (Math.random() - .5) * 1.3; } c.tv *= Math.exp(-7 * dt); c.th += (c.tv - c.th) * damp(40 / G, dt);
-  c.hy += (hy - c.hy) * damp(9 / G, dt); c.hp2 += (hp - c.hp2) * damp(9 / G, dt); B.testa.rotation.set(c.hp2 - pitch * .7 + jaw * (K.eye ? .06 : .22) + limp * (Math.sin(t * 2.1) * .12 - .14), c.hy + limp * Math.sin(t * 1.4) * .25, c.th * (K.eye ? .3 : 1) + Math.sin(t * .6 + c.seed) * .12 * (1 - c.rage) + limp * Math.sin(t * 1.7) * .3, 'YXZ');
+  c.hy = c.ny.step(hy, 19 / G, dt); c.hp2 = c.np.step(hp, 19 / G, dt); B.testa.rotation.set(c.hp2 - pitch * .7 + jaw * (K.eye ? .06 : .22) + limp * (Math.sin(t * 2.1) * .12 - .14), c.hy + limp * Math.sin(t * 1.4) * .25, c.th * (K.eye ? .3 : 1) + Math.sin(t * .6 + c.seed) * .12 * (1 - c.rage) + limp * Math.sin(t * 1.7) * .3, 'YXZ');
   if (K.eye) {   // fauci, palpebre, occhio che segue la preda anche quando la testa resta indietro
     const L = c.lid || 0; B.mascella.rotation.x = -.05 - jaw * .8; B.palp0.rotation.x = .05 + L * 1.32; B.palp1.rotation.x = -.05 - L * 1.12;
     B.occhio.rotation.set(clamp(hp - c.hp2, -.35, .35) - limp * .3 * Math.sin(t * 3.1), clamp(hy - c.hy, -.5, .5) + limp * Math.sin(t * 5) * .4 + Math.sin(t * 23) * .03 * L, 0, 'YXZ'); B.pupilla.scale.x = 1 + limp * 1.6 + c.hit * 1.2 + Math.sin(t * 3) * .12;

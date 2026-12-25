@@ -103,12 +103,48 @@ module.exports = prova => [
     await p.click('#stay'); const dopo = await p.evaluate(() => { const z = H.p.z; run(1); swap(); run(90, 1 / 30); return { chiusa: $('win').hidden, foes: foes.length, view, hp: C.hp }; }); assert.deepEqual(dopo, { chiusa: true, foes: 0, view: 'colony', hp: 100 });
   }),
 
+  prova('morta la Matriarca niente ferisce più e non si dice di ripartire', async p => {
+    const r = await p.evaluate(() => {
+      const o = {}, finita = () => { for (let i = 0; i < 9 && !Q.won; i++) woundQueen(1e4, 'occhio', 0, -1); };
+      sala(0, -72, 3); Q.wait = 1e9; openPool(cave, 0, -72, 2, 30); H.hurt = 3; run(2); H.hurt = 0; finita(); run(4); o.pozza = H.hp;
+      newGame(); sala(0, -72, 3); Q.wait = 1e9; H.hp = 1; hurt(1); finita(); run(2.2); o.testo = $('msg').textContent; o.hp = H.hp; run(9); o.vittoria = !$('win').hidden; return o;
+    });
+    assert.equal(r.pozza, 6); assert.ok(!/resta ferita/.test(r.testo), r.testo); assert.equal(r.hp, 6); assert.ok(r.vittoria);
+  }),
+
+  prova('chi cade prima di sfidarla ritrova la Matriarca appesa al soffitto', async p => {
+    const r = await p.evaluate(() => { only(() => false); clearFoes(); H.relic = true; H.open = 1; stand(0, -60); run(.5); const prima = queen.roll > 3; hurt(9); run(2.4); return { prima, dopo: queen.roll > 3 && queen.y > 6, st: queen.st, on: Q.on }; });
+    assert.deepEqual(r, { prima: true, dopo: true, st: 'attesa', on: false });
+  }),
+
   prova('nuova partita: tutto torna come all’inizio', async p => {
     const r = await p.evaluate(() => {
       const foto = () => JSON.stringify({ H: [H.p.toArray(), H.hp, H.relic, H.open, H.down, H.seen.size], C: [Math.round(C.ore), C.hp, C.era, C.way, Math.round(C.wave), C.n, C.over], bugs: bugs.map(b => [b.kind, +b.hx.toFixed(1), +b.hz.toFixed(1), b.st]), foes: foes.length, crew: crew.map(u => [u.big, u.hp]), sites: sites.map(s => [s.kind, s.x, s.z]), relic: relic.visible, membrana: membrane.visible, gate, Q: [Q.on, Q.won], queen: !!queen, corpi: corpses.length, stats, evo: $('evo').textContent, view, vinto: $('win').hidden });
       const a = foto(); sala(0, -78, 3); H.p.x = 3; C.ore = 900; evolve('militare'); C.ore = 5; place('turret', 14, 0); crew[0].hp = 1; wound(crew[0], 9); recruit(3, 9); recruit(5, 9, true); woundQueen(1e4, 'occhio', 0, -1); woundQueen(1e4, 'occhio', 0, -1); woundQueen(1e4, 'occhio', 0, -1); run(12); $('again2').click(); return { a, b: foto() };
     });
     assert.equal(r.b, r.a); const g = await p.evaluate(() => { run(3); __x.draw(); swap(); run(2); __x.draw(); return [R.getContext().getError(), view]; }); assert.deepEqual(g, [0, 'colony']);
+  }),
+
+  prova('telefono: l’inquadratura segue la Matriarca, ma un dito sulla vista comanda sempre', async p => {
+    const r = await p.evaluate(() => {
+      const fuori = v => { const d = cam.getWorldDirection(V(0, 0, 0)); return d.angleTo(V(v.x, v.y, v.z).sub(cam.position)); }, o = {}; sala(6, -76); H.yaw = Math.PI; H.pitch = -.5; run(2.5); o.segue = fuori(queen.headP) < .3;
+      H.yaw = 2; ptr.set(9, [0, 0]); run(1); o.dito = Math.abs(H.yaw - 2) < .001; ptr.clear(); Q.list = ['urlo']; Q.wait = 0; run(1.6); o.occhio = fuori(queen.eyeP) < .12;
+      sala(6, -76, 3); Q.list = ['salto']; Q.wait = 0; for (let t = 0; queen.st != 'soffitto' && t < 6; t += 1 / 60) __x.step(1 / 60); H.hurt = 9; run(1.2); o.terra = H.pitch < .2; return o;
+    });
+    assert.deepEqual(r, { segue: true, dito: true, occhio: true, terra: true });
+  }, true),
+
+  prova('una partita intera si vince con i comandi veri', async p => {
+    const passi = {}, v = async () => { await p.keyboard.press('v'); await p.evaluate(() => run(1.6)); };
+    passi.reliquia = await p.evaluate(() => { run(.5); const ok = esplora([[0, -12], [-2, -18], [-2, -22.6, 1], [1.6, -26.4, 1], [-1.4, -30.2, 1], [1, -33.8, 1], [0, -38, 1]]); for (let t = 0; !H.relic && t < 40; t += 1 / 60) { esplora([[0, -46]], 1 / 60); if (H.ground && H.p.z < -44.3 && H.p.y < .9) jump(); } return ok && H.relic; });
+    /* in superficie: via, torretta e un soldato */
+    await v(); await p.click('#evo'); await p.click('#ways button:nth-child(1)'); await p.evaluate(() => run(1)); await p.click('#bTu'); const [x, y] = await p.evaluate(() => { stepLand(0, time); return scr(13, 0, -11); }); await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.up(); await p.click('#bSo'); await p.evaluate(() => run(2));
+    passi.colonia = await p.evaluate(() => [C.way, sites.some(s => s.kind == 'turret' && Math.abs(s.x - 13) < 1), crew.length > 0]);
+    /* di nuovo sotto: si brucia la membrana e si combatte */
+    await v(); passi.membrana = await p.evaluate(() => { esplora([[0, -52], [0, -56]], 60); H.yaw = H.pitch = 0; for (let t = 0; H.open < 1 && t < 5; t += 1 / 60) { firing = true; __x.step(1 / 60); } firing = false; return H.open; });
+    passi.scontro = await p.evaluate(() => { const t = combatti(280); run(11); return { vinta: Q.won, sotto: t < 280, colonia: C.hp > 0, schermo: !$('win').hidden, via: /militare/.test($('win').innerText) }; });
+    assert.deepEqual(passi, { reliquia: true, colonia: ['militare', true, true], membrana: 1, scontro: { vinta: true, sotto: true, colonia: true, schermo: true, via: true } });
+    await p.click('#again2'); assert.deepEqual(await p.evaluate(() => [view, H.p.z, Q.won, H.relic, C.way]), ['cave', 0, false, false, '']);
   }),
 
   prova('telefono: barra della Matriarca e vittoria entrano nello schermo', async p => {

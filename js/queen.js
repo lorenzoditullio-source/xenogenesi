@@ -89,8 +89,8 @@ function summon() {
   q.onStep = a => { if (q.roll || q.air) return; const v = near01(q); noise(.2, .4 * v, 170, 45, 1, 'lowpass'); shake = Math.max(shake, .13 * v); puffAt(cave, a.x, a.y + .15, a.z, { c: cave.dustC, size: 1, grow: 2.2, life: .5, o: .28 }); };
 }
 const cracks = () => queen.u.uCrack.value.set(queen.s.colori.crepe).multiplyScalar([.7, 1.8, 3.6][queen.phase - 1]);
-/* limiti della sala per il corpo: morbidi, così dopo un urto rimbalza invece di scattare */
-const floorQ = (q, dt) => { const l = cR(q.z) * .76 - 4.4, k = damp(5, dt); q.x += (clamp(q.x, -l, l) - q.x) * k; q.z += (clamp(q.z, -97.5, DOOR - 6.5) - q.z) * k; };
+/* limiti della sala per il corpo: dopo un urto arretra barcollando, al massimo a 5 metri al secondo */
+const floorQ = (q, dt) => { const l = cR(q.z) * .76 - 4.4, k = damp(5, dt), m = 5 * dt; q.x += clamp((clamp(q.x, -l, l) - q.x) * k, -m, m); q.z += clamp((clamp(q.z, -97.5, DOOR - 6.5) - q.z) * k, -m, m); };
 /* metri liberi davanti alla testa prima della parete */
 const freeRun = (x, z, ux, uz) => { let l = 0; while (l < 40) { const X = x + ux * (l + 5), Z = z + uz * (l + 5); if (Math.abs(X) > cR(Z) * .79 || Z < -102.5 || Z > DOOR - 1.5) break; l += .5; } return l; };
 function sweep() { marks.forEach(m => m.o.visible = false); waves.forEach(w => w.o.visible = false); spits.forEach(b => b.o.visible = false); }
@@ -98,7 +98,8 @@ function sweep() { marks.forEach(m => m.o.visible = false); waves.forEach(w => w
 function startFight() { Q.on = true; Object.assign(Q, { list: [], mossa: '', wait: 1, busy: false, covata: false, beat: 2.6 }); queen.t = 0; }
 /* l'esploratrice è caduta: la Matriarca torna in fondo alla sala e guarisce solo fino all'inizio della fase */
 function restQueen() {
-  if (!queen || Q.won) return; const q = queen, z = HALL - 6; Q.on = false; sweep(); Object.assign(q, { hp: q.s.vita * (4 - q.phase) / 3, st: 'attesa', act: '', t: 0, x: 0, z, y: floorH(0, z), yaw: Math.PI, roll: 0, air: false, vx: 0, vy: 0, vz: 0, lid: 0, brood: 1e9, m0: null, surf: floorH }); replant(q);
+  if (!queen || Q.won || queen.roll && !Q.on) return; const q = queen, z = HALL - 6;   // mai sfidata: resta appesa al soffitto
+  Q.on = false; sweep(); Object.assign(q, { hp: q.s.vita * (4 - q.phase) / 3, st: 'attesa', act: '', t: 0, x: 0, z, y: floorH(0, z), yaw: Math.PI, roll: 0, air: false, vx: 0, vy: 0, vz: 0, lid: 0, brood: 1e9, m0: null, surf: floorH }); replant(q);
 }
 function resetQueen() { if (queen) { releaseSpider(queen); queen = null; } sweep(); told.clear(); Object.assign(Q, { on: false, won: false, list: [], mossa: '', wait: 0, busy: false, covata: false, slow: 0, lamp: 0, end: 0, vani: 0, mira: 0 }); }
 
@@ -126,7 +127,7 @@ function woundQueen(n, part, dx, dz) {
   if (q.roll || q.air) { q.act = ''; drop(q, false); } else { q.st = 'caccia'; act(q, 'stordita', 0, 1.4); }
 }
 function dieQueen() {
-  const q = queen; Object.assign(Q, { on: false, won: true, slow: calm ? 0 : .5, end: 9 }); sweep(); Object.assign(q, { st: 'morte', vx: 0, vz: 0, t: 0, pop: 0 }); act(q, 'agonia', 0, 9); q.lid = 1;
+  const q = queen; Object.assign(Q, { on: false, won: true, slow: calm ? 0 : .5, end: 9 }); sweep(); for (const o of cave.pools) o.t = Math.max(o.t, o.life - .9); Object.assign(q, { st: 'morte', vx: 0, vz: 0, t: 0, pop: 0 }); act(q, 'agonia', 0, 9); q.lid = 1;
   if (q.roll || q.air) { drop(q, false); q.st = 'morte'; } shake = 1.6; shriek(1.6, .38); shriek(1, .55); tone(3.2, .3, 210, 28); burst(cave, q.eyeP, { n: 60, c: 0xff6a20, k: 2, sp: 8, up: 7, size: .13, life: 1.1 });
 }
 
@@ -170,7 +171,7 @@ function stepQueen(dt, t) {
   } else if (q.st == 'corsa') {                        // carica dritta fino alla parete
     const m = MOSSE.carica, v = m.velocita * smooth(q.at, 0, .4); steer(q, dt, q.ux * v, q.uz * v, Math.atan2(-q.ux, -q.uz), 3); q.y = floorH(q.x, q.z); shake = Math.max(shake, .35);
     const k = clamp(dx * q.ux + dz * q.uz, -1, 4.6); if (!q.done && Math.hypot(dx - q.ux * k, dz - q.uz * k) < m.largo && H.p.y - q.y < 3) { q.done = true; hurt(m.danno, q.x, q.z); }
-    if (freeRun(q.x, q.z, q.ux, q.uz) <= 0) { q.vx = q.vz = 0; q.st = 'caccia'; act(q, 'stordita', 0, m.stordita); shake = 1.5; noise(.8, 1, 160, 30, 1, 'lowpass'); noise(.3, .8, 1500, 200); q.px.v -= 4; const X = q.x + q.ux * 5.5, Z = q.z + q.uz * 5.5; for (let i = 0; i < 6; i++) puffAt(cave, X + Math.random() * 4 - 2, 1 + i * .8, Z + Math.random() * 4 - 2, { c: cave.dustC, size: 2.2, grow: 2, life: 1.1, o: .45 }); burst(cave, { x: X, y: 4, z: Z }, { n: 44, c: 0x18221f, sp: 7, up: 5, size: .14, life: 1.2 }); tell('muro', 'È stordita: spara all’occhio.', 4); }
+    if (freeRun(q.x, q.z, q.ux, q.uz) <= 0) { q.vx *= .4; q.vz *= .4; q.st = 'caccia'; act(q, 'stordita', 0, m.stordita); shake = 1.5; noise(.8, 1, 160, 30, 1, 'lowpass'); noise(.3, .8, 1500, 200); q.px.v -= 4; const X = q.x + q.ux * 5.5, Z = q.z + q.uz * 5.5; for (let i = 0; i < 6; i++) puffAt(cave, X + Math.random() * 4 - 2, 1 + i * .8, Z + Math.random() * 4 - 2, { c: cave.dustC, size: 2.2, grow: 2, life: 1.1, o: .45 }); burst(cave, { x: X, y: 4, z: Z }, { n: 44, c: 0x18221f, sp: 7, up: 5, size: .14, life: 1.2 }); tell('muro', 'È stordita: spara all’occhio.', 4); }
   } else if (q.st == 'volo') {                         // balzo verso il soffitto
     q.t2 += dt; const k = Math.min(1, q.t2 / .95); q.y = lerp(q.y0, roofH(q.x, q.z) - 2 * q.h, 1 - (1 - k) ** 2); q.roll = Math.PI * smooth(k, .2, .95); q.vy = 1 - k; q.reach = smooth(k, .5, 1);
     if (k >= 1) { Object.assign(q, { st: 'soffitto', air: false, roll: Math.PI, surf: roofH, t2: 0, vy: 0, reach: 0 }); q.m0 = mark(q.x, q.z, MOSSE.salto.raggio, 9); shake = Math.max(shake, .6); noise(.6, .6, 260, 60, 1, 'lowpass'); }
@@ -194,8 +195,14 @@ function stepQueen(dt, t) {
   q.lid += (lid - q.lid) * damp(lid ? 13 : 9, dt); animSpider(q, dt, t); points(q);
   /* il corpo non si attraversa */
   if (q.roll == 0 && !q.air && q.st != 'morte') { const z = H.p.z; push(H.p, q.bodyP.x, q.bodyP.z, 2, 1); push(H.p, q.sacP.x, q.sacP.z, 2.7, 1); if (z <= DOOR - 2.4) H.p.z = clamp(H.p.z, -101, DOOR - 2.4); const l = cR(H.p.z) * .76; H.p.x = clamp(H.p.x, -l, l); }
+  if (coarse && Q.on && !ptr.size) follow(q, dt);
   /* battito: accelera a ogni fase */
   if (Q.on && (Q.beat -= dt) < 0) { Q.tum ^= 1; Q.beat = Q.tum ? .2 : [.85, .66, .48][ph]; tone(.24, Q.tum ? .4 : .28, 66, 34, 'sine'); noise(.05, .12, 260, 80, 1, 'lowpass'); }
+}
+/* al telefono l'inquadratura la segue, se nessun dito sta girando la vista: alta quando apre l'occhio, bassa quando servono i segni a terra */
+function follow(q, dt) {
+  if (H.down || q.st == 'attesa') return; const v = q.lid > .3 ? q.eyeP : q.headP, dx = v.x - cam.position.x, dz = v.z - cam.position.z, d = Math.hypot(dx, dz), k = damp(q.lid > .3 ? 5 : 2.6, dt);
+  if (d > 2.5) H.yaw += wrap(Math.atan2(-dx, -dz) - H.yaw) * k; H.pitch += (clamp(Math.atan2(v.y - cam.position.y, Math.max(d, 1)), -.3, q.lid > .3 ? .6 : .08) - H.pitch) * k;
 }
 /* occhio, testa, gola, torace e sacco nello spazio della grotta */
 function points(q) {

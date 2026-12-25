@@ -32,6 +32,16 @@ module.exports = prova => [
     assert.ok(r.dopo < r.prima, 'ferito'); assert.ok(r.dopo > r.prima / 3, 'ma non resta a sciogliersi'); assert.ok(r.fuori);
   }),
 
+  prova('chi cade dal soffitto affonda sulle zampe e poi si rialza', async p => {
+    const r = await p.evaluate(() => {
+      const v = V(0, 0, 0), alto = c => { c.m.updateMatrixWorld(true); return v.setFromMatrixPosition(c.m.B.corpo.matrixWorld).y - floorH(c.x, c.z); }, o = {};
+      const segui = c => { let a = alto(c), va = 0, urto = 0, min = 99, caduta = 0, giu = false; for (let i = 0; i < 260; i++) { H.hurt = 1; __x.step(1 / 60); const b = alto(c), vb = b - a; if (c.air) caduta = Math.min(caduta, vb); if (giu) { min = Math.min(min, b); urto = Math.max(urto, Math.abs(vb - va)); } else if (!c.air) { giu = true; urto = Math.abs(vb - va); } a = b; va = vb; } return { urto: urto / -caduta, min: min / a, a }; };
+      stand(0, -4); only(() => false); const b = hatch('straziatore', 0, floorH(0, -16) + 6, -16, 0, 'caduta'); Object.assign(b, { air: true, vy: -1, look: null }); replant(b); H.p.z = 30; o.ragno = segui(b);
+      sala(0, -72, 1); Q.wait = 1e9; Object.assign(queen, { y: floorH(queen.x, queen.z) + 7, roll: 0 }); drop(queen, true); replant(queen); o.matriarca = segui(queen); return o;
+    });
+    for (const k in r) { assert.ok(r[k].urto < .5, `${k}: il corpo perde ${(r[k].urto * 100).toFixed(0)}% della velocità in un fotogramma`); assert.ok(r[k].min < .82, `${k}: affonda solo fino al ${(r[k].min * 100).toFixed(0)}% dell'altezza`); }
+  }),
+
   prova('i piedi non scivolano e nessun arto scatta', async p => {
     const r = await p.evaluate(() => {
       only(() => false); stand(0, -4); H.yaw = Math.PI; run(.5); const B = hero.B, v = V(0, 0, 0), prec = {}, punta = [V(0, 0, 0), V(0, 0, 0)], giu = [false, false]; let slip = 0, n = 0, scatto = 0, dove = '';

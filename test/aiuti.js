@@ -33,15 +33,36 @@ const aiuti = () => {
     Object.assign(queen, { x: 0, z: -88, y: floorH(0, -88), yaw: Math.PI, roll: 0, vx: 0, vz: 0, vy: 0, air: false, st: 'caccia', act: '', phase: fase, hp: queen.s.vita * (4 - fase) / 3 }); replant(queen); Q.list = []; Q.wait = 1e9;
     stand(x, z); H.yaw = 0; H.pitch = 0; Object.assign(H, { hp: 6, hurt: 0, down: 0 }); vai(0, 0); run(.3); H.hp = 6;
   };
-  /* si allontana dai segni a terra e salta le onde, con il tempo di reazione di una persona */
-  window.evita = (riflessi = .3) => {
-    let x = 0, z = 0; H.yaw = 0;
+  /* direzione per uscire dai segni a terra; salta le onde. Reagisce con il ritardo di una persona */
+  const via = { x: 0, z: 0 }; window.fuga = riflessi => {
+    let x = 0, z = 0;
     for (const m of marks) if (m.o.visible && m.t > riflessi) {
       const ux = m.x2 - m.x, uz = m.z2 - m.z, L = ux * ux + uz * uz, k = L ? clamp(((H.p.x - m.x) * ux + (H.p.z - m.z) * uz) / L, 0, 1) : 0, dx = H.p.x - m.x - ux * k, dz = H.p.z - m.z - uz * k, d = Math.hypot(dx, dz);
       if (d < m.r + .9) { if (d > .05) { x += dx / d; z += dz / d; } else { x += L ? -uz : 1; z += L ? ux : 0; } }
     }
-    const l = Math.hypot(x, z); vai(l ? x / l : 0, l ? z / l : 0);
     for (const w of waves) if (w.o.visible) { const g = Math.hypot(H.p.x - w.x, H.p.z - w.z) - w.r; if (g > .3 && g < 1.8 && H.ground) jump(); }
+    const l = Math.hypot(x, z) || 1; via.x = x / l; via.z = z / l; return via;
+  };
+  window.evita = (riflessi = .3) => { H.yaw = 0; const f = fuga(riflessi); vai(f.x, f.z); };
+  /* cammina verso x, z nel mondo qualunque sia la direzione dello sguardo */
+  window.verso = (x, z) => { const l = Math.max(1, Math.hypot(x, z)), c = Math.cos(H.yaw), s = Math.sin(H.yaw); stick.x = (x * c - z * s) / l; stick.y = (x * s + z * c) / l; };
+  const vicino = r => { let m = null; for (const b of bugs) { const d = Math.hypot(b.x - H.p.x, b.z - H.p.z); if (d < r && b.st != 'agguato' && b.m.visible) { r = d; m = b; } } return m; }, colpisci = b => { mira({ x: b.x, y: b.y + b.h, z: b.z }); firing = true; };
+  /* esplora la grotta: va da un punto all'altro e si ferma a sparare a chi si avvicina */
+  window.esplora = (punti, max = 90) => {
+    let t = 0, i = 0; while (i < punti.length && t < max) {
+      const b = pool(H.p.z) > 0 || !H.ground ? null : vicino(9); if (b) { colpisci(b); const d = Math.hypot(H.p.x - b.x, H.p.z - b.z) || 1; verso((H.p.x - b.x) / d * (d < 5 ? 1 : 0), 0); __x.step(1 / 60); t += 1 / 60; continue; }
+      firing = false; verso(0, 0); if (go([punti[i]], 1 / 60)) i++; t += 1 / 60;
+    }
+    firing = false; return i == punti.length;
+  };
+  /* una persona qualunque contro la Matriarca: esce dai segni, spara ai piccoli e all'occhio quando si apre */
+  window.combatti = (max = 300) => {
+    let t = 0; for (; t < max && !Q.won; t += 1 / 60) {
+      const q = queen; firing = false; if (!Q.on || q.st == 'attesa') { H.yaw = H.pitch = 0; verso(-H.p.x, -1); __x.step(1 / 60); continue; }
+      const b = q.lid > .5 ? null : vicino(9), f = fuga(.35), dx = H.p.x - q.x, dz = H.p.z - q.z, d = Math.hypot(dx, dz) || 1, k = clamp((12 - d) / 3, -1, 1), giro = Math.sin(t * .7) > 0 ? .7 : -.7; b ? colpisci(b) : mira(q.lid > .5 ? q.eyeP : q.headP); if (q.lid > .5) firing = true;
+      f.x || f.z ? verso(f.x, f.z) : verso(dx / d * k - dz / d * giro - H.p.x * .06, dz / d * k + dx / d * giro - (H.p.z - HALL) * .06); __x.step(1 / 60);
+    }
+    firing = false; verso(0, 0); return t;
   };
   /* chiede una mossa alla Matriarca e aspetta che finisca, onde e sputi compresi */
   window.duello = (mossa, ogni = () => {}, max = 12) => {
