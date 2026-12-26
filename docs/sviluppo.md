@@ -4,7 +4,7 @@ Il gioco cresce a tappe. Ogni tappa finisce con qualcosa che si può giocare, co
 
 ## Dove siamo
 
-Funzionano: l'introduzione alla storia, una partita completa dal pozzo alla vittoria, le due visuali, la colonia che vive mentre esplori e cresce di livello, con poteri e missioni, il deserto da scoprire sotto la tempesta con covi e spedizioni, nove specie di ragni, la Matriarca, un secondo pianeta con il Guardiano e due finali, una reliquia, la seconda epoca con tre vie, le ondate sempre più grandi, computer e telefono, il programma da installare su Windows. La partita si salva da sola nel browser. La grotta ha tre zone laterali con rampino, tuta e celle di energia. Manca la musica. La prossima è la tappa 2.
+Funzionano: l'introduzione alla storia, una partita completa dal pozzo alla vittoria, le due visuali, la colonia che vive mentre esplori e cresce di livello, con poteri e missioni, il deserto da scoprire sotto la tempesta con covi e spedizioni, nove specie di ragni, la Matriarca, un secondo pianeta con il Guardiano e due finali, una reliquia, la seconda epoca con tre vie, le ondate sempre più grandi, computer e telefono, il programma da installare su Windows. La partita si salva da sola nel browser e, se la colonia cade, si riparte dall'ondata persa. La grotta ha tre zone laterali con rampino, tuta e celle di energia. Manca la musica. La prossima è la tappa 2.
 
 ## Tappa 1. Una partita che si può vincere (costruita)
 
@@ -21,6 +21,7 @@ Resta una verifica che nessuna prova automatica può fare: guardare una persona 
 - Tempesta, covi e spedizioni con sei reperti (costruiti, in `js/tempesta.js`, `js/covi.js` e `js/spedizioni.js`).
 - Terza epoca, con un edificio e una truppa diversi per ogni via.
 - Salvataggio nel browser: si riprende da dove si era rimasti (costruito, in `js/salva.js`).
+- Ripartenza dall'ondata persa quando la colonia cade, con un consiglio (costruita, in `js/caduta.js`).
 
 Fatta quando una partita dura 20-30 minuti e le tre vie si giocano in modo diverso.
 

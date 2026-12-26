@@ -1,6 +1,6 @@
 // La copia del gioco che resta sul dispositivo: si apre subito e anche senza rete. Se cambia un file, npm run impronta aggiorna la riga qui sotto
 
-const IMPRONTA = 'c7c8e18d69b8';
+const IMPRONTA = 'fdbb97e3129c';
 const FILE = ['./', 'css/style.css', 'manifest.json', 'icone/icona-192.png', 'icone/icona-iphone.png', 'foto/oggetti.webp', 'foto/mete.webp', 'js/installa.js', 'js/avvio.js', 'js/gfx.js', 'js/audio.js', 'js/shapes.js', 'js/rig.js', 'js/hero.js', 'js/specie.js', 'js/creatures.js', 'js/units.js', 'js/edifici.js', 'js/foto.js', 'js/arsenale.js', 'js/cave.js', 'js/queen.js', 'js/stanze.js', 'js/colony.js', 'js/tempesta.js', 'js/covi.js', 'js/poteri.js', 'js/vite.js', 'js/ui.js', 'js/missioni.js', 'js/pannello.js', 'js/spedizioni.js', 'js/nivalis.js', 'js/avventura.js', 'js/paesaggi.js', 'js/impostazioni.js', 'js/storia.js', 'js/salva.js', 'js/caduta.js', 'js/main.js'];
 const NOME = `xenogenesi-${IMPRONTA}`, GRAFICA = 'https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js', CARATTERE = 'https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700&display=swap';
 

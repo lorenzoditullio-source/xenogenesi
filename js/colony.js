@@ -50,7 +50,8 @@ const nest = { x: 28, z: -20, maw: null };
 }
 
 /* ---------- stato della partita ---------- */
-const C = { ore: 220, hp: 100, era: 1, way: '', wave: 26, n: 0, v: 0, alarm: 0, tx: innerWidth < 700 ? 5 : 8, tz: -5, d: innerWidth < 700 ? 58 : 48, plan: null, over: false };
+const vistaBase = () => ({ tx: innerWidth < 700 ? 5 : 8, tz: -5 });   // da dove si guarda la base all'inizio
+const C = { ore: 220, hp: 100, era: 1, way: '', wave: 26, n: 0, v: 0, alarm: 0, ...vistaBase(), d: innerWidth < 700 ? 58 : 48, plan: null, over: false };
 land.ear = { x: C.tx, z: C.tz }; land.earR = 46; land.earV = .4;
 const near = (a, list, r) => { let m = null, d = r; for (const f of list) { const k = Math.hypot(f.x - a.x, f.z - a.z); if (k < d) { d = k; m = f; } } return m; };
 
@@ -145,8 +146,14 @@ function chiama(u) {
   if (Math.hypot(u.tx, u.tz) > GUARDIA.posto) return null; let m = null, top = 1e9; const l = u.tipo == 'medico' ? crew : foes;
   for (const f of l) { if (f == u || !f.assale && Math.hypot(f.x, f.z) > GUARDIA.raggio || Math.hypot(f.x - u.tx, f.z - u.tz) > GUARDIA.corsa || l == crew && f.hp > vitaMax(f) * .9) continue; const d = Math.hypot(f.x - u.x, f.z - u.z); if (d < top) { top = d; m = f; } } return m;
 }
+/* due o tre volte al secondo si guarda se la meta è raggiungibile: dentro un edificio o una roccia passa sul bordo; chi è quasi arrivato e non avanza più, perché il posto è occupato, si accontenta di dov'è */
+const scosta = (u, s, m) => { let x = u.tx - s.x, z = u.tz - s.z, d = Math.hypot(x, z); if (d >= s.r + m) return; if (d < .3) { x = u.x - s.x; z = u.z - s.z; d = Math.hypot(x, z) || 1; } u.tx = s.x + x / d * (s.r + m); u.tz = s.z + z / d * (s.r + m); };
+function assesta(u, d) {
+  const m = u.big ? 1.3 : .6; for (const s of sites) scosta(u, s, m); for (const s of ROCCE) scosta(u, s, m);
+  if (!u.va && d > .22 && d < 6 && u.tx == u.mx && u.tz == u.mz && Math.hypot(u.x - u.px, u.z - u.pz) < .2) { u.tx = u.x; u.tz = u.z; } u.mx = u.tx; u.mz = u.tz; u.px = u.x; u.pz = u.z;
+}
 function stepUnit(u, dt, t) {
-  let dx = u.tx - u.x, dz = u.tz - u.z, d = Math.hypot(dx, dz); if ((u.tg -= dt) < 0) { u.tg = .3 + Math.random() * .2; u.va = u.va || d < 2.5 ? chiama(u) : null; }
+  let dx = u.tx - u.x, dz = u.tz - u.z, d = Math.hypot(dx, dz); if ((u.tg -= dt) < 0) { u.tg = .3 + Math.random() * .2; u.va = u.va || d < 2.5 ? chiama(u) : null; assesta(u, d); }
   const q = inPool(land, u.x, u.z, .15), W = DOTAZIONI[u.arma], medico = u.tipo == 'medico', f = medico ? ferito(u) : near(u, foes, u.big ? 11 : W.portata) || covoVicino(u, u.big ? 11 : W.portata), max = u.big ? 4.2 : 6;
   if (q) {   // l'acido corrode: chi è fermo si sposta da solo sul bordo
     wound(u, (u.big ? 1.6 : 2.2) * dt); u.hit = Math.max(u.hit, .5); if (u.dead) return; if (Math.random() < dt * 7) puffAt(land, u.x, .6, u.z, { c: 0xb8dc50, size: .8, grow: 2.2, life: .7, o: .35, vy: 1.4 });
@@ -167,7 +174,7 @@ const vigore = k => 1 + clamp(C.v - CRESCE.dopo, 0, CRESCE.fino) * CRESCE[k];
 /* quanto rallenta un ragno per colpa dei piloni: 1 vuol dire per niente */
 function gelato(f) { let k = 1; for (const s of sites) if (s.kind == 'gelo' && s.k >= 1 && Math.hypot(s.x - f.x, s.z - f.z) < val(s, 'portata')) k = Math.min(k, 1 - val(s, 'lento') / 100); return k; }
 /* danno alla colonia: lo ferma lo scudo, lo riduce il livello del Nucleo */
-const colpita = n => { C.alarm = 4; if (PO.attivo > 0) return; C.hp -= n * (1 - val(sites[0], 'danni') / 100) * (ha('placca') ? .75 : 1); if (C.hp <= 0) fall(); };
+const colpita = n => { C.alarm = 4; if (PO.attivo > 0 || Q.won) return; C.hp -= n * (1 - val(sites[0], 'danni') / 100) * (ha('placca') ? .75 : 1); if (C.hp <= 0) fall(); };
 /* ogni cinque ondate, dalla decima, arriva anche un Titano */
 const titani = n => n > 9 && n % 5 == 0;
 /* composizione dell'ondata n */
@@ -241,5 +248,5 @@ const FIRST = ['straziatore', 'straziatore', 'corrosivo', 'straziatore', 'strazi
 function resetLand() {
   foes.forEach(releaseSpider); foes.length = 0; for (const q of land.pools) { q.m.visible = false; q.now = 0; } for (const u of [...crew, ...lost]) { land.remove(u.g); u.g.skeleton.dispose(); u.g.material.dispose(); } crew.length = lost.length = 0;
   for (const s of sites.splice(4)) land.remove(s.g); for (const s of sites) { s.cd = 0; s.rec = 0; s.k = 1; if (s.liv > 1) livella(s, 1); } for (const b of bombe) b.o.visible = false; resetPoteri(); resetMissioni(); beams.forEach(b => b.o.visible = false); nest.maw.material.emissiveIntensity = 1.5;
-  Object.assign(C, { ore: 220, hp: 100, era: 1, way: '', wave: 26, n: 0, v: 0, alarm: 0, tx: innerWidth < 700 ? 5 : 8, tz: -5, d: innerWidth < 700 ? 58 : 48, plan: null, over: false }); firstCrew(); wave(FIRST, 21, -15); resetLuoghi(); resetTempesta(); resetCovi(); resetSpedizioni();
+  Object.assign(C, { ore: 220, hp: 100, era: 1, way: '', wave: 26, n: 0, v: 0, alarm: 0, ...vistaBase(), d: innerWidth < 700 ? 58 : 48, plan: null, over: false }); firstCrew(); wave(FIRST, 21, -15); resetLuoghi(); resetTempesta(); resetCovi(); resetSpedizioni();
 }

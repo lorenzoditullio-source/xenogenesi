@@ -6,36 +6,43 @@ const SOCCORSO = { pausa: 45, base: 120, ondata: 20, ancora: 150, truppe: 6 };
 const BUONO = { vita: 60, truppe: .6, ondate: 3 }, ONDATA = 'xenogenesi-ondata';
 /* foto: la partita un attimo prima che uscisse lo sciame   volte: cadute di fila   caduta: l'ondata dell'ultima   poi: la partita pronta da cui ripartire */
 const RI = { foto: null, volte: 0, caduta: 0 }; let poi = null;
-const dimentica = () => Object.assign(RI, { foto: null, volte: 0, caduta: 0 }), copia = s => JSON.parse(JSON.stringify(s));
+const dimentica = () => Object.assign(RI, { foto: null, volte: 0, caduta: 0 }), copia = s => JSON.parse(JSON.stringify(s)), squadra = f => f.spedizioni.via.reduce((n, v) => n + v.truppe.length, f.crew.length);   // squadra: anche chi era in viaggio
 
 /* a ogni ondata, prima che esca, e al primo istante di una partita */
 function ricorda() {
-  const f = RI.foto; if (C.n > RI.caduta) RI.volte = 0; if (f && C.n - f.C.n < BUONO.ondate && (C.hp < BUONO.vita || crew.length < f.crew.length * BUONO.truppe)) return;
+  const f = RI.foto; if (C.n > RI.caduta) RI.volte = 0; if (f && C.n - f.C.n < BUONO.ondate && (C.hp < BUONO.vita || tutti() < squadra(f) * BUONO.truppe)) return;
   RI.foto = copia(fotografa()); conserva(ONDATA, RI);
 }
-/* alla riapertura del gioco: vale solo se è di questa partita */
+/* alla riapertura del gioco: vale solo se è intero e di questa partita */
 function ritrova(s) {
-  try { const { foto: f, volte, caduta } = JSON.parse(localStorage.getItem(ONDATA)); if (integra(f) && Number.isInteger(volte) && Number.isInteger(caduta) && f.C.n <= s.C.n && f.stats.t <= s.stats.t) Object.assign(RI, { foto: f, volte, caduta }); } catch { }
+  try { const { foto: f, volte, caduta } = JSON.parse(localStorage.getItem(ONDATA)); if (integra(f) && squadra(f) >= 0 && Number.isInteger(volte) && Number.isInteger(caduta) && f.C.n <= s.C.n) Object.assign(RI, { foto: f, volte, caduta }); } catch { }
 }
 
-/* la superficie torna a quel momento, riparata, con il campo libero, la squadra in salute davanti al Nucleo e un aiuto. Quello che si è trovato esplorando, i punti e la mappa restano di adesso */
+/* la superficie torna a quel momento, riparata, con il campo libero, la squadra in salute e un aiuto. Quello che si è trovato esplorando, i punti e la mappa restano di adesso */
 function soccorsa() {
-  const f = RI.foto, { sites: edifici, livelli, poteri, missioni, spedizioni, frammenti, covi, luoghi } = f, adesso = fotografa(), n = Math.max(f.crew.length, SOCCORSO.truppe), w = Math.ceil(Math.sqrt(n));
+  const f = RI.foto, { sites: edifici, livelli, poteri, missioni, spedizioni, frammenti, covi, luoghi } = f, adesso = fotografa(), pochi = Math.max(0, SOCCORSO.truppe - f.crew.length);
   const ore = Math.round(Math.max(f.C.ore, SOCCORSO.base + SOCCORSO.ondata * (f.C.n + 1)) + SOCCORSO.ancora * (RI.volte - 1));
   return copia({
     ...adesso, sites: edifici, livelli, poteri, missioni, spedizioni, frammenti, covi, luoghi, foes: [], view: 'colony', caduta: true, aiuto: Math.round(ore - f.C.ore), stats: { ...adesso.stats, waves: f.stats.waves },
-    C: { ...f.C, hp: 100, ore, wave: SOCCORSO.pausa * liv().attesa, tx: innerWidth < 700 ? 5 : 8, tz: -5 },
-    crew: Array.from({ length: n }, (_, i) => { const [, , , big, a, tipo] = f.crew[i] || [0, 0, 0, false, AR.dota, 'fante']; return [8 + (i % w - (w - 1) / 2) * 1.8, -9.5 + (Math.floor(i / w) - (w - 1) / 2) * 1.8, 999, big, a, tipo]; }),
+    C: { ...f.C, hp: 100, ore, wave: SOCCORSO.pausa * liv().attesa, ...vistaBase() },
+    crew: [...f.crew.map(([x, z, , ...u]) => [x, z, 999, ...u]), ...Array(pochi).fill([99, 99, 999, false, AR.dota, 'fante'])],
   });
 }
+/* chi era lontano e chi arriva adesso prende posto davanti al Nucleo, dove non c'è già qualcosa. Gli altri restano dove erano */
+function schiera() {
+  let i = 0; for (const u of crew) if (Math.hypot(u.x, u.z) > GUARDIA.posto) for (; i < 200; i++) {
+    const a = i * 2.4, d = Math.sqrt(i) * 1.3, x = 8 + Math.cos(a) * d, z = -9.5 + Math.sin(a) * d; if ([...sites, ...ROCCE].some(s => Math.hypot(s.x - x, s.z - z) < s.r + 1.4) || crew.some(o => o != u && Math.hypot(o.x - x, o.z - z) < 1.6)) continue;
+    u.x = u.tx = x; u.z = u.tz = z; break;
+  }
+}
 
-/* ---------- che cosa è mancato: vale la prima riga vera. Foto, titolo, spiegazione ---------- */
+/* ---------- che cosa è mancato: le righe vere, dalla più importante; a ogni caduta di fila si passa alla seguente. Foto, titolo, spiegazione ---------- */
 function consiglio() {
   const n = C.n, ore = Math.floor(C.ore), torri = sites.filter(s => s.kind == 'turret'), lontane = crew.filter(u => Math.hypot(u.x, u.z) > GUARDIA.posto + GUARDIA.raggio).length, vivi = COVI.filter(c => c.vivo).length, potere = ['orbita', 'scudo', 'rinforzi'].find(pronto), costa = (k, l = 1) => `Costa ${EDIFICI[k].costo[l - 1]} cristalli.`;
   const spesa = !bloccato('mortaio') && !sites.some(s => s.kind == 'mortaio') ? ['mortaio1', `Un mortaio ne costa ${prezzo('mortaio')} e colpisce da lontano gruppi interi.`] : !bloccato('turret') ? ['turret1', `Una torretta ne costa ${prezzo('turret')}, un soldato ${prezzo('fante')}.`]
     : livNucleo() < MASSIMO ? [`hub${livNucleo() + 1}`, `Con il Nucleo al livello ${livNucleo() + 1} puoi avere più difese.`] : ['turret3', 'Porta al massimo le difese che hai: tocca un edificio per migliorarlo.'];
-  return [
-    [RI.volte > 2 && imp.livello != 'facile', 'scudo', 'Questa ondata è troppo dura?', 'In Pausa puoi scegliere la difficoltà facile: ragni più deboli, in numero minore e più distanti.'],
+  if (RI.volte % 3 == 0 && RI.volte && imp.livello != 'facile') return ['scudo', 'Questa ondata è troppo dura?', 'In Pausa puoi scegliere la difficoltà facile: ragni più deboli, in numero minore e più distanti.'];
+  const righe = [
     [difese() < 2 && ore < 300, 'turret1', 'Servono più torrette', 'Sparano da sole. Premi Torretta e poi «punto consigliato»: finiscono fra la base e il nido.'],
     [potere, potere, { orbita: 'Il raggio orbitale era pronto', scudo: 'Lo scudo era pronto', rinforzi: 'I rinforzi erano pronti' }[potere], `${POTERI[potere]?.dice} Usali appena serve: i poteri si ricaricano da soli.`],
     [ore >= 300, spesa[0], `Avevi ${ore} cristalli da spendere`, spesa[1]],
@@ -47,7 +54,7 @@ function consiglio() {
     [!sites.some(s => s.kind == 'infermeria'), 'infermeria1', 'Costruisci un’infermeria', `Cura le truppe vicine e ripara la colonia da sola. ${costa('infermeria')}`],
     [vivi && n >= COVO.da, 'squadra', vivi > 1 ? `${vivi} covi mandano ragni da altre direzioni` : 'Un covo manda ragni da un’altra direzione', `Distruggili e le ondate si rimpiccioliscono. Porta almeno ${COVO.pochi} soldati.`],
     [true, 'camminatore', 'Allarga la squadra', 'I camminatori sparano lontano e reggono molti colpi. I medici tengono in piedi tutti.'],
-  ].find(r => r[0]).slice(1);
+  ].filter(r => r[0]); return righe[Math.max(0, RI.volte - 1) % righe.length].slice(1);
 }
 
 /* ---------- la schermata ---------- */
@@ -55,10 +62,11 @@ let sveglia = 0;
 function fall() {
   if (C.over) return; C.hp = 0; if (!RI.foto) ricorda(); RI.volte++; RI.caduta = C.n; const [k, titolo, testo] = consiglio(), n = RI.foto.C.n + 1; poi = soccorsa(); C.over = true; conserva(CHIAVE, poi); conserva(ONDATA, RI);   // anche chiudendo il gioco adesso si riparte da lì
   for (const t in keys) keys[t] = false; firing = H.held = false; stick.x = stick.y = 0; if (document.pointerLockElement) document.exitPointerLock();
-  $('comeFu').textContent = `Lo sciame ha sfondato il Nucleo${C.n ? ` all’ondata ${C.n}` : ''}.`; $('consiglio').innerHTML = `${foto(k)}<span><b>${titolo}</b>${testo}</span>`;
+  $('comeFu').textContent = `Lo sciame ha sfondato il Nucleo${C.n ? ` all’ondata ${C.n}` : ''}${view == 'cave' ? ' mentre eri sotto terra. Quello che hai trovato resta tuo' : ''}.`; $('consiglio').innerHTML = `${foto(k)}<span><b>${titolo}</b>${testo}</span>`;
   $('again').firstChild.textContent = `Riparti dall’ondata ${n}`; $('again').lastElementChild.textContent = `La base torna com’era: ${poi.crew.length} truppe, ${poi.C.ore} cristalli e ${Math.round(poi.C.wave)} secondi per prepararti`; $('dallaprima').hidden = n < 2;
   /* chi stava toccando lo schermo per combattere non deve scegliere per sbaglio */
   const dorme = si => { $('again').disabled = $('dallaprima').disabled = si; }; dorme(true); clearTimeout(sveglia); sveglia = setTimeout(dorme, 700, false);
+  if (view == 'colony') { C.tx = 3; C.tz = C.d * .26; cam.position.set(C.tx, C.d * .74, C.tz + C.d * .7); cam.lookAt(C.tx, 0, C.tz); }   // il Nucleo sopra le scritte
   document.body.classList.add('racconto'); $('over').hidden = false; $('over').scrollTop = 0; document.activeElement?.blur(); shriek(1, .4);
 }
 /* il sipario si apre sulla colonia, qualunque cosa si stesse facendo */
@@ -68,8 +76,8 @@ function riparti() {
 }
 /* l'altra scelta: la base resta com'è adesso e lo sciame torna piccolo */
 function dallaPrima() {
-  foes.forEach(releaseSpider); foes.length = 0; land.pools.forEach(q => q.t = q.life); Object.assign(C, { hp: 100, over: false, wave: SOCCORSO.pausa * liv().attesa, n: 0, v: 0, alarm: 0, ore: Math.max(C.ore, 200) }); while (crew.length < SOCCORSO.truppe) recruit(6 + crew.length, -9);
-  dimentica(); parti(); if (view == 'cave') setView('colony'); rialza('Le ondate ripartono dalla prima. La base è ancora tua: usa il tempo per rinforzarla.');
+  foes.forEach(releaseSpider); foes.length = 0; land.pools.forEach(q => q.t = q.life); Object.assign(C, { hp: 100, over: false, wave: SOCCORSO.pausa * liv().attesa, n: 0, v: 0, alarm: 0, ore: Math.max(C.ore, 200) }, vistaBase()); while (crew.length < SOCCORSO.truppe) recruit(99, 99); schiera();
+  dimentica(); parti(); setView('colony'); rialza('Le ondate ripartono dalla prima. La base è ancora tua: usa il tempo per rinforzarla.');
 }
 $('again').onclick = riparti; $('dallaprima').onclick = dallaPrima;
 /* qui la tastiera serve solo a scegliere */

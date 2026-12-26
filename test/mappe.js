@@ -44,6 +44,18 @@ module.exports = prova => [
     r.l.forEach((x, i) => assert.deepEqual(x, { arriva: true, svegli: true, premio: true }, `luogo ${i}`)); assert.deepEqual([r.n, r.una, r.nuova, r.torna, r.vecchio], [1, true, 0, 1, 0]);
   }),
 
+  prova('truppe: mandate contro un edificio, una roccia o un gruppo si fermano accanto, e nessuno cammina sul posto', async p => {
+    const r = await p.evaluate(() => {
+      swap(); run(2); clearFoes(); MI.t = 1e9; while (crew.length < 14) recruit(8, 14); place('turret', 14, 2, false); place('mortaio', 20, 9, false); crew.forEach(u => { u.sel = true; });
+      /* cammina sul posto chi in un secondo fa quasi mezzo ciclo di passi e non si sposta di un palmo */
+      const o = {}, prova = (nome, x, z, dt = 7) => {
+        order({ x, z }); run(dt, 1 / 30); const s = [...sites, ...ROCCE], via = crew.map(u => ({ x: u.x, z: u.z, f: u.g.A.q.phase, passi: 0 })); for (let i = 0; i < 30; i++) { __x.step(1 / 30); crew.forEach((u, i) => { const v = via[i], f = u.g.A.q.phase, k = (f - v.f + 1) % 1; if (k < .3) v.passi += k; v.f = f; }); }
+        o[nome] = [crew.filter((u, i) => via[i].passi > .4 && Math.hypot(u.x - via[i].x, u.z - via[i].z) < .25).length, crew.filter(u => s.some(b => Math.hypot(b.x - u.x, b.z - u.z) < b.r)).length, Math.round(Math.max(...crew.map(u => Math.hypot(u.x - x, u.z - z))) / 5) * 5]; };
+      prova('torretta', 14, 2); prova('nucleo', 0, 7); prova('fra due edifici', 17, 6); prova('roccia', 27, 21); prova('aperto', 34, -4, 9); return o;
+    });
+    for (const [nome, [camminano, dentro, lontano]] of Object.entries(r)) { assert.deepEqual([camminano, dentro], [0, 0], nome + ' ' + JSON.stringify(r)); assert.ok(lontano <= 10, nome + ': tutti arrivano vicino ' + JSON.stringify(r)); }
+  }),
+
   prova('mappe: nel deserto si costruisce lontano ma non sulle rocce né oltre il bordo, e nessuno resta contro una roccia', async p => {
     const r = await p.evaluate(() => {
       swap(); run(3); clearFoes(); C.wave = 1e9; const sabbia = [vieta('turret', -36, 0), vieta('extractor', 41, 31)]; rivela(0, 0, 99); COVI.forEach(c => c.vivo = false); const v = [vieta('turret', -36, 0), vieta('extractor', 41, 31), vieta('turret', ROCCE[0].x, ROCCE[0].z), vieta('turret', 60, 0), vieta('turret', LUOGHI[1].x, LUOGHI[1].z)];

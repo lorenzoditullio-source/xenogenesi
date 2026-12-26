@@ -45,7 +45,7 @@ function ripristina(s) {
   H.hp = h.hp; H.yaw = h.yaw; H.relic = !!h.relic; relic.visible = !h.relic; for (const i of h.seen) H.seen.add(i);
   if (h.open) { H.open = gate = 1; membrane.visible = false; } Q.won = !!q.won; if (q.fine) Q.end = .5;
   if (h.open && !q.won) { summon(); if (q.fase > 1) { queen.phase = Math.min(3, q.fase); Q.on = true; restQueen(); cracks(); } }
-  H.p.set(h.x, standH(h.x, h.z, 9), h.z); H.q = stanza(h.x, h.z); tanks(); evo(); setView(s.view == 'colony' ? 'colony' : 'cave'); hud();
+  H.p.set(h.x, standH(h.x, h.z, 9), h.z); H.q = stanza(h.x, h.z); tanks(); evo(); if (s.caduta) schiera(); setView(s.view == 'colony' ? 'colony' : 'cave'); hud();
 }
 
 /* ---------- alla riapertura ---------- */
