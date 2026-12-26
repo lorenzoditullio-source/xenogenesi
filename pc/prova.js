@@ -73,6 +73,7 @@ async function gioca(executablePath, args) {
 
     /* se la grafica si interrompe mentre il gioco si prepara, il gioco si ricarica: il programma deve permetterlo */
     const inizio = Date.now(); await p.evaluate(() => { window.segno = 1; location.reload(); }); await finche(() => p.evaluate(() => !window.segno && !!window.__x), 40, 'se serve il gioco si ricarica');
+    assert.ok(await p.evaluate(() => { const c = fermo == 'ripresa' && !$('ripresa').hidden; cancella(); return c; })); passo('la partita era salvata e propone di riprenderla');
     console.log('  la pagina si riapre dopo %s s e si prepara in %s s', ...(await p.evaluate(() => [performance.timeOrigin, performance.getEntriesByType('navigation')[0].domComplete])).map((x, i) => ((i ? x : x - inizio) / 1000).toFixed(1)));
     assert.deepEqual(errori, []); passo('nessun errore');
   } finally { await a.close(); }

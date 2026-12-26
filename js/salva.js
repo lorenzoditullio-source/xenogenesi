@@ -1,0 +1,59 @@
+// Salvataggio nel browser: la partita si salva da sola e alla riapertura si riprende da lì
+
+const CHIAVE = 'xenogenesi-partita', FORMATO = 1, OGNI = 5;   // secondi fra un salvataggio e l'altro
+let salvaT = OGNI, fermo = '';                               // fermo: il mondo è in attesa e questa è la schermata aperta
+
+/* dove si riparte: mai sul lago di acido né in mezzo allo scontro */
+function riparo() {
+  const { x, z } = H.p; if (H.down > 0) return [0, H.open >= 1 && z < -36 ? DOOR + 5.5 : 0];
+  if (!Q.won && z < DOOR + 3) return [0, DOOR + 5.5]; if (Math.abs(z - DOOR) < 3) return [0, DOOR + 5.5];
+  return pool(z) > 0 ? [0, z < -28 ? -37 : -18.5] : [x, z];
+}
+function fotografa() {
+  const { ore, hp, era, way, wave, n, tx, tz, d } = C, [x, z] = riparo();
+  return {
+    v: FORMATO, view, passo, C: { ore, hp, era, way, wave: Number.isFinite(wave) ? wave : 0, n, tx, tz, d }, H: { x, z, yaw: H.yaw, hp: H.hp || TANKS, relic: H.relic, open: H.open > 0, seen: [...H.seen] }, Q: { won: Q.won, fine: Q.end > 0, fase: queen?.phase || 1 }, stats: { ...stats }, met: [...met],
+    sites: sites.slice(4).map(s => [s.kind, s.x, s.z]), crew: crew.map(u => [u.x, u.z, u.hp, u.big]), foes: foes.filter(f => !f.mother).map(f => [f.kind, f.x, f.z, f.hp]), bugs: bugs.filter(b => !b.mother).map(b => [b.kind, b.hx, b.hz, b.hp, b.st == 'agguato' || b.st == 'soffitto' ? b.st : 'terra'])
+  };
+}
+/* tace se la memoria è piena o vietata: si gioca lo stesso */
+function salva() { salvaT = OGNI; if (pagina >= 0 || fermo == 'ripresa' || C.over) return; try { localStorage.setItem(CHIAVE, JSON.stringify(fotografa())); } catch { } }
+function cancella() { try { localStorage.removeItem(CHIAVE); } catch { } }
+function leggi() {
+  try {
+    const s = JSON.parse(localStorage.getItem(CHIAVE)), num = (...l) => l.every(Number.isFinite), { C: c, H: h, Q: q } = s;
+    return s.v == FORMATO && num(c.ore, c.hp, c.wave, c.n, c.tx, c.tz, c.d, h.x, h.z, h.yaw, h.hp, q.fase, s.passo, ...Object.keys(stats).map(k => s.stats[k]))
+      && s.crew.every(u => num(u[0], u[1], u[2])) && s.sites.every(b => build[b[0]] && num(b[1], b[2])) && [...s.foes, ...s.bugs].every(b => SPECIE[b[0]] && num(b[1], b[2], b[3])) && Array.isArray(h.seen) && Array.isArray(s.met) ? s : null;
+  } catch { return null; }
+}
+
+/* rimette tutto al suo posto partendo da una partita nuova */
+function ripristina(s) {
+  newGame(); const { C: c, H: h, Q: q } = s;
+  Object.assign(C, c, { hp: Math.max(40, c.hp), wave: Math.max(12, c.wave) }); passo = s.passo; Object.assign(stats, s.stats); for (const k of s.met) met.add(k);   // un po' di respiro a chi torna
+  for (const [k, x, z] of s.sites) place(k, x, z, false);
+  for (const u of crew.splice(0)) { land.remove(u.g); u.g.skeleton.dispose(); u.g.material.dispose(); } for (const [x, z, hp, big] of s.crew) { const u = recruit(x, z, big); u.hp = hp; u.sel = true; }
+  foes.forEach(releaseSpider); foes.length = 0; for (const [k, x, z, hp] of s.foes) rise(k, x, z).hp = hp;
+  bugs.forEach(releaseSpider); bugs.length = 0; for (const [k, x, z, hp, st] of s.bugs) { const b = hatch(k, x, 0, z, z * 1.7, st); b.hp = hp; if (st == 'soffitto') hang(b); else b.y = floorH(x, z); if (st == 'agguato') b.m.visible = false; }
+  H.hp = h.hp; H.yaw = h.yaw; H.relic = !!h.relic; relic.visible = !h.relic; for (const i of h.seen) H.seen.add(i);
+  if (h.open) { H.open = gate = 1; membrane.visible = false; } Q.won = !!q.won; if (q.fine) Q.end = .5;
+  if (h.open && !q.won) { summon(); if (q.fase > 1) { queen.phase = Math.min(3, q.fase); Q.on = true; restQueen(); cracks(); } }
+  H.p.set(h.x, floorH(h.x, h.z), h.z); tanks(); evo(); setView(s.view == 'colony' ? 'colony' : 'cave'); hud();
+}
+
+/* ---------- alla riapertura ---------- */
+function proponi(s) {
+  ripristina(s); fermo = 'ripresa'; view == 'cave' ? stepCave(0, time) : stepLand(0, time); document.body.classList.add('racconto'); const m = Math.max(1, Math.round(s.stats.t / 60));
+  $('dove').textContent = s.Q.won ? `Hai già battuto la Matriarca. La colonia è nella ${C.era > 1 ? 'seconda' : 'prima'} epoca.` : `${C.era > 1 ? 'Seconda' : 'Prima'} epoca, ${C.n ? `ondata ${C.n}` : 'prima ondata in arrivo'}, colonia al ${Math.round(C.hp)}%. Hai giocato ${m == 1 ? 'un minuto' : m + ' minuti'}.`;
+  chiedi(false); $('ripresa').hidden = false;
+}
+function chiedi(si) { $('scelta').hidden = si; $('conferma').hidden = !si; }
+function chiudiRipresa() { fermo = ''; $('ripresa').hidden = true; document.body.classList.remove('racconto'); document.activeElement?.blur(); }
+$('riprendi').onclick = () => { chiudiRipresa(); veil = 1; salva(); };
+$('dacapo').onclick = () => chiedi(true); $('ripensaci').onclick = () => chiedi(false);
+$('sicuro').onclick = () => { cancella(); chiudiRipresa(); newGame(); apriStoria(); };
+/* finché è aperta, la tastiera serve solo ai suoi pulsanti */
+addEventListener('keydown', e => { if (fermo != 'ripresa' || e.ctrlKey || e.metaKey || e.code == 'Tab') return; e.stopImmediatePropagation(); audio(); if (['Enter', 'Space'].includes(e.code) && document.activeElement?.tagName != 'BUTTON') { e.preventDefault(); if (!e.repeat && !$('scelta').hidden) $('riprendi').click(); } }, true);
+
+/* si salva anche quando il gioco passa in secondo piano o si chiude: sul telefono può essere l'ultimo momento utile */
+addEventListener('pagehide', salva); addEventListener('visibilitychange', () => { if (document.hidden) salva(); });

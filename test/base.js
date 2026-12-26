@@ -129,10 +129,14 @@ module.exports = prova => [
   prova('se il computer fatica la risoluzione scende, anche quando è lentissimo, e una pausa non conta', async p => {
     const r = await p.evaluate(() => {
       window.requestAnimationFrame = () => 0; draw = () => {}; __x.manual = false;   // il ciclo vero, con il tempo deciso dalla prova
-      const conta = (...tratti) => { scale = 1.5; slow = 0; time = 10; let t = last = 1e6; for (const [ms, secondi] of tratti) for (let s = 0; s < secondi * 1000; s += ms) frame(t += ms); return scale; };
-      return { fluido: conta([16.7, 8]), fatica: conta([45, 8]), lento: conta([200, 8]), lentissimo: conta([800, 8]), pausa: conta([16.7, 3], [60000, 1], [16.7, 3], [5000, 1], [16.7, 3]) };
+      /* telefoni finti: quanto dura un fotogramma a una certa risoluzione */
+      const gioca = (ms, secondi) => { let s = 0; while (s < secondi * 1000) { const d = ms(scale, s / 1000); frame(t0 += d); s += d; } return scale; }; let t0; const telefono = (da, ...tratti) => { scale = da; azzeraNitido(2); slow = 0; time = 10; t0 = last = 1e6; return tratti.map(([ms, s]) => gioca(ms, s)); };
+      const conta = (...tratti) => { scale = 1.5; azzeraNitido(1.5); slow = 0; time = 10; let t = last = 1e6; for (const [ms, secondi] of tratti) for (let s = 0; s < secondi * 1000; s += ms) frame(t += ms); return scale; };
+      return { sale: telefono(1.35, [() => 16.7, 60]), intoppo: telefono(1.35, [() => 45, 4], [() => 16.7, 60]), limite30: telefono(1.35, [() => 33.4, 60]), scheda: telefono(1.35, [s => Math.max(16.7, 38 * (s / 1.35) ** 2), 60]), massimo: 2, fluido: conta([16.7, 3]), fatica: telefono(1.5, [s => 15 + 45 * (s / 1.5) ** 2, 8])[0], lento: conta([200, 8]), lentissimo: conta([800, 8]), pausa: conta([16.7, 3], [60000, 1], [16.7, 3], [5000, 1], [16.7, 3]) };
     });
-    assert.equal(r.fluido, 1.5); assert.equal(r.pausa, 1.5); assert.ok(r.fatica <= .7, `fatica: ${r.fatica}`); assert.ok(r.lento <= .5, `lento: ${r.lento}`); assert.ok(r.lentissimo <= .5, `lentissimo: ${r.lentissimo}`);
+    assert.equal(r.fluido, 1.5); assert.equal(r.pausa, 1.5);
+    assert.equal(r.sale[0], r.massimo, 'un telefono veloce arriva alla nitidezza piena'); assert.ok(r.intoppo[0] < 1.35 && r.intoppo[1] == r.massimo, `dopo un intoppo risale: ${r.intoppo}`); assert.equal(r.limite30[0], 1.35, 'bloccato a 30 immagini al secondo: abbassare non serve');
+    assert.ok(r.scheda[0] > .8 && r.scheda[0] < 1.35, `scheda lenta: ${r.scheda}`); assert.ok(r.fatica <= 1, `fatica: ${r.fatica}`); assert.ok(r.lento <= .5, `lento: ${r.lento}`); assert.ok(r.lentissimo <= .5, `lentissimo: ${r.lentissimo}`);
   }),
 
   prova('un ragno nuovo si aggiunge con un solo blocco in specie.js', async p => {
