@@ -4,7 +4,7 @@ const NITIDO = Math.min(devicePixelRatio, coarse ? 2 : 1.75);   // risoluzione m
 let scale = Math.min(NITIDO, coarse ? 1.35 : 1.75), slow = 0, lenti = 0, last = performance.now(), time = 0, ticks = 0, veil = 0;
 function resize() {
   const c = view == 'cave'; R.setPixelRatio(scale); R.setSize(innerWidth, innerHeight, false); post.size(Math.round(innerWidth * scale), Math.round(innerHeight * scale));
-  post.fin.ex.value = c ? 1.5 : 1; post.fin.vg.value = c ? 1.35 : .9; post.fin.bl.value = c ? .4 : .3; U.uVein.value = c ? 1 : 0; cam.aspect = innerWidth / innerHeight; cam.fov = c ? (cam.aspect < 1 ? 74 : 62) : 40; cam.updateProjectionMatrix();
+  post.fin.ex.value = c ? mondo > 1 ? 1.12 : 1.5 : 1; post.fin.vg.value = c ? 1.35 : .9; post.fin.bl.value = c ? .4 : .3; U.uVein.value = c ? 1 : 0; cam.aspect = innerWidth / innerHeight; cam.fov = c ? (cam.aspect < 1 ? 74 : 62) : 40; cam.updateProjectionMatrix();
 }
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 350));   // girando il telefono l'iPhone dà le misure nuove in ritardo
 
@@ -13,7 +13,7 @@ function step(dt) {
   time += dt; U.uT.value = time; if ((sayT -= dt) < 0) $('msg').hidden = true;
   if (fermo) { $('iris').style.opacity = 0; post.fin.hurt.value = 0; return; }
   if (pagina >= 0) { $('iris').style.opacity = stepStoria(dt); post.fin.hurt.value = 0; return; }
-  if ($('epoch').hidden && !C.over && $('win').hidden) { if (!Q.won) stats.t += dt; if (view == 'cave') stepCave(dt, time); stepLand(dt, time); stepCorpses(dt, time); stepPools(cave, dt); stepPools(land, dt); stepFx(cave, dt); stepFx(land, dt); }
+  if ($('epoch').hidden && !C.over && $('win').hidden) { if (!Q.won || mondo > 1 && !PN.finita) stats.t += dt; if (view == 'cave') stepCave(dt, time); stepLand(dt, time); stepCorpses(dt, time); stepPools(cave, dt); stepPools(land, dt); stepFx(cave, dt); stepFx(land, dt); }
   shake = Math.max(0, shake - dt * 1.4); if (shake && !calm) { const k = Math.min(shake, 1) * (view == 'cave' ? .16 : .3); cam.position.x += (Math.random() - .5) * k; cam.position.y += (Math.random() - .5) * k; }
   post.fin.hurt.value = view == 'cave' ? clamp(H.hurt, 0, 1) * .9 + (H.hp < 2 ? .25 : 0) : 0; veil += ((H.down > 0 && H.down < .7 ? 1 : 0) - veil) * damp(H.down > 0 ? 9 : 4, dt); let dark = view == 'cave' && veil > .01 ? veil : 0;
   if (trans > 0) {   // sipario fra caverna e superficie

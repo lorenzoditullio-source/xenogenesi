@@ -50,16 +50,16 @@ kbd{font:inherit;border:1.5px solid currentColor;border-radius:4px;padding:0 5px
 #epoch button::before{content:"";display:block;height:56px;border-radius:4px;background:var(--k);margin-bottom:14px}
 /* la storia: il testo sta in basso, sopra una scena vera del gioco */
 .racconto #hud{display:none}
-:is(#storia,#ripresa){touch-action:none;position:fixed;outline:none;inset:0;display:flex;align-items:flex-end;padding:clamp(16px,5vw,64px);color:var(--bone);background:linear-gradient(0deg,#0d2a2cf5,#0d2a2ccc 34%,#0d2a2c00 72%)}
-:is(#storia,#ripresa)>div{width:min(660px,100%)}:is(#storia,#ripresa) h2{font-size:clamp(28px,4.4vw,48px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
-:is(#storia,#ripresa) p{font-size:clamp(17px,1.6vw,20px);line-height:1.45;margin:0 0 22px;max-width:58ch;text-wrap:pretty}
-:is(#storia,#ripresa) nav{display:flex;align-items:center;justify-content:space-between;gap:8px}:is(#storia,#ripresa) nav button{min-height:48px}
-.coarse :is(#storia,#ripresa){padding-bottom:calc(clamp(16px,5vw,64px) + max(30px,var(--giu)));padding-left:calc(clamp(16px,5vw,64px) + var(--sx))}.coarse #storia button{touch-action:none}#avanti,#riprendi,#sicuro{background:var(--coral);color:#fff;padding-inline:22px}:is(#avanti,#riprendi,#sicuro):hover{background:#cf3f2f}:is(#avanti,#riprendi,#sicuro):focus-visible{outline-color:var(--bone)}
+:is(#storia,#ripresa,#bivio){touch-action:none;position:fixed;outline:none;inset:0;display:flex;align-items:flex-end;padding:clamp(16px,5vw,64px);color:var(--bone);background:linear-gradient(0deg,#0d2a2cf5,#0d2a2ccc 34%,#0d2a2c00 72%)}
+:is(#storia,#ripresa,#bivio)>div{width:min(660px,100%)}:is(#storia,#ripresa,#bivio) h2{font-size:clamp(28px,4.4vw,48px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
+:is(#storia,#ripresa,#bivio) p{font-size:clamp(17px,1.6vw,20px);line-height:1.45;margin:0 0 22px;max-width:58ch;text-wrap:pretty}
+:is(#storia,#ripresa,#bivio) nav{display:flex;align-items:center;justify-content:space-between;gap:8px}:is(#storia,#ripresa,#bivio) nav button{min-height:48px}
+.coarse :is(#storia,#ripresa,#bivio){padding-bottom:calc(clamp(16px,5vw,64px) + max(30px,var(--giu)));padding-left:calc(clamp(16px,5vw,64px) + var(--sx))}.coarse #storia button{touch-action:none}#avanti,#riprendi,#sicuro{background:var(--coral);color:#fff;padding-inline:22px}:is(#avanti,#riprendi,#sicuro):hover{background:#cf3f2f}:is(#avanti,#riprendi,#sicuro):focus-visible{outline-color:var(--bone)}
 #indietro:disabled{visibility:hidden}#conta{font-variant-numeric:tabular-nums}
 #salta{position:absolute;top:calc(clamp(12px,3vw,32px) + var(--su));right:calc(clamp(12px,3vw,32px) + var(--dx));background:#0d2a2ccc;color:var(--bone)}#salta:hover{background:var(--ink)}
 #installa{position:absolute;top:calc(clamp(12px,3vw,32px) + var(--su));left:calc(clamp(12px,3vw,32px) + var(--sx))}
 #storia #istruzioni{position:absolute;top:calc(clamp(12px,3vw,32px) + 54px + var(--su));left:calc(clamp(12px,3vw,32px) + var(--sx));right:clamp(12px,3vw,32px);max-width:360px;margin:0;padding:12px 16px;border-radius:8px;background:var(--bone);color:var(--ink);font-size:16px}
-@media(max-height:420px){:is(#storia,#ripresa) p{font-size:16px;margin-bottom:12px}:is(#storia,#ripresa) h2{font-size:26px;margin-bottom:6px}:is(#storia,#ripresa)>div{width:min(620px,100%)}}
+@media(max-height:420px){:is(#storia,#ripresa,#bivio) p{font-size:16px;margin-bottom:12px}:is(#storia,#ripresa,#bivio) h2{font-size:26px;margin-bottom:6px}:is(#storia,#ripresa,#bivio)>div{width:min(620px,100%)}}
 /* pausa: un pannello chiaro a destra, la scena resta visibile */
 #menu{position:fixed;inset:0;overflow:auto;background:#0d2a2c99}
 #menu>div{margin-left:auto;width:min(420px,100%);min-height:100%;display:flex;flex-direction:column;justify-content:center;background:var(--bone);padding:calc(18px + var(--su)) calc(22px + var(--dx)) calc(18px + max(var(--giu),12px)) 22px}
@@ -80,6 +80,9 @@ kbd{font:inherit;border:1.5px solid currentColor;border-radius:4px;padding:0 5px
 .due i{display:inline-flex;gap:3px;margin-left:9px;vertical-align:1px}.due u{width:15px;height:9px;border-radius:2px;background:#aca088}.due u.si{background:var(--cobalt)}
 @media(max-width:600px){.due{grid-template-columns:1fr;gap:12px}#arsenale h2{font-size:24px}#spendi{font-size:17px}}
 #menu #obiettivo{margin:-6px 0 10px}#menu #apriDiario{width:100%;background:var(--dim);margin-bottom:14px}#diario{margin:-4px 0 16px;padding:0;list-style:none}#diario li{padding:8px 0;border-top:1px solid #12302f33}#diario b{display:block!important}
+#freddo{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px}#freddo span{flex:1;height:8px;border-radius:2px;overflow:hidden;background:var(--dim)}#freddo i{display:block;height:100%;background:#3f9fd8}#freddo.male i{background:var(--coral)}
+#bivio nav button{flex:1;background:var(--cobalt);color:#fff;padding:12px 16px;text-align:left;font-size:17px}#bivio nav button:hover{background:#1b379c}#bivio small{display:block;font-weight:500;font-size:14px;margin-top:3px}#bivio nav #primi{background:var(--coral)}#bivio nav #primi:hover{background:#cf3f2f}
+#brina{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 26vmin 6vmin #cfeeffcc}
 /* invito a girare il telefono: sparisce da solo in orizzontale */
 #gira{display:none;position:fixed;top:calc(256px + var(--su));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);text-align:center;background:var(--ink);color:var(--bone);border-radius:8px;padding:9px 16px;font-size:16px;font-weight:600;pointer-events:none}
 .racconto #gira{top:calc(110px + var(--su))}

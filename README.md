@@ -2,7 +2,7 @@
 
 Un gioco 3D che si apre nel browser oppure si installa su Windows. Unisce tre idee: la colonia da costruire e difendere in tempo reale, la civiltà che avanza per epoche e l'esplorazione di caverne in terza persona. Le due parti vivono insieme: mentre esplori, la colonia continua a estrarre cristalli e a difendersi.
 
-È un prototipo che si gioca dall'inizio alla vittoria. Oggi ci sono una caverna, una reliquia, la seconda epoca con tre vie, cinque specie di ragni e lo scontro finale con la Matriarca. Il percorso verso la versione completa è in [docs/sviluppo.md](docs/sviluppo.md), l'idea di partenza in [docs/progetto.md](docs/progetto.md).
+È un prototipo che si gioca dall'inizio alla vittoria. Oggi ci sono due pianeti, una reliquia, la seconda epoca con tre vie, otto specie di ragni, gli scontri con la Matriarca e il Guardiano e due finali. Il percorso verso la versione completa è in [docs/sviluppo.md](docs/sviluppo.md), l'idea di partenza in [docs/progetto.md](docs/progetto.md).
 
 ## Comandi
 
@@ -44,6 +44,20 @@ La prima volta che sali, una guida in tre passi fa costruire una torretta, addes
 
 L'anteprima è azzurra dove si può costruire e rossa dove non si può, con il motivo.
 
+## La storia
+
+La comandante Varga è scesa sei giorni prima di te e ha lasciato undici messaggi, sette nelle caverne e quattro sul secondo pianeta. Ogni messaggio dà 6 punti per l'Arsenale e finisce nel diario, che si apre dalla pausa. L'obiettivo del momento è sempre scritto sullo schermo.
+
+Battuta la Matriarca, in fondo alla sua sala si accende un portale per **Nivalis**, il mondo ghiacciato dei Primi:
+
+- il freddo sale di continuo e al massimo toglie energia. I bracieri si accendono quando ti avvicini, scaldano e fanno da punto di ripartenza
+- un crepaccio si attraversa saltando sui pilastri, o con il rampino
+- tre fari si accendono restando nel loro cerchio: ognuno sveglia un agguato, insieme fanno crollare il muro di ghiaccio
+- nella cittadella il Guardiano è protetto dal ghiaccio, che si scioglie solo se atterra vicino a un braciere acceso
+- accanto al Cuore ti aspetta Varga, con una scelta che porta a due finali
+
+Dal portale si può tornare indietro, e la colonia resta raggiungibile in ogni momento.
+
 ## L'arsenale
 
 Ogni ragno abbattuto dà punti, il doppio se cade nelle caverne. Si spendono nell'Arsenale, che ferma il mondo mentre scegli.
@@ -73,6 +87,9 @@ L'arma dei soldati va a quelli scelti e ai prossimi che addestri, quindi puoi av
 | Covatrice | resta a distanza e ogni 5 secondi genera 3 piccoli, fino a 6 vivi insieme | eliminala per prima |
 | Piccolo | debole ma veloce | basta un colpo |
 | Colosso | lento e corazzato, esce dal nido ogni tre ondate | concentra il fuoco di tutta la squadra |
+| Brinato | veloce, ogni suo colpo ti gela (Nivalis) | tienilo lontano e torna vicino a un fuoco |
+| Tessitrice | lancia ragnatele che rallentano (Nivalis) | spostati di lato quando le lancia |
+| Guardiano | salta addosso e fa partire un'onda, il ghiaccio assorbe i colpi (Nivalis) | attiralo vicino a un braciere acceso |
 | Matriarca | cala dal soffitto dietro la membrana corallo, ultimo scontro della partita | spara all'occhio quando si apre |
 
 ### La Matriarca
@@ -126,6 +143,8 @@ Per farlo comparire:
 | `js/specie.js` | i numeri di ogni ragno |
 | `js/cave.js` | la grotta: esploratrice, telecamera, colpi, comportamento dei ragni |
 | `js/queen.js` | lo scontro con la Matriarca: mosse, fasi, segni a terra, morte. I numeri da regolare sono in cima |
+| `js/nivalis.js` | il secondo pianeta: canyon, freddo, bracieri, fari, Guardiano, finali |
+| `js/avventura.js` | obiettivi, messaggi di Varga, diario |
 | `js/arsenale.js` | punti, armi e potenziamenti |
 | `js/colony.js` | la superficie: edifici, truppe, ondate |
 | `js/creatures.js` | corpo, animazione, morte e pozze dei ragni |

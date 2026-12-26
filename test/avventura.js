@@ -6,19 +6,19 @@ module.exports = prova => [
 
   prova('avventura: l’obiettivo segue la partita, tappa dopo tappa, e non torna indietro', async p => {
     const r = await p.evaluate(() => {
-      clearFoes(); only(() => false); const l = [], dico = () => l.push(tappa()); dico(); stand(0, -38); dico(); H.relic = true; stand(0, -5); dico(); H.rampino = true; dico(); H.tuta = true; dico(); H.celle = 3; dico(); H.open = 1; dico(); Q.won = true; dico(); AV.note.add(6); dico();
+      clearFoes(); only(() => false); const l = [], dico = () => l.push(tappa()); dico(); stand(0, -38); dico(); H.relic = true; stand(0, -5); dico(); H.rampino = true; dico(); H.tuta = true; dico(); H.celle = 3; dico(); H.open = 1; dico(); Q.won = true; dico(); AV.note.add(6); dico(); cambiaMondo(2); posa(0, 2); dico(); PN.fuochi[0] = true; dico(); posa(0, -62); dico(); PN.aperto = true; dico(); PN.vinto = true; dico(); PN.finita = 'casa'; dico();
       newGame(); H.relic = true; H.open = 1; return { l, salto: tappa(), atteso: TAPPE[6][0] };
     });
-    assert.equal(new Set(r.l).size, 9, r.l.join(' | ')); assert.equal(r.l[8], ''); assert.equal(r.salto, r.atteso);
+    assert.equal(new Set(r.l).size, 15, r.l.join(' | ')); assert.equal(r.l.at(-1), ''); assert.equal(r.salto, r.atteso);
   }),
 
   prova('avventura: ogni messaggio si raggiunge a piedi, si sente una volta e finisce nel diario', async p => {
     const r = await p.evaluate(() => {
       clearFoes(); H.hurt = 1e9; const l = MESSAGGI.map((m, i) => {
-        only(() => false); STANZE.forEach(q => { q.aperta = q.porta = 1; q.piena = true; }); H.tuta = true; if (m.se) Q.won = true; const s = m.stanza === undefined ? null : STANZE[m.stanza], da = s ? posto(s, m.u - 3, 0) : [m.x * .3, m.z + 3]; stand(...da); H.q = stanza(...da); run(.1); const prima = AR.punti, visto = m.g.visible; go([[m.x, m.z]], 5); run(.1); const msg = $('msg').textContent, ok = AV.note.has(i), punti = AR.punti - prima; run(.3); return { visto, ok, punti, msg: msg.includes(m.testo), sparito: !m.g.visible }; });
+        if (m.mondo && mondo == 1) { Q.won = true; cambiaMondo(2); PN.aperto = PN.vinto = true; } only(() => false); STANZE.forEach(q => { q.aperta = q.porta = 1; q.piena = true; }); H.tuta = true; if (m.se) Q.won = true; const s = m.stanza === undefined ? null : STANZE[m.stanza], da = s ? posto(s, m.u - 3, 0) : [m.x * .3, m.z + 3]; stand(...da); H.q = stanza(...da); run(.1); const prima = AR.punti, visto = m.g.visible; go([[m.x, m.z]], 5); run(.1); const msg = $('msg').textContent, ok = AV.note.has(i), punti = AR.punti - prima; run(.3); return { visto, ok, punti, msg: msg.includes(m.testo), sparito: !m.g.visible }; });
       return { l, diario: $('diario').children.length };
     });
-    r.l.forEach((m, i) => assert.deepEqual(m, { visto: true, ok: true, punti: 6, msg: true, sparito: true }, `messaggio ${i + 1}`)); assert.equal(r.diario, 7);
+    r.l.forEach((m, i) => assert.deepEqual(m, { visto: true, ok: true, punti: 6, msg: true, sparito: true }, `messaggio ${i + 1}`)); assert.equal(r.diario, 11);
   }),
 
   prova('avventura: l’ultimo segnale arriva solo dopo la Matriarca', async p => {

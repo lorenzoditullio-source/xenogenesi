@@ -9,9 +9,10 @@ const TAPPE = [
   ['Con la tuta scendi nel lago e cerca il passaggio a sinistra', () => H.celle > 0],
   ['Brucia la grande membrana in fondo alla grotta', () => H.open > 0],
   ['Batti la Matriarca: colpisci l’occhio quando si apre', () => Q.won],
-  ['Un segnale arriva dalla sala della Matriarca: trovalo', () => AV.note.has(6)],
+  ['Ascolta il segnale in fondo alla sala della Matriarca', () => AV.note.has(6)],
+  ['Attraversa il portale e segui Varga', () => false],
 ];
-const tappa = () => { let n = 0; TAPPE.forEach(([, f], i) => { if (f()) n = i + 1; }); return TAPPE[n]?.[0] || ''; };
+const tappa = () => { let n = 0; const l = mondo > 1 ? TAPPE2 : TAPPE; l.forEach(([, f], i) => { if (f()) n = i + 1; }); return l[n]?.[0] || ''; };
 
 /* x, z nella grotta, oppure stanza con u (metri dall'imbocco) e d (di lato). se: compare solo quando è vero */
 const MESSAGGI = [
@@ -21,15 +22,29 @@ const MESSAGGI = [
   { stanza: 0, u: 6, d: 2, titolo: 'Giorno 4', testo: 'Renzi non risponde più. Nella cripta ci sono tute vuote, antichissime. Lo sciame non ha ucciso i Primi. Lo sciame sono i Primi.' },
   { stanza: 1, u: 7, d: -2, titolo: 'Giorno 5', testo: 'Da quassù si vede il disegno. Le gallerie sono una serratura e la Matriarca ci dorme sopra: sorveglia un portale.' },
   { stanza: 2, u: 15, d: 0, titolo: 'Giorno 6', testo: 'La tuta regge. Se mi stai ascoltando, batti la Matriarca e seguimi. Io ho trovato una fessura e passo adesso.' },
-  { x: 0, z: -98, se: () => Q.won, titolo: 'Segnale in arrivo', testo: 'Qui Varga. Sono viva, sono dall’altra parte. È il mondo dei Primi: tutto ghiaccio, e una luce che si accende ogni notte. Non sono sola.' },
+  { x: 0, z: -92, se: () => Q.won, titolo: 'Segnale in arrivo', testo: 'Qui Varga. Sono viva, sono dall’altra parte. È il mondo dei Primi: tutto ghiaccio, e una luce che si accende ogni notte. Non sono sola.' },
+  { mondo: 2, x: -6, z: -13, titolo: 'Giorno 7', testo: 'Qui il freddo uccide in meno di un minuto. I bracieri dei Primi funzionano ancora: avvicinati e si accendono. Vai da un fuoco all’altro.' },
+  { mondo: 2, x: -7, z: -66, titolo: 'Giorno 9', testo: 'Alcuni Primi rimasero qui e costruirono tre fari, per richiamare chi era partito dentro un corpo nuovo. Nessuno è mai tornato.' },
+  { mondo: 2, x: 9, z: -106, titolo: 'Giorno 12', testo: 'Ho trovato Renzi. Lo sciame lo ha cambiato, ma mi ha riconosciuta. Dentro quelle creature c’è ancora qualcuno.' },
+  { mondo: 2, x: 6, z: -143, titolo: 'Giorno 15', testo: 'Il Guardiano protegge il Cuore, la macchina che trasforma. Il suo ghiaccio cede solo quando atterra vicino a un braciere acceso.' },
+];
+const TAPPE2 = [
+  ['Il freddo ti consuma: raggiungi il primo braciere', () => PN.fuochi[0]],
+  ['Attraversa il crepaccio saltando sui pilastri', () => H.p.z < -60 || PN.fuochi[2]],
+  ['Accendi i tre fari dei Primi', () => PN.aperto],
+  ['Oltre il muro di ghiaccio, raggiungi la cittadella', () => !!PN.capo || PN.vinto],
+  ['Attira il Guardiano vicino a un braciere acceso, poi colpiscilo', () => PN.vinto],
+  ['Raggiungi Varga, accanto al Cuore', () => PN.finita],
 ];
 const AV = { note: new Set() }, PREMIO_NOTA = 6;
 for (const m of MESSAGGI) {
+  mondo = m.mondo || 1;
   if (m.stanza !== undefined) [m.x, m.z] = posto(STANZE[m.stanza], m.u, m.d);
   const g = m.g = new T.Group(), s = new T.Sprite(new T.SpriteMaterial({ map: puff, color: new T.Color(COL.ice).multiplyScalar(1.6), transparent: true, opacity: .5, depthWrite: false, blending: 2 })); g.position.set(m.x, floorH(m.x, m.z) + .75, m.z); g.visible = false; cave.add(g);
   add(g, G.box(.34, .22, .16), M.cobalt); add(g, G.box(.2, .07, .02), M.ice, 0, .02, .085); add(g, G.cyl(.012, .012, .34, 6), M.bone, .13, .24, 0); s.scale.set(1.5, 1.5, 1); g.add(s);
 }
-const nota = (m, i) => !AV.note.has(i) && (!m.se || m.se());
+mondo = 1;
+const nota = (m, i) => (m.mondo || 1) == mondo && !AV.note.has(i) && (!m.se || m.se());
 function stepAvventura(dt, t) {
   MESSAGGI.forEach((m, i) => {
     const si = m.g.visible = nota(m, i); if (!si) return; m.g.rotation.y = t * .8; m.g.position.y = floorH(m.x, m.z) + .8 + Math.sin(t * 1.7 + i) * .08;

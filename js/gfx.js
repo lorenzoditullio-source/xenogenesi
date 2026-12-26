@@ -48,6 +48,13 @@ const KIND = {
     normal: 'gr+=vec3(1.,0.,.35)*cos(vW.x*5.+vW.z*1.8+n1.a*9.)*.13*(1.-cr);',
     glow: 'totalEmissiveRadiance+=vec3(.5,.04,.03)*cr*(1.-smoothstep(0.,.03,abs(n2.a-.5)))*(.45+.3*sin(uT*2.));'
   },
+  /* neve sui piani, ghiaccio azzurro sulle pareti: vL.y dice quanto la superficie guarda in su */
+  neve: {
+    world: 1, scale: .1, bump: .85,
+    color: 'float pn=smoothstep(.5,.86,vL.y+(n1.a-.5)*.55);diffuseColor.rgb*=mix(vec3(.12,.3,.46),vec3(.72,.82,.95),pn)*mix(.7,1.12,n1.a)*mix(.88,1.08,n2.a);',
+    rough: 'roughnessFactor=mix(.2,.82,pn);',
+    glow: 'totalEmissiveRadiance+=vec3(.01,.09,.16)*(1.-pn)*smoothstep(.4,.75,n1.a);'
+  },
   metal: {
     scale: .3, bump: .16,
     color: 'vec3 ln=smoothstep(.022,.0,abs(fract(vW/1.15+.31)-.5))*(1.-abs(vL));float sm=clamp(ln.x+ln.y+ln.z,0.,1.);diffuseColor.rgb*=mix(.62,1.08,smoothstep(.25,.6,n1.a))*(1.-sm*.65);',
