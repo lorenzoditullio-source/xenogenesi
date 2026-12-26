@@ -1,6 +1,7 @@
 // Salvataggio nel browser: la partita si salva da sola e alla riapertura si riprende da lì
 
 const CHIAVE = 'xenogenesi-partita', FORMATO = 1, OGNI = 5;   // secondi fra un salvataggio e l'altro
+let daLeggere = false;                                       // il salvataggio è di prima che la storia parlasse di Varga: si racconta una volta
 let salvaT = OGNI, fermo = '';                               // fermo: il mondo è in attesa e questa è la schermata aperta
 
 /* dove si riparte: mai sul lago di acido né in mezzo allo scontro */
@@ -13,7 +14,7 @@ function riparo() {
 function fotografa() {
   const { ore, hp, era, way, wave, n, tx, tz, d } = C, [x, z] = riparo();
   return {
-    v: FORMATO, view, passo, C: { ore, hp, era, way, wave: Number.isFinite(wave) ? wave : 0, n, tx, tz, d }, H: { x, z, yaw: H.yaw, hp: H.hp || massimo(), rampino: H.rampino, tuta: H.tuta, celle: H.celle, stanze: STANZE.map(q => [q.aperta, q.piena]), relic: H.relic, open: H.open > 0, seen: [...H.seen] }, Q: { won: Q.won, fine: Q.end > 0, fase: queen?.phase || 1 }, stats: { ...stats }, met: [...met], arsenale: { ...AR }, note: [...AV.note], mondo, nivalis: fotoNivalis(),
+    v: FORMATO, view, passo, C: { ore, hp, era, way, wave: Number.isFinite(wave) ? wave : 0, n, tx, tz, d }, H: { x, z, yaw: H.yaw, hp: H.hp || massimo(), rampino: H.rampino, tuta: H.tuta, celle: H.celle, stanze: STANZE.map(q => [q.aperta, q.piena]), relic: H.relic, open: H.open > 0, seen: [...H.seen] }, Q: { won: Q.won, fine: Q.end > 0, fase: queen?.phase || 1 }, stats: { ...stats }, met: [...met], arsenale: { ...AR }, note: [...AV.note], letta: true, mondo, nivalis: fotoNivalis(),
     sites: sites.slice(4).map(s => [s.kind, s.x, s.z]), crew: crew.map(u => [u.x, u.z, u.hp, u.big, u.arma]), foes: foes.filter(f => !f.mother).map(f => [f.kind, f.x, f.z, f.hp]), bugs: bugs.filter(b => !b.mother && !b.s.corazza).map(b => [b.kind, b.hx, b.hz, b.hp, b.st == 'agguato' || b.st == 'soffitto' ? b.st : 'terra'])
   };
 }
@@ -46,13 +47,13 @@ function ripristina(s) {
 
 /* ---------- alla riapertura ---------- */
 function proponi(s) {
-  ripristina(s); fermo = 'ripresa'; view == 'cave' ? stepCave(0, time) : stepLand(0, time); document.body.classList.add('racconto'); const m = Math.max(1, Math.round(s.stats.t / 60));
+  ripristina(s); fermo = 'ripresa'; daLeggere = !s.letta; view == 'cave' ? stepCave(0, time) : stepLand(0, time); document.body.classList.add('racconto'); const m = Math.max(1, Math.round(s.stats.t / 60));
   $('dove').textContent = mondo > 1 ? `Sei su Nivalis, il mondo dei Primi. ${tappa() ? `Obiettivo: ${tappa().toLowerCase()}.` : 'La storia è conclusa.'}` : s.Q.won ? `Hai già battuto la Matriarca. La colonia è nella ${C.era > 1 ? 'seconda' : 'prima'} epoca.` : `${C.era > 1 ? 'Seconda' : 'Prima'} epoca, ${C.n ? `ondata ${C.n}` : 'prima ondata in arrivo'}, colonia al ${Math.round(C.hp)}%. Hai giocato ${m == 1 ? 'un minuto' : m + ' minuti'}.`;
   chiedi(false); $('ripresa').hidden = false;
 }
 function chiedi(si) { $('scelta').hidden = si; $('conferma').hidden = !si; }
 function chiudiRipresa() { fermo = ''; $('ripresa').hidden = true; document.body.classList.remove('racconto'); document.activeElement?.blur(); }
-$('riprendi').onclick = () => { chiudiRipresa(); veil = 1; salva(); };
+$('riprendi').onclick = () => { chiudiRipresa(); veil = 1; if (daLeggere) { daLeggere = false; rileggi(salva); } else salva(); };
 $('dacapo').onclick = () => chiedi(true); $('ripensaci').onclick = () => chiedi(false);
 $('sicuro').onclick = () => { cancella(); chiudiRipresa(); newGame(); apriStoria(); };
 /* finché è aperta, la tastiera serve solo ai suoi pulsanti */

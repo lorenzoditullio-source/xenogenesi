@@ -1,6 +1,6 @@
 {
   "name": "xenogenesi",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "private": true,
   "description": "Gioco 3D da browser: colonia, epoche ed esplorazione di caverne aliene",
   "scripts": {
