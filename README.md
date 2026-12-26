@@ -20,7 +20,7 @@ Un gioco 3D che si apre nel browser oppure si installa su Windows. Unisce tre id
 
 ## La storia
 
-La partita si apre con quattro brevi pagine sopra scene vere del gioco: l'arrivo, lo sciame, il pozzo, la reliquia. Si sfogliano con il pulsante, con Invio o con le frecce; Esc le salta. Finché leggi il mondo resta fermo. Titoli e testi sono in cima a `js/storia.js`.
+La partita si apre con quattro brevi pagine sopra scene vere del gioco: l'arrivo, lo sciame, il pozzo, la reliquia. Si sfogliano con i pulsanti, toccando la scena, con Invio o con le frecce; Esc le salta. Finché leggi il mondo resta fermo. Titoli e testi sono in cima a `js/storia.js`.
 
 ## La colonia
 

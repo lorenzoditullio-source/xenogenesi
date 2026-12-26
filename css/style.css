@@ -48,11 +48,12 @@ kbd{font:inherit;border:1.5px solid currentColor;border-radius:4px;padding:0 5px
 #epoch button::before{content:"";display:block;height:56px;border-radius:4px;background:var(--k);margin-bottom:14px}
 /* la storia: il testo sta in basso, sopra una scena vera del gioco */
 .racconto #hud{display:none}
-#storia{position:fixed;outline:none;inset:0;display:flex;align-items:flex-end;padding:clamp(16px,5vw,64px);color:var(--bone);background:linear-gradient(0deg,#0d2a2cf5,#0d2a2ccc 34%,#0d2a2c00 72%)}
+#storia{touch-action:none;position:fixed;outline:none;inset:0;display:flex;align-items:flex-end;padding:clamp(16px,5vw,64px);color:var(--bone);background:linear-gradient(0deg,#0d2a2cf5,#0d2a2ccc 34%,#0d2a2c00 72%)}
 #storia>div{width:min(660px,100%)}#storia h2{font-size:clamp(28px,4.4vw,48px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
 #storia p{font-size:clamp(17px,1.6vw,20px);line-height:1.45;margin:0 0 22px;max-width:58ch;text-wrap:pretty}
-#storia nav{display:flex;align-items:center;gap:8px}#avanti{background:var(--coral);color:#fff;padding-inline:22px}#avanti:hover{background:#cf3f2f}#avanti:focus-visible{outline-color:var(--bone)}
-#indietro:disabled{display:none}#conta{margin-left:8px;font-variant-numeric:tabular-nums}
+#storia nav{display:flex;align-items:center;justify-content:space-between;gap:8px}#storia nav button{min-height:48px}
+.coarse #storia{padding-bottom:calc(clamp(16px,5vw,64px) + 30px)}.coarse #storia button{touch-action:none}#avanti{background:var(--coral);color:#fff;padding-inline:22px}#avanti:hover{background:#cf3f2f}#avanti:focus-visible{outline-color:var(--bone)}
+#indietro:disabled{visibility:hidden}#conta{font-variant-numeric:tabular-nums}
 #salta{position:absolute;top:clamp(12px,3vw,32px);right:clamp(12px,3vw,32px);background:#0d2a2ccc;color:var(--bone)}#salta:hover{background:var(--ink)}
 #installa{position:absolute;top:clamp(12px,3vw,32px);left:clamp(12px,3vw,32px)}
 #storia #istruzioni{position:absolute;top:calc(clamp(12px,3vw,32px) + 54px);left:clamp(12px,3vw,32px);right:clamp(12px,3vw,32px);max-width:360px;margin:0;padding:12px 16px;border-radius:8px;background:var(--bone);color:var(--ink);font-size:16px}
