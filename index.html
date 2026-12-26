@@ -12,17 +12,17 @@
 <div id="hud">
  <div id="tags"></div><div id="box" hidden></div><div id="aim"></div>
  <div id="top"><div class="plate"><h1>Xenogenesi</h1><div class="tanks" id="tanks" aria-label="Energia"></div><div id="col" style="margin-top:5px"></div><div class="res" id="res" hidden></div></div>
- <div id="btns"><button id="pausa">Pausa</button><button id="swap"></button></div></div>
+ <div id="btns"><button id="pausa">Pausa</button><button id="apriArs">Arsenale <b id="punti" aria-label="punti">0</b></button><button id="swap"></button></div></div>
  <div id="alarm" hidden><span>La colonia è sotto attacco</span><button id="def">Torna a difenderla</button></div>
  <div id="msg" role="status"></div>
  <div id="boss" role="meter" aria-label="Vita della Matriarca" aria-valuemin="0" aria-valuemax="100" hidden><b>Matriarca</b><div><i id="vita"></i></div></div>
  <div id="map" class="plate"><canvas id="mm" width="300" height="300"></canvas></div>
- <div id="keys" class="plate">Clicca per prendere la mira, poi muovi il mouse. WASD per correre, spazio per saltare (tienilo premuto per andare più in alto), clic per sparare. Esc o P per la pausa. Con V sali alla colonia: lì costruisci torrette e addestri soldati.</div>
+ <div id="keys" class="plate">Clicca per prendere la mira, poi muovi il mouse. WASD per correre, spazio per saltare (tienilo premuto per andare più in alto), clic per sparare. R apre l’arsenale, Q cambia arma. Esc o P per la pausa. Con V sali alla colonia: lì costruisci torrette e addestri soldati.</div>
  <div id="cmd" class="plate" hidden><div id="guida" hidden><span id="passo" role="status"></span><button id="chiudi">Salta</button></div><p id="sel"></p>
   <button id="bEx">Estrattore<em>rende cristalli</em><small>75 cristalli</small></button><button id="bTu">Torretta<em>difende la base</em><small>100 cristalli</small></button><button id="bSo">Soldato<em>combatte per te</em><small>50 cristalli</small></button>
   <div id="posa" hidden><button id="qui">Costruisci nel punto consigliato</button><button id="no">Annulla</button></div>
   <button id="evo" disabled>Nuova epoca: serve una reliquia</button></div>
- <div id="touch"><div id="stick"><i></i></div><div id="acts"><button id="hook" hidden>Rampino</button><button id="jump">Salta</button><button id="fire">Spara</button></div></div>
+ <div id="touch"><div id="stick"><i></i></div><div id="acts"><button id="arma" aria-label="Cambia arma" hidden></button><button id="hook" hidden>Rampino</button><button id="jump">Salta</button><button id="fire">Spara</button></div></div>
  <div id="epoch" hidden><div><h2>La reliquia apre tre strade alla colonia</h2><section id="ways"></section></div></div>
 </div>
 <div id="over" hidden><div><h2>La colonia è caduta</h2><p>Lo sciame ha sfondato il nucleo mentre le difese erano troppo deboli. Se riprovi tieni edifici, soldati rimasti e cristalli, e le ondate ripartono dalla prima.</p><button id="again">Riprova</button></div></div>
@@ -34,6 +34,9 @@
  <b id="lLivello">Difficoltà</b><div id="livello" class="gruppo" role="group" aria-labelledby="lLivello"><button data-v="facile">Facile</button><button data-v="normale">Normale</button><button data-v="difficile">Difficile</button></div><p id="dice" role="status"></p>
  <button id="continua">Continua</button><button id="ricomincia">Ricomincia da capo</button>
  <div id="uscita" hidden><p>La partita in corso andrà persa.</p><button id="lascia">Annulla</button><button id="davvero">Sì, ricomincia</button></div></div></div>
+<div id="arsenale" role="dialog" aria-labelledby="tArs" hidden><div><header><h2 id="tArs">Arsenale</h2><b id="spendi" role="status"></b><button id="chiudiArs">Torna al gioco</button></header>
+ <p>Ogni ragno abbattuto dà punti. Nelle caverne valgono il doppio.</p>
+ <div class="due"><section><h3>Esploratrice</h3><p>L’arma che hai in mano.</p><div id="mie"></div></section><section><h3>Colonia</h3><p id="achi"></p><div id="loro"></div></section></div></div></div>
 <div id="gira">Metti il telefono in orizzontale</div>
 <div id="iris"></div>
 <div id="storia" role="dialog" tabindex="-1" aria-labelledby="titolo" hidden><button id="installa" hidden>Installa il gioco</button><p id="istruzioni" hidden>In Safari tocca <b>Condividi</b>, poi <b>Aggiungi alla schermata Home</b>. Il gioco avrà la sua icona e si aprirà a schermo intero.</p><button id="salta">Salta la storia</button><div><div aria-live="polite"><h2 id="titolo"></h2><p id="testo"></p></div><nav><button id="indietro">Indietro</button><span id="conta"></span><button id="avanti">Avanti</button></nav></div></div>
@@ -52,6 +55,7 @@
 <script src="js/specie.js"></script>
 <script src="js/creatures.js"></script>
 <script src="js/units.js"></script>
+<script src="js/arsenale.js"></script>
 <script src="js/cave.js"></script>
 <script src="js/queen.js"></script>
 <script src="js/stanze.js"></script>

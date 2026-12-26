@@ -27,3 +27,5 @@
 **Aggiunto il 26/12/2026.** Costruire si capisce da solo: guida in tre passi, anteprima con la zona difesa, punto consigliato, pulsanti che dicono a che cosa servono e quanti cristalli mancano. Il clic semplice sul terreno muove la squadra, come il tocco sul telefono; il clic destro continua a funzionare.
 
 **Aggiunto il 26/12/2026.** Installazione dal browser su Android, iPhone e PC, con icona, schermo intero, uso senza rete e aggiornamenti automatici. Evita gli store, che chiedono costi e revisioni.
+
+**Aggiunto il 26/12/2026.** Arsenale a punti: quattro armi per l'esploratrice, quattro per i soldati, sei potenziamenti di tre livelli. I punti vengono dai ragni abbattuti, il doppio nelle caverne per premiare chi esplora; i piccoli partoriti da una Covatrice non ne danno, così non conviene aspettare. Cristalli e punti restano separati: i primi costruiscono, i secondi migliorano.
