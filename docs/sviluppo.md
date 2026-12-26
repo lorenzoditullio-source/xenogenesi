@@ -4,7 +4,7 @@ Il gioco cresce a tappe. Ogni tappa finisce con qualcosa che si può giocare, co
 
 ## Dove siamo
 
-Funzionano: l'introduzione alla storia, una partita completa dal pozzo alla vittoria, le due visuali, la colonia che vive mentre esplori, cinque specie di ragni, la Matriarca, una reliquia, la seconda epoca con tre vie, le ondate sempre più grandi, computer e telefono, il programma da installare su Windows. La partita si salva da sola nel browser. Mancano: il resto delle caverne e la musica. La prossima è la tappa 2.
+Funzionano: l'introduzione alla storia, una partita completa dal pozzo alla vittoria, le due visuali, la colonia che vive mentre esplori, cinque specie di ragni, la Matriarca, una reliquia, la seconda epoca con tre vie, le ondate sempre più grandi, computer e telefono, il programma da installare su Windows. La partita si salva da sola nel browser. La grotta ha tre zone laterali con rampino, tuta e celle di energia. Manca la musica. La prossima è la tappa 2.
 
 ## Tappa 1. Una partita che si può vincere (costruita)
 
@@ -15,8 +15,8 @@ Resta una verifica che nessuna prova automatica può fare: guardare una persona 
 
 ## Tappa 2. Il circolo completo
 
-- Seconda reliquia, il rampino: raggiunge le piattaforme alte e apre una nuova zona della grotta.
-- Terza reliquia, la tuta stagna: permette di camminare nell'acido.
+- Rampino, nella cripta: raggiunge la galleria alta (costruito, in `js/stanze.js`).
+- Tuta sigillata, nella galleria alta: permette di camminare nell'acido e raggiungere il fondo del lago (costruita, in `js/stanze.js`).
 - Terza epoca, con un edificio e una truppa diversi per ogni via.
 - Salvataggio nel browser: si riprende da dove si era rimasti (costruito, in `js/salva.js`).
 
@@ -36,7 +36,7 @@ In superficie: una seconda risorsa ricavata dai ragni abbattuti, tecnologie da s
 ## Tappa 4. Atmosfera e comodità
 
 - Musica che cresce quando il pericolo si avvicina.
-- Pausa, volume, sensibilità del mouse, qualità grafica.
+- Pausa, volume, velocità della visuale, difficoltà (costruite, in `js/impostazioni.js`); la qualità grafica si regola da sola.
 - Una guida iniziale anche per la grotta, come quella della colonia: un comando alla volta.
 
 ## Tappa 5. Prova con altre persone e versione 1.0

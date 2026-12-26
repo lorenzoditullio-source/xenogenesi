@@ -7,27 +7,45 @@ const DOOR = -64, HALL = -87, END = -114;                                       
 const hall = z => smooth(-z, 65, 75) * (1 - smooth(-z, 101, 113));                                 // 1 nella sala della Matriarca
 const cR = z => lerp(10 + Math.sin(z * .13) * 1.8 + Math.sin(z * .31 + 1) * .8, 19, hall(z)) * (1 - .8 * smooth(-z, 104, 114));   // mezza larghezza
 const pool = z => smooth(z, -36, -34) * (1 - smooth(z, -22, -20));                                 // lago acido
-const floorH = (x, z) => (nz(x * .035, .2, z * .035) - .5) * .7 + Math.pow(Math.abs(x) / cR(z), 4) * 1.6 - pool(z) * 3;
+const floor0 = (x, z) => (nz(x * .035, .2, z * .035) - .5) * .7 + Math.pow(Math.abs(x) / cR(z), 4) * 1.6 - pool(z) * 3;
 const roof = (x, z) => 3 + Math.sqrt(Math.max(0, 1 - (x / cR(z)) ** 2)) * cR(z) * .72;
-const roofH = (x, z) => { const c = clamp(x / cR(z), -.98, .98), s = Math.sqrt(1 - c * c), y = roof(x, z); return y + s * (nz(x * .05, y * .05, z * .05) - .5) * 4.6 * smooth(s, 0, .25); };   // con le ondulazioni della roccia
+const roof0 = (x, z) => { const c = clamp(x / cR(z), -.98, .98), s = Math.sqrt(1 - c * c), y = roof(x, z); return y + s * (nz(x * .05, y * .05, z * .05) - .5) * 4.6 * smooth(s, 0, .25); };   // con le ondulazioni della roccia
+/* le stanze laterali: gallerie lungo x che partono dalla parete. u = metri dall'imbocco, L lunghezza, W mezza larghezza, base quota del pavimento, sale quanto si alza il fondo.
+   lato: -1 a sinistra, 1 a destra. riva: da dove il pavimento è asciutto */
+const STANZE = [
+  { nome: 'cripta', s: -1, z0: -53, L: 23, W: 6.5, base: 0, alta: 3.5, sale: 0, riva: 1, membrana: true, lampade: { 1: [COL.coral, 150, 8, 4, -1], 2: [0xff8a50, 170, 17, 4.5, 1] }, tana: [['straziatore', 9, -2, 'soffitto'], ['covatrice', 13, 1.5, 'terra'], ['straziatore', 16, -3, 'terra']] },
+  { nome: 'galleria', s: 1, z0: -40, L: 24, W: 6, base: 4.4, alta: 3.6, sale: 0, riva: 1, lampade: { 1: [0x7fd8ff, 170, 7, 4, 1], 2: [COL.ice, 200, 17, 5.5, -2] }, tana: [['corrosivo', 10, 0, 'soffitto'], ['straziatore', 12.5, -2.5, 'terra'], ['corrosivo', 14.5, 2.5, 'terra']] },
+  { nome: 'fondo', s: -1, z0: -28, L: 25, W: 6, base: -1.9, alta: 4.7, sale: 1.9, riva: 13, lampade: { 1: [COL.acid, 170, 6, 2, 0], 2: [0x8ff0ff, 170, 18, 5, 0] }, tana: [['corrosivo', 15.5, -2, 'terra'], ['straziatore', 17, 2.5, 'soffitto'], ['straziatore', 19, -2.5, 'terra']] },
+];
+STANZE.forEach((q, n) => {
+  q.n = n; q.x0 = 0; for (let d = -2.2; d <= 2.2; d += .4) q.x0 = Math.max(q.x0, cR(q.z0 + d) * .76); if (q.membrana) q.base = floor0(q.s * q.x0, q.z0);
+  q.w = u => lerp(2.6, q.W, smooth(u, 2, 9)) * (1 - .8 * smooth(u, q.L - 5, q.L)); q.h = u => lerp(q.alta, q.W * 1.2, smooth(u, 2, 9)) * (1 - .5 * smooth(u, q.L - 5, q.L));
+  q.floor = (u, d) => q.base + q.sale * smooth(u, 8, 13) + (nz(u * .06, .3, d * .06 + n * .3) - .5) * .5 * smooth(u, .5, 3) + Math.min(1, Math.abs(d) / q.w(u)) ** 4 * 1.1;
+  q.roof = (u, d) => { const c = Math.min(.98, Math.abs(d) / q.w(u)); return q.base + q.h(u) * (.35 + .65 * Math.sqrt(1 - c * c)) + (nz(u * .07, .6, d * .07 + n * .3) - .5) * 1.6 * smooth(u, 2.5, 6); };
+  q.aria = (x, y, z, m = 0) => { const u = x * q.s - q.x0, d = z - q.z0; return u > m && u < q.L - m && Math.abs(d) < q.w(u) * (1 - .1 * m) && y > q.floor(u, d) + m * .3 && y < q.roof(u, d) - m * .35; };
+});
+const stanza = (x, z) => { for (const q of STANZE) { const u = x * q.s - q.x0; if (u > 0 && u < q.L && Math.abs(z - q.z0) <= q.w(u)) return q; } return null; };
+const floorH = (x, z) => { const q = stanza(x, z); return q ? q.floor(x * q.s - q.x0, z - q.z0) : floor0(x, z); }, roofH = (x, z) => { const q = stanza(x, z); return q ? q.roof(x * q.s - q.x0, z - q.z0) : roof0(x, z); };
+const imbocco = (x, z, m) => { for (const q of STANZE) if (x * q.s > 3 && Math.abs(z - q.z0) < m) return true; return false; };   // davanti a un imbocco: niente funghi o rocce in mezzo
 {
-  const p = [], c = [], idx = [], A = coarse ? 72 : 110, N = coarse ? 160 : 283, st = (14 - END) / N, a1 = new T.Color(0x2f5450), a2 = new T.Color(0x5a3340), t = new T.Color();
+  const p = [], c = [], idx = [], buchi = [], A = coarse ? 72 : 110, N = coarse ? 160 : 283, st = (14 - END) / N, a1 = new T.Color(0x2f5450), a2 = new T.Color(0x5a3340), t = new T.Color();
   for (let j = 0; j <= N; j++) for (let i = 0; i <= A; i++) {
-    const z = 14 - j * st, a = (i % A) / A * Math.PI * 2, s = Math.sin(a), up = s > 0, x0 = Math.cos(a) * cR(z), y0 = up ? roof(x0, z) : floorH(x0, z), n = (nz(x0 * .05, y0 * .05, z * .05) - .5) * 4.6 * smooth(Math.abs(s), 0, .25) * (up ? 1 : 0), k = nz(x0 * .03 + .4, y0 * .03, z * .03);
-    p.push(x0 + Math.cos(a) * n * .8, y0 + s * n, z); t.copy(a1).lerp(a2, smooth(k, .4, .65)); c.push(t.r, t.g, t.b);
+    const z = 14 - j * st, a = (i % A) / A * Math.PI * 2, s = Math.sin(a), up = s > 0, x0 = Math.cos(a) * cR(z), y0 = up ? roof(x0, z) : floor0(x0, z), n = (nz(x0 * .05, y0 * .05, z * .05) - .5) * 4.6 * smooth(Math.abs(s), 0, .25) * (up ? 1 : 0), k = nz(x0 * .03 + .4, y0 * .03, z * .03);
+    p.push(x0 + Math.cos(a) * n * .8, y0 + s * n, z); buchi.push(STANZE.some(q => q.aria(p[p.length - 3], y0 + s * n, z))); t.copy(a1).lerp(a2, smooth(k, .4, .65)); c.push(t.r, t.g, t.b);
     if (i < A && j < N) { const q = j * (A + 1) + i; idx.push(q, q + 1, q + A + 1, q + 1, q + A + 2, q + A + 1); }
   }
+  for (let i = idx.length - 3; i >= 0; i -= 3) if (buchi[idx[i]] || buchi[idx[i + 1]] || buchi[idx[i + 2]]) idx.splice(i, 3);   // gli imbocchi delle stanze
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.setIndex(idx); g.computeVertexNormals();
   add(cave, g, mat(0xffffff, { vertexColors: true, side: 2, kind: 'rock' })).castShadow = false;
   // stalattiti, funghi, uova, ragnatele di carne
   const spike = loft([[0, -.5, 0, 1], [.05, -.3, .02, .62], [-.03, 0, .04, .34], [.03, .3, -.02, .14], [0, .5, 0, .01]], 14, 9), top = [], bot = [], stem = [], cap = [], egg = [];
-  for (let i = 0; i < 120; i++) { const z = 8 - rnd() * 86, x = (rnd() * 2 - 1) * cR(z) * .85, h = 1 + rnd() ** 2 * 5; top.push([x, roof(x, z) - h * .3, z, .3 + h * .13, h, Math.PI, rnd() * 6]); }
-  for (let i = 0; i < 80; i++) { const z = 6 - rnd() * 82, s = rnd() < .5 ? -1 : 1, x = s * cR(z) * (.8 + rnd() * .16), h = 1 + rnd() * 3.4; bot.push([x, floorH(x, z) + h * .35, z, .35 + h * .17, h, 0, rnd() * 6]); }
-  for (let i = 0; i < 80; i++) { const z = 5 - rnd() * 66; if (pool(z) > 0) continue; const s = rnd() < .5 ? -1 : 1, x = s * cR(z) * (.62 + rnd() * .22), h = .3 + rnd() ** 2 * 1.9, y = floorH(x, z); if (z < -42) egg.push([x * .95, y + .3, z, .3 + rnd() * .25, .5 + rnd() * .4]); else { stem.push([x, y + h / 2, z, .5 + h * .5, h]); cap.push([x, y + h, z, .15 + h * .3, .2 + h * .25]); } }
+  for (let i = 0; i < 120; i++) { const z = 8 - rnd() * 86, x = (rnd() * 2 - 1) * cR(z) * .85, h = 1 + rnd() ** 2 * 5, y = rnd() * 6; if (!imbocco(x, z, 3.2)) top.push([x, roof(x, z) - h * .3, z, .3 + h * .13, h, Math.PI, y]); }
+  for (let i = 0; i < 80; i++) { const z = 6 - rnd() * 82, s = rnd() < .5 ? -1 : 1, x = s * cR(z) * (.8 + rnd() * .16), h = 1 + rnd() * 3.4, y = rnd() * 6; if (!imbocco(x, z, 4)) bot.push([x, floor0(x, z) + h * .35, z, .35 + h * .17, h, 0, y]); }
+  for (let i = 0; i < 80; i++) { const z = 5 - rnd() * 66; if (pool(z) > 0) continue; const s = rnd() < .5 ? -1 : 1, x = s * cR(z) * (.62 + rnd() * .22), h = .3 + rnd() ** 2 * 1.9, y = floor0(x, z), l = z < -42 ? [x * .95, y + .3, z, .3 + rnd() * .25, .5 + rnd() * .4] : null; if (imbocco(x, z, 4)) continue; if (l) egg.push(l); else { stem.push([x, y + h / 2, z, .5 + h * .5, h]); cap.push([x, y + h, z, .15 + h * .3, .2 + h * .25]); } }
   const pale = mat(0x3f7a76, { kind: 'rock' }); scatter(cave, spike, pale, top); scatter(cave, spike, pale, bot);
   scatter(cave, loft([[.06, -.5, 0, .12], [-.04, 0, 0, .06], [0, .5, 0, .05]], 8, 7), mat(0x9a7f78), stem); scatter(cave, new T.SphereGeometry(1, 20, 8, 0, 7, 0, 1.75), mat(0x9c2a1c, { emissive: COL.coral, emissiveIntensity: .75, roughness: .35, side: 2 }), cap);
   scatter(cave, G.ball(1), mat(0x4a1820, { kind: 'flesh', rim: 0xff3018 }), egg);
-  const web = []; for (let i = 0; i < 26; i++) { const z = -42 - rnd() * 34, s = i % 2 ? 1 : -1, x = s * cR(z) * .8; web.push([loft([[x, floorH(x, z), z, .22], [x * .92, 2.5, z + rnd() - .5, .1], [x * .6, roof(x * .6, z) - 1 - rnd(), z + rnd() * 3 - 1.5, .09], [-x * .25, roof(x * .2, z), z + rnd() * 5 - 2.5, .16]], 18, 6), 0x3a1520]); } add(cave, fuse(web), M.flesh);
+  const web = []; for (let i = 0; i < 26; i++) { const z = -42 - rnd() * 34, s = i % 2 ? 1 : -1, x = s * cR(z) * .8, dt = [rnd(), rnd(), rnd(), rnd()]; if (!imbocco(x, z, 4.5)) web.push([loft([[x, floorH(x, z), z, .22], [x * .92, 2.5, z + dt[0] - .5, .1], [x * .6, roof(x * .6, z) - 1 - dt[1], z + dt[2] * 3 - 1.5, .09], [-x * .25, roof(x * .2, z), z + dt[3] * 5 - 2.5, .16]], 18, 6), 0x3a1520]); } add(cave, fuse(web), M.flesh);
 
   /* la sala: costole di carne, uova a grappoli, bozzoli appesi, cuore del nido in fondo. Ha i suoi numeri a caso, così il resto non cambia */
   let q = 5; const r = () => (q = q * 16807 % 2147483647) / 2147483647, ribs = [], eggs = [], teeth = [], sacs = []; r();
@@ -59,16 +77,21 @@ const blob = add(cave, new T.PlaneGeometry(1.7, 1.7), new T.MeshBasicMaterial({ 
 /* lampade: colore, forza, x, y, z. Quando entri nella sala tre di loro, ormai lontane, si spostano accanto alla Matriarca */
 const LAMPS = [[COL.acid, 130, 0, 1.5, -28], [COL.coral, 80, -6, 3, -9], [COL.coral, 90, 6, 4, -41], [COL.ice, 60, 0, 3.6, -47], [COL.coral, 70, 0, 3, -60]], HLAMPS = { 1: [0x58d8c8, 260, -13, 7, -79], 2: [COL.coral, 320, 13, 8, -93], 4: [COL.coral, 420, 0, 9, -103] };
 const lampsC = LAMPS.map(([c, i, x, y, z]) => { const l = new T.PointLight(c, i, 28); l.position.set(x, y, z); l.i0 = i * .8; cave.add(l); return l; }), dawn = new T.Color(0xbfeaff);
-function lightHall(on) { if (on == cave.hall) return; cave.hall = on; for (const i in HLAMPS) { const l = lampsC[i], [c, k, x, y, z] = (on ? HLAMPS : LAMPS)[i]; l.color.set(c); l.position.set(x, y, z); l.i0 = k * .8; } }
+function lightHall(on, q = null) {
+  if (on == cave.hall && q == cave.q) return; cave.hall = on; cave.q = q;
+  for (const i in HLAMPS) { const l = lampsC[i], r = q?.lampade[i], [c, k, x, y, z] = r || (on ? HLAMPS : LAMPS)[i]; l.color.set(c); r ? l.position.set(q.s * (q.x0 + x), q.base + y, q.z0 + z) : l.position.set(x, y, z); l.i0 = k * .8; }
+}
 const dust = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(Array.from({ length: 1200 }, (_, i) => i % 3 == 0 ? rnd() * 18 - 9 : i % 3 == 1 ? rnd() * 8 : 8 - rnd() * 76), 3)), new T.PointsMaterial({ color: 0xbfe8dc, size: .035, transparent: true, opacity: .8 })); cave.add(dust);
 
 /* quota su cui si cammina, colonne comprese */
-const standH = (x, z, y) => { let g = floorH(x, z); for (const q of plats) if (Math.hypot(x - q.x, z - q.z) < q.r && y > q.top - .45) g = Math.max(g, q.top); return g; };
+const standH = (x, z, y) => { let g = floorH(x, z); if (H.tuta && pool(z) > 0) g = Math.max(g, -1.9);   // con la tuta si guada
+  for (const q of plats) if (Math.hypot(x - q.x, z - q.z) < q.r && y > q.top - .45) g = Math.max(g, q.top); return g; };
 makeFx(cave); makePools(cave, (x, z) => floorH(x, z));
 
 /* ---------- l'esploratrice ---------- */
-const RUN = 6.5, LEAP = 8.6, TANKS = 6;
-const H = { p: V(0, 0, 0), v: V(0, 0, 0), yaw: 0, pitch: -.08, hp: TANKS, ground: true, hurt: 0, cd: 0, relic: false, open: 0, seen: new Set(), dark: 0, air: 0, buf: 0, held: false, down: 0, burn: 0 };
+const LAGO = -1.1, RUN = 6.5, LEAP = 8.6, TANKS = 6;
+const H = { p: V(0, 0, 0), v: V(0, 0, 0), yaw: 0, pitch: -.08, hp: TANKS, ground: true, hurt: 0, cd: 0, relic: false, open: 0, seen: new Set(), dark: 0, air: 0, buf: 0, held: false, down: 0, burn: 0, rampino: false, tuta: false, celle: 0, q: null, gancio: null, tiro: false };
+const massimo = () => TANKS + H.celle;   // celle di energia, comprese quelle trovate
 const hero = makeHero(); cave.add(hero);
 const stats = { t: 0, waves: 0, kills: 0, lost: 0, falls: 0 };   // per il riepilogo finale
 let gate = 0;   // membrana: 0 chiusa, 1 aperta. H.open dice se l'hai già bruciata, durante lo scontro si richiude
@@ -95,11 +118,11 @@ function hurt(n, x, z) {
   if (H.hp <= 0) { H.down = 1.7; firing = false; tone(1.4, .25, 300, 40); }
   tanks(); return true;
 }
-function heal(n) { H.hp = Math.min(TANKS, H.hp + n); tanks(); }
+function heal(n) { H.hp = Math.min(massimo(), H.hp + n); tanks(); }
 function respawn() {
   const porta = H.open >= 1 && H.p.z < -36, z = porta ? DOOR + 5.5 : 0; stats.falls++;   // bruciata la membrana si riparte da lì
-  H.hp = TANKS; H.down = 0; H.hurt = 1; H.p.set(0, porta ? floorH(0, z) : 0, z); H.v.set(0, 0, 0); H.ground = true; H.yaw = 0; hero.A.y = null; hero.A.q.fresh = true;
-  for (let i = bugs.length; i--;) { const b = bugs[i]; if (b.mother) { releaseSpider(b); bugs.splice(i, 1); continue; } if (b.st == 'agguato') continue; if (porta && b.hz < -50) b.hz = -48; Object.assign(b, { x: b.hx, z: b.hz, st: 'terra', air: false, roll: 0, vx: 0, vy: 0, vz: 0, act: '', rage: 0, look: null, surf: walkS }); b.y = floorH(b.x, b.z); if (b.s.figli) b.brood = b.s.figli.dopo; replant(b); }
+  H.hp = massimo(); H.tiro = false; H.down = 0; H.hurt = 1; H.p.set(0, porta ? floorH(0, z) : 0, z); H.v.set(0, 0, 0); H.ground = true; H.yaw = 0; hero.A.y = null; hero.A.q.fresh = true;
+  for (let i = bugs.length; i--;) { const b = bugs[i]; if (b.mother) { releaseSpider(b); bugs.splice(i, 1); continue; } if (b.st == 'agguato') continue; if (porta && !b.q && b.hz < -50) b.hz = -48; Object.assign(b, { x: b.hx, z: b.hz, st: 'terra', air: false, roll: 0, vx: 0, vy: 0, vz: 0, act: '', rage: 0, look: null, surf: walkS }); b.y = floorH(b.x, b.z); if (b.s.figli) b.brood = b.s.figli.dopo; replant(b); }
   restQueen(); say(!porta ? 'Armatura esaurita. Riparti dal pozzo.' : queen?.phase > 1 && !Q.won ? 'Armatura esaurita. La Matriarca resta ferita: riparti dalla membrana.' : 'Armatura esaurita. Riparti dalla membrana.'); tanks();
 }
 
@@ -107,11 +130,13 @@ const wish = V(0, 0, 0), keys = {}, stick = { x: 0, y: 0 }; let firing = false;
 function stepHero(dt, t) {
   wish.set((keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + stick.x, 0, (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + stick.y);
   if (wish.length() > 1) wish.normalize(); wish.applyAxisAngle(UPV, H.yaw); if (H.down > 0) { wish.set(0, 0, 0); if ((H.down -= dt) <= 0) respawn(); }
-  const k = damp(H.ground ? wish.lengthSq() > .01 ? 12 : 15 : 4.5, dt); H.v.x += (wish.x * RUN - H.v.x) * k; H.v.z += (wish.z * RUN - H.v.z) * k;
+  const k = damp(H.ground ? wish.lengthSq() > .01 ? 12 : 15 : 4.5, dt); const passo = H.p.y < LAGO ? RUN * .62 : RUN; H.v.x += (wish.x * passo - H.v.x) * k; H.v.z += (wish.z * passo - H.v.z) * k;
 
   /* salto: più alto se tieni premuto; vale anche un attimo prima di toccare terra o dopo aver lasciato il bordo */
   H.buf -= dt; H.air = H.ground ? 0 : H.air + dt;
   if (H.buf > 0 && H.air < .1 && !H.down) { H.v.y = LEAP; H.ground = false; H.air = .2; H.buf = 0; noise(.18, .16, 300, 900, 1.5); puffAt(cave, H.p.x, H.p.y + .1, H.p.z, { c: cave.dustC, size: .7, grow: 2.4, life: .45, o: .25, vy: .1 }); }
+  const da = stanza(H.p.x, H.p.z); let gy;
+  if (H.tiro) { stepTiro(dt); gy = standH(H.p.x, H.p.z, H.p.y); } else {
   if (!H.ground) H.v.y -= 21 * (H.v.y < 0 ? 1.2 : H.held ? 1 : 2) * dt;
   const was = H.ground, z0 = H.p.z, lo = DOOR - 2.4, hi = DOOR + 1.7; H.p.addScaledVector(H.v, dt);
 
@@ -119,13 +144,15 @@ function stepHero(dt, t) {
   if (H.p.z > lo && H.p.z < hi) {
     if (z0 > lo && z0 < hi) H.p.x = clamp(H.p.x, -1.8, 1.8); else if (gate < .6 || Math.abs(H.p.x) > 1.8) { H.p.z = z0 <= lo ? lo : hi; H.v.z = 0; }
   }
-  H.p.z = clamp(H.p.z, -101, 8); const lim = cR(H.p.z) * .76; if (Math.abs(H.p.x) > lim) { H.p.x = clamp(H.p.x, -lim, lim); H.v.x *= .5; }
+  H.p.z = clamp(H.p.z, -101, 8); if (!nellaStanza(da)) { const lim = cR(H.p.z) * .76; if (Math.abs(H.p.x) > lim) { H.p.x = clamp(H.p.x, -lim, lim); H.v.x *= .5; } }
   for (const q of plats) { const dx = H.p.x - q.x, dz = H.p.z - q.z, d = Math.hypot(dx, dz); if (d < q.r && H.p.y <= q.top - .45) { H.p.x = q.x + dx / (d || 1) * q.r; H.p.z = q.z + dz / (d || 1) * q.r; } }
-  const gy = standH(H.p.x, H.p.z, H.p.y); H.ground = H.v.y <= 0 && (H.p.y <= gy || was && H.p.y - gy < .4); if (H.ground) { H.p.y = gy; pose.vy = H.v.y; H.v.y = 0; }
+  gy = standH(H.p.x, H.p.z, H.p.y); H.ground = H.v.y <= 0 && (H.p.y <= gy || was && H.p.y - gy < .4); if (H.ground) { H.p.y = gy; pose.vy = H.v.y; H.v.y = 0; }
+  }
+  H.q = stanza(H.p.x, H.p.z); stepStanze(dt, t);
 
   /* acido: lago e pozze */
-  if (H.p.y < -1.3) { burst(cave, H.p, { n: 30, c: COL.acid, k: 1.2, sp: 4, up: 7, size: .1, life: .8 }); H.hurt = 0; H.p.set(0, .3, H.p.z < -34 ? -37 : -18.5); H.v.set(0, 0, 0); hero.A.y = null; hero.A.q.fresh = true; hurt(1); say('L’acido corrode. Salta da una colonna all’altra.'); }
-  const wet = !Q.won && inPool(cave, H.p.x, H.p.z); if (wet && H.p.y - floorH(H.p.x, H.p.z) < .3 && hurt(.5)) { noise(.8, .3, 4800, 2600, .8, 'highpass'); say('La pozza acida brucia: esci in fretta.', 2.5); }
+  if (H.p.y < -1.3 && !H.tuta) { burst(cave, H.p, { n: 30, c: COL.acid, k: 1.2, sp: 4, up: 7, size: .1, life: .8 }); H.hurt = 0; H.p.set(0, .3, H.p.z < -34 ? -37 : -18.5); H.v.set(0, 0, 0); hero.A.y = null; hero.A.q.fresh = true; hurt(1); say('L’acido corrode. Salta da una colonna all’altra.'); }
+  const wet = !Q.won && !H.tuta && inPool(cave, H.p.x, H.p.z); if (wet && H.p.y - floorH(H.p.x, H.p.z) < .3 && hurt(.5)) { noise(.8, .3, 4800, 2600, .8, 'highpass'); say('La pozza acida brucia: esci in fretta.', 2.5); }
   if (wet && H.ground && Math.random() < dt * 14) puffAt(cave, H.p.x + (Math.random() - .5) * .5, H.p.y + .1, H.p.z + (Math.random() - .5) * .5, { c: 0xb8dc50, size: .4, grow: 2.5, life: .7, o: .3, vy: 1.4 });
 
   H.hurt -= dt; H.cd -= dt; if (firing) shoot();
@@ -145,6 +172,7 @@ function stepCamera(dt) {
   /* la parete della membrana: la telecamera si avvicina invece di finirci dietro, a meno che guardi attraverso il foro */
   const W = DOOR + (H.p.z < DOOR ? -.7 : .6); let arm = 1; if ((eye.z - W) * (eye.z + cV.z - W) < 0) { const q = (W - eye.z) / cV.z; if (gate < .9 || Math.hypot(eye.x + cV.x * q, eye.y + 2.05 + cV.y * q - 2.7) > 2.5) arm = q; }
   eye.arm = arm < eye.arm ? arm : eye.arm + (arm - eye.arm) * damp(5, dt); cV.multiplyScalar(eye.arm); cV.y += (1 - eye.arm) * .5;
+  if (H.q || Math.abs(H.p.x) > 5 && imbocco(H.p.x, H.p.z, 3)) return camStanza(base, dip, dt);
   const x0 = eye.x + cV.x, z = clamp(eye.z + cV.z, -106, 12.5), L = cR(z) * .84, x = clamp(x0, -L, L);
   cam.position.set(x, clamp(eye.y + 2.05 + cV.y + (calm ? 0 : dip), Math.max(floorH(x, z), -.8) + .4, roof(x, z) - 1), z); cam.rotation.set(H.pitch, H.yaw, eye.roll, 'YXZ'); cam.fov = base + eye.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
 }
@@ -166,13 +194,14 @@ function shoot() {
 }
 function stepBolts(dt) {
   for (const b of bolts) if (b.o.visible) {
-    const p = b.o.position; bA.copy(p); b.t -= dt; p.addScaledVector(b.v, dt); let hit = p.y < standH(p.x, p.z, p.y + .5) || p.y > roof(p.x, p.z) || Math.abs(p.x) > cR(p.z), col = H.relic ? COL.coral : COL.ice;
+    const p = b.o.position; bA.copy(p); b.t -= dt; p.addScaledVector(b.v, dt); const qs = stanza(p.x, p.z); let hit = p.y < standH(p.x, p.z, p.y + .5) || !(qs?.aria(p.x, p.y, p.z) || p.y < roof(p.x, p.z) && Math.abs(p.x) < cR(p.z)), col = H.relic ? COL.coral : COL.ice;
     bD.subVectors(p, bA); const l2 = bD.lengthSq() || 1;
     for (const q of bugs) if (q.m.visible && q.st != 'agguato') {
       mid(q, bC); const k = clamp(bB.subVectors(bC, bA).dot(bD) / l2, 0, 1); bB.copy(bA).addScaledVector(bD, k); if (bB.distanceTo(bC) > girth(q)) continue;
       hit = true; p.copy(bB); const L = b.v.length(); strike(q, H.relic ? 2 : 1, b.v.x / L, b.v.z / L); burst(cave, bB, { n: 9, c: q.s.pozza ? 0x8fc41a : 0x8a1420, k: 1, sp: 3.5, up: 3, size: .06, life: .5 }); break;
     }
     if (!hit && hitQueen(bA, bD, l2, p, H.relic ? 2 : 1)) { b.o.visible = false; continue; }
+    if (qs && qs.porta < .5 && qs.aria(p.x, p.y, p.z)) { hit = true; if (!qs.aperta) { if (H.relic) { qs.aperta = 1; noise(.5, .5, 500, 140, 3, 'lowpass'); clicks(.3, .7); } else say('La membrana assorbe i colpi. Serve un raggio più caldo.'); } }
     if ((bA.z - DOOR - .3) * (p.z - DOOR - .3) <= 0) {   // parete della membrana
       const foro = Math.hypot(p.x, p.y - 2.7) < 3.1; if (!foro || gate < .5) hit = true;
       if (foro && !H.open && bA.z > DOOR) { if (H.relic) H.open = .01; else say('La membrana assorbe i colpi. Serve un raggio più caldo.'); }
@@ -197,13 +226,13 @@ function stepOrbs(dt, t) {
    specie, x, z, stato: terra (vaga), soffitto (si lascia cadere), agguato (dopo la reliquia) */
 const LAIR = [['straziatore', -3.5, -11, 'terra'], ['corrosivo', 2.5, -16, 'soffitto'], ['straziatore', -2, -41, 'soffitto'], ['covatrice', 3.5, -44, 'terra'], ['straziatore', -5, -49, 'agguato'], ['corrosivo', 5, -45, 'agguato'], ['straziatore', 0, -57, 'soffitto']];
 const walkS = (x, z) => standH(x, z, 9), bugs = [], met = new Set();
-function hatch(kind, x, y, z, yaw, st) { const b = spawnSpider(cave, kind, x, y, z, yaw, walkS); Object.assign(b, { st, hx: x, hz: z, t: 0, leap: 1.5 + Math.random() * 1.5, wt: 0, gx: x, gz: z, orbit: Math.random() < .5 ? -1 : 1, eye: V(0, 0, 0), surf0: walkS }); bugs.push(b); return b; }
+function hatch(kind, x, y, z, yaw, st) { const b = spawnSpider(cave, kind, x, y, z, yaw, walkS); Object.assign(b, { st, hx: x, hz: z, t: 0, leap: 1.5 + Math.random() * 1.5, wt: 0, gx: x, gz: z, orbit: Math.random() < .5 ? -1 : 1, eye: V(0, 0, 0), surf0: walkS, q: stanza(x, z) }); bugs.push(b); return b; }
 function fillLair() { for (const [k, x, z, st] of LAIR) { const b = hatch(k, x, 0, z, z * 1.7, st); if (st == 'soffitto') hang(b); else b.y = floorH(x, z); if (st == 'agguato') b.m.visible = false; } }
 fillLair();
 /* la grotta torna come all'inizio */
 function resetCave() {
   bugs.forEach(releaseSpider); bugs.length = 0; met.clear(); fillLair(); for (const o of bolts) o.o.visible = false; for (const o of orbs) o.g.visible = false; for (const q of cave.pools) { q.m.visible = false; q.now = 0; }
-  resetQueen(); Object.assign(H, { hp: TANKS, ground: true, yaw: 0, pitch: -.08, hurt: 0, cd: 0, relic: false, open: 0, dark: 0, air: 0, buf: 0, held: false, down: 0, burn: 0 }); H.p.set(0, 0, 0); H.v.set(0, 0, 0); H.seen.clear(); hero.A.y = null; hero.A.q.fresh = true;
+  resetQueen(); Object.assign(H, { hp: TANKS, ground: true, yaw: 0, pitch: -.08, hurt: 0, cd: 0, relic: false, open: 0, dark: 0, air: 0, buf: 0, held: false, down: 0, burn: 0, rampino: false, tuta: false, celle: 0, q: null, gancio: null, tiro: false }); resetStanze(); H.p.set(0, 0, 0); H.v.set(0, 0, 0); H.seen.clear(); hero.A.y = null; hero.A.q.fresh = true;
   gate = 0; membrane.visible = true; membrane.scale.set(1, .35, 1); relic.visible = true; shake = 0; lightHall(false); cave.fog.density = .036; for (const k in stats) stats[k] = 0;
 }
 function hang(b) { b.st = 'soffitto'; b.roll = Math.PI; b.surf = roofH; b.y = roofH(b.x, b.z) - 2 * b.h; replant(b); }
@@ -219,7 +248,7 @@ function strike(b, n, dx, dz) {
 }
 const bank = z => z > -21 ? 0 : z > DOOR ? 1 : 2, BANKS = [[-19.7, 6], [-61, -36.4], [-101, DOOR - 2.5]], kids = m => { let n = 0; for (const b of bugs) if (b.mother == m) n++; return n; };
 function stepBug(b, dt, t) {
-  const s = b.s, dx = H.p.x - b.x, dz = H.p.z - b.z, d = Math.hypot(dx, dz) || 1, same = bank(H.p.z) == bank(b.z) && !H.down, to = Math.atan2(-dx, -dz), off = Math.abs(wrap(to - b.yaw)); b.t += dt; b.cd -= dt; b.leap -= dt;
+  const s = b.s, dx = H.p.x - b.x, dz = H.p.z - b.z, d = Math.hypot(dx, dz) || 1, same = b.q == H.q && (b.q || bank(H.p.z) == bank(b.z)) && !H.down, to = Math.atan2(-dx, -dz), off = Math.abs(wrap(to - b.yaw)); b.t += dt; b.cd -= dt; b.leap -= dt;
   b.look = d < 20 && b.st != 'agguato' ? b.eye.set(H.p.x, H.p.y + 1.3, H.p.z) : null;
   if (b.st == 'agguato') { if (!H.relic || H.dark > 1.2) return; b.m.visible = true; b.x = b.hx; b.z = b.hz; b.roll = Math.PI; b.y = roofH(b.x, b.z) - 2 * b.h; replant(b); drop(b); shriek(1); return; }
   if (b.air) {                                         // caduta, balzo, espulsione dal sacco
@@ -247,7 +276,7 @@ function stepBug(b, dt, t) {
     if (s.figli && same && d < 26) stepBrood(b, dt, kids(b), 14 - bugs.length, (k, x, y, z, a) => { const q = hatch(k, x, y, z, a, 'nascita'); q.rage = 1; return q; });
   }
   /* confini: riva del lago, pareti, piedistallo, esploratrice, altri ragni */
-  const lim = cR(b.z) * .8; b.x = clamp(b.x, -lim, lim); b.z = clamp(b.z, ...BANKS[bank(b.hz)]);
+  if (b.q) { const q = b.q, u = clamp(b.x * q.s - q.x0, q.riva, q.L - 3.4), l = q.w(u) * .7; b.x = q.s * (q.x0 + u); b.z = clamp(b.z, q.z0 - l, q.z0 + l); } else { const lim = cR(b.z) * .8, k = BANKS[bank(b.hz)]; b.x = clamp(b.x, -lim, lim); b.z = clamp(b.z, k[0], k[1]); }
   if (!b.air && b.st != 'soffitto') { push(b, altar.x, altar.z, 2.1 + b.S * .5, 1); push(b, H.p.x, H.p.z, b.S * 1.35 + .35, 1); for (const o of bugs) if (o != b && !o.air && o.roll == 0) push(b, o.x, o.z, (b.S + o.S) * .95); if (queen && queen.roll == 0) push(b, queen.x, queen.z, 3.2); }
   animSpider(b, dt, t);
 }
@@ -262,9 +291,9 @@ function stepCave(dt, t) {
   if (Q.won && bugs.length && Math.random() < dt * 7) strike(bugs[0], 1e9, 0, 0);   // senza la Matriarca lo sciame si spegne
   /* reliquia e membrana */
   relic.rotation.y = t; halo.rotation.x = t * 1.3; relic.position.y = 2.6 + Math.sin(t * 2) * .12;
-  if (!H.relic && H.p.distanceTo(RELIC) < 1.5) { H.relic = true; H.dark = 2.6; tone(2.4, .3, 180, 38); relic.visible = false; burst(cave, relic.position, { n: 26, c: COL.ice, k: 3, sp: 4, up: 4, size: .08, life: .9, g: 6 }); say('Raggio termico trovato. Qualcosa si è svegliato.', 6); evo(); }
+  if (!H.relic && H.p.distanceTo(RELIC) < 1.5) { H.relic = true; H.dark = 2.6; tone(2.4, .3, 180, 38); relic.visible = false; burst(cave, relic.position, { n: 26, c: COL.ice, k: 3, sp: 4, up: 4, size: .08, life: .9, g: 6 }); say('Raggio termico trovato: brucia le membrane. Qualcosa si è svegliato.', 6); evo(); }
   /* luci e atmosfera */
-  H.dark = Math.max(0, H.dark - dt); const lit = H.dark > 0 ? (H.dark > .5 ? .03 : Math.random() < .5 ? .1 : 1) : 1; lightHall(H.p.z < DOOR - 2); lampsC.forEach((l, i) => { const sala = cave.hall && i in HLAMPS; if (sala && Q.won) l.color.lerp(dawn, damp(.5, dt)); l.intensity = l.i0 * lit * (sala ? .03 + Q.lamp : 1) * (i == 3 && H.relic ? .22 : 1) * (.9 + .1 * Math.sin(t * 7 + i * 3) * Math.sin(t * 3.1 + i)); });
+  H.dark = Math.max(0, H.dark - dt); const lit = H.dark > 0 ? (H.dark > .5 ? .03 : Math.random() < .5 ? .1 : 1) : 1; lightHall(H.p.z < DOOR - 2, H.q && H.p.x * H.q.s - H.q.x0 > 1.5 ? H.q : null); lampsC.forEach((l, i) => { const sala = cave.hall && i in HLAMPS; if (sala && Q.won) l.color.lerp(dawn, damp(.5, dt)); l.intensity = l.i0 * lit * (sala ? .03 + Q.lamp : 1) * (i == 3 && H.relic || cave.q && !cave.q.lampade[i] ? .22 : 1) * (.9 + .1 * Math.sin(t * 7 + i * 3) * Math.sin(t * 3.1 + i)); });
   cave.fog.density += ((cave.hall ? .021 : .036) - cave.fog.density) * damp(1.2, dt); heart.scale.setScalar(1 + Math.sin(t * 2.6) * .03); heart.material.emissiveIntensity = Q.won ? .05 : .45 + .25 * Math.sin(t * 2.6);
   cave.torch += ((cave.hall ? 30 : 130) - cave.torch) * damp(3, dt); torch.intensity = (H.dark > .5 ? 9 : cave.torch) * (Math.sin(t * .9) > .985 ? .3 : 1); flash.intensity = Math.max(0, flash.intensity - dt * 900); fill.position.copy(cam.position); fill.position.y += .9;
   torch.position.set(-Math.sin(H.yaw) * .75 - Math.cos(H.yaw) * .25 + H.p.x, H.p.y + 1.75, -Math.cos(H.yaw) * .75 + Math.sin(H.yaw) * .25 + H.p.z); cam.getWorldDirection(tV); torch.target.position.copy(torch.position).addScaledVector(tV, 12); torch.target.position.y += .5;

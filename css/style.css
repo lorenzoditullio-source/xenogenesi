@@ -16,7 +16,7 @@ kbd{font:inherit;border:1.5px solid currentColor;border-radius:4px;padding:0 5px
 #btns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 #alarm{position:absolute;top:158px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--coral);color:#fff;border-radius:8px;padding:6px 6px 6px 16px;font-weight:600;width:max-content;max-width:calc(100vw - 24px)}
 #over{position:fixed;inset:0;display:grid;place-items:center;text-align:center;background:#1a0709e6;color:var(--bone);padding:20px}#over h2{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0}#over button{background:var(--coral);color:#fff}
-.tanks{display:flex;gap:4px}.tanks i{width:22px;height:12px;border-radius:2px;background:linear-gradient(90deg,var(--cobalt) var(--f),var(--dim) 0)}
+.tanks{display:flex;gap:4px}.tanks i:nth-last-child(n+7),.tanks i:nth-last-child(n+7)~i{width:14px}.tanks i{width:22px;height:12px;border-radius:2px;background:linear-gradient(90deg,var(--cobalt) var(--f),var(--dim) 0)}
 .res{display:flex;flex-wrap:wrap;gap:3px 16px}.res b{font-size:18px;font-variant-numeric:tabular-nums}
 #map{position:absolute;left:calc(12px + var(--sx));bottom:calc(12px + var(--giu));padding:6px}#map canvas{display:block;width:150px;height:150px;border-radius:4px}
 #cmd{position:absolute;right:calc(12px + var(--dx));bottom:calc(12px + var(--giu));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:min(420px,calc(100vw - 200px))}
@@ -77,7 +77,7 @@ kbd{font:inherit;border:1.5px solid currentColor;border-radius:4px;padding:0 5px
 #load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#0d2a2c;color:var(--bone);padding:20px}#load b{font-size:44px;line-height:1.1}#load span{max-width:34ch;margin-inline:auto}#load button{justify-self:center;margin-top:18px}
 #touch{display:none}#stick{position:absolute;left:calc(18px + var(--sx));bottom:calc(22px + var(--giu));width:min(124px*var(--g,1),38vw);aspect-ratio:1;border-radius:50%;background:#f1eadb55;pointer-events:auto;touch-action:none}
 #stick i{position:absolute;left:30%;top:30%;width:40%;height:40%;border-radius:50%;background:var(--bone)}
-#acts{position:absolute;right:calc(16px + var(--dx));bottom:calc(26px + var(--giu));display:flex;gap:10px}#acts button{width:min(78px*var(--g,1),24vw);height:auto;aspect-ratio:1;border-radius:50%;padding:0}#fire{background:var(--coral);color:#fff}
+#acts{position:absolute;right:calc(16px + var(--dx));bottom:calc(26px + var(--giu));display:flex;gap:10px}#acts button{width:min(78px*var(--g,1),24vw);height:auto;aspect-ratio:1;border-radius:50%;padding:0}#fire{background:var(--coral);color:#fff}#acts #hook{position:absolute;right:0;bottom:calc(100% + 10px);background:var(--dim);font-size:14px}#acts #hook.pronto{background:var(--cobalt);color:#fff}
 [hidden]{display:none!important}
 .coarse #touch{display:block}.coarse #keys,.coarse kbd{display:none}
 .coarse.cave #map{bottom:auto;top:calc(122px + var(--su))}.coarse #map canvas{width:96px;height:96px}

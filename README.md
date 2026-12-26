@@ -22,6 +22,8 @@ Un gioco 3D che si apre nel browser oppure si installa su Windows. Unisce tre id
 
 La partita si apre con quattro brevi pagine sopra scene vere del gioco: l'arrivo, lo sciame, il pozzo, la reliquia. Si sfogliano con i pulsanti, toccando la scena, con Invio o con le frecce; Esc le salta. Finché leggi il mondo resta fermo. Titoli e testi sono in cima a `js/storia.js`.
 
+Oltre alla strada principale la grotta ha tre zone da scoprire, in ordine: la cripta (la sua membrana si brucia con il raggio termico) custodisce il rampino; la galleria alta, dove si sale solo con il rampino, custodisce la tuta sigillata; il fondo acido, dove si arriva solo con la tuta, custodisce tre celle di energia. Sulla mappa un punto chiaro indica la prossima. Il rampino si usa guardando un anello azzurro e premendo E, il tasto destro o il pulsante Rampino. Non sono obbligatorie, ma aiutano contro la Matriarca.
+
 Il pulsante Pausa (o Esc, o P) ferma tutto e apre le impostazioni: volume, velocità della visuale, grandezza dei pulsanti sul telefono, difficoltà. La pausa arriva da sola se esci dal gioco.
 
 La partita si salva da sola ogni pochi secondi e quando esci. Riaprendo il gioco scegli se riprenderla o ricominciare. Il salvataggio resta su quel dispositivo e in quel browser: cancellando i dati del sito si perde.
@@ -106,6 +108,7 @@ Per farlo comparire:
 | `js/rig.js` | la base dell'animazione: passo agganciato al terreno, ginocchia, molle |
 | `js/gfx.js`, `js/shapes.js`, `js/audio.js` | materiali, luci, particelle, forme e suoni |
 | `js/ui.js`, `js/main.js` | comandi, messaggi, mappa, ciclo del gioco |
+| `js/stanze.js` | le zone laterali della grotta, gli oggetti da trovare e il rampino |
 | `js/impostazioni.js` | pausa, volume, visuale, pulsanti e livelli di difficoltà |
 | `js/storia.js` | la storia prima della partita: testi e inquadrature |
 | `js/salva.js` | il salvataggio della partita e la schermata per riprenderla |
