@@ -24,6 +24,8 @@ La partita si apre con quattro brevi pagine sopra scene vere del gioco: l'arrivo
 
 Oltre alla strada principale la grotta ha tre zone da scoprire, in ordine: la cripta (la sua membrana si brucia con il raggio termico) custodisce il rampino; la galleria alta, dove si sale solo con il rampino, custodisce la tuta sigillata; il fondo acido, dove si arriva solo con la tuta, custodisce tre celle di energia. Sulla mappa un punto chiaro indica la prossima. Il rampino si usa guardando un anello azzurro e premendo E, il tasto destro o il pulsante Rampino. Non sono obbligatorie, ma aiutano contro la Matriarca.
 
+Mira e movimento sono indipendenti. Al computer si corre con WASD e si mira con il mouse; sul telefono la leva sinistra muove, mentre con il pollice destro si tiene premuto Spara (o Salta, o Rampino) e si trascina per mirare. Si può mirare anche trascinando in qualunque punto libero dello schermo.
+
 Il pulsante Pausa (o Esc, o P) ferma tutto e apre le impostazioni: volume, velocità della visuale, grandezza dei pulsanti sul telefono, difficoltà. La pausa arriva da sola se esci dal gioco.
 
 La partita si salva da sola ogni pochi secondi e quando esci. Riaprendo il gioco scegli se riprenderla o ricominciare. Il salvataggio resta su quel dispositivo e in quel browser: cancellando i dati del sito si perde.
