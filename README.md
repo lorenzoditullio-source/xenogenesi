@@ -14,12 +14,25 @@ Un gioco 3D che si apre nel browser oppure si installa su Windows. Unisce tre id
 | Sparare | clic o F | Spara |
 | Cambiare visuale | V | pulsante rosso in alto |
 | Selezionare le truppe | trascina un riquadro | tocca un'unità |
-| Mandarle in un punto | clic destro | tocca il terreno |
+| Mandarle in un punto | clic sul terreno | tocca il terreno |
+| Costruire | scegli l'edificio, poi clic sul terreno o «punto consigliato» | uguale, toccando |
 | Avvicinare e allontanare | rotella | due dita |
 
 ## La storia
 
 La partita si apre con quattro brevi pagine sopra scene vere del gioco: l'arrivo, lo sciame, il pozzo, la reliquia. Si sfogliano con il pulsante, con Invio o con le frecce; Esc le salta. Finché leggi il mondo resta fermo. Titoli e testi sono in cima a `js/storia.js`.
+
+## La colonia
+
+La prima volta che sali, una guida in tre passi fa costruire una torretta, addestrare un soldato e muovere la squadra.
+
+| | Costa | A che cosa serve |
+|---|---|---|
+| Torretta | 100 cristalli | spara da sola ai ragni dentro il suo cerchio |
+| Soldato | 50 | esce dalla caserma e raggiunge la squadra, che va dove clicchi |
+| Estrattore | 75 | aumenta i cristalli, va messo accanto a quelli azzurri |
+
+L'anteprima è azzurra dove si può costruire e rossa dove non si può, con il motivo.
 
 ## I ragni
 

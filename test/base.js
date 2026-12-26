@@ -97,7 +97,7 @@ module.exports = prova => [
 
   prova('mouse: riquadro, ordine, torretta e soldato', async p => {
     const at = (x, y, z) => p.evaluate(a => { __x.draw(); return scr(...a); }, [x, y, z]);
-    await p.evaluate(() => { swap(); run(2); clearFoes(); C.ore = 1000; run(.1); }); await p.mouse.click(...await at(-2, 0, -10)); assert.equal(await p.evaluate(() => crew.filter(u => u.sel).length), 0);
+    await p.evaluate(() => { swap(); run(2); clearFoes(); C.ore = 1000; run(.1); }); await p.keyboard.press('Escape'); assert.equal(await p.evaluate(() => crew.filter(u => u.sel).length), 0);
     const a = await at(5, 0, -16), b = await at(19, 0, -4.5); await p.mouse.move(...a); await p.mouse.down(); await p.mouse.move((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); await p.mouse.move(...b); await p.mouse.up(); assert.equal(await p.evaluate(() => crew.filter(u => u.sel).length), 6);
     await p.mouse.click(...await at(4, 0, -14), { button: 'right' }); const d = await p.evaluate(() => { run(4); return Math.max(...crew.map(u => Math.hypot(u.x - 4, u.z + 14))); }); assert.ok(d < 4, `il più lontano è a ${d.toFixed(1)} m`);
     await p.click('#bTu'); await p.mouse.click(...await at(12, 0, -14)); await p.click('#bTu'); await p.mouse.click(...await at(0, 0, 0)); const r = await p.evaluate(() => { run(.1); return { torrette: sites.filter(s => s.kind == 'turret').length, msg: $('msg').textContent, ore: Math.round(C.ore) }; });

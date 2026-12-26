@@ -23,3 +23,5 @@
 **Aggiunto il 26/12/2026.** Programma per Windows con installatore: lo stesso gioco in una finestra propria, con icona e schermo intero, senza bisogno di Internet. Usa Electron, che contiene lo stesso motore grafico di Chrome, così le due versioni restano identiche e si mantiene un solo codice. Si installa per l'utente corrente, senza permessi di amministratore. Fuori da questa versione: aggiornamenti automatici, firma digitale, Mac e Linux.
 
 **Aggiunto il 26/12/2026.** Introduzione alla storia: una colonia senza carburante per tornare, lo sciame risvegliato dalle estrazioni, un pozzo scavato da altri, una reliquia di chi per sopravvivere aveva imparato a cambiare, cioè la xenogenesi. Quattro pagine brevi, da saltare quando si vuole, solo all'apertura del gioco e non a ogni nuova partita.
+
+**Aggiunto il 26/12/2026.** Costruire si capisce da solo: guida in tre passi, anteprima con la zona difesa, punto consigliato, pulsanti che dicono a che cosa servono e quanti cristalli mancano. Il clic semplice sul terreno muove la squadra, come il tocco sul telefono; il clic destro continua a funzionare.

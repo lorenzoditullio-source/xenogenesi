@@ -35,7 +35,32 @@ const nest = { x: 28, z: -20, maw: null };
 const C = { ore: 220, hp: 100, era: 1, way: '', wave: 26, n: 0, alarm: 0, tx: innerWidth < 700 ? 5 : 8, tz: -5, d: innerWidth < 700 ? 58 : 48, plan: null, over: false };
 land.ear = { x: C.tx, z: C.tz }; land.earR = 46; land.earV = .4;
 const near = (a, list, r) => { let m = null, d = r; for (const f of list) { const k = Math.hypot(f.x - a.x, f.z - a.z); if (k < d) { d = k; m = f; } } return m; };
-const ghost = add(land, new T.RingGeometry(1.4, 1.8, 28), new T.MeshBasicMaterial({ color: COL.bone, side: 2 }), 0, .15, 0, -Math.PI / 2); ghost.visible = ghost.castShadow = false;
+
+/* ---------- dove costruire: regole, punto consigliato, anteprima ---------- */
+const vene = [[13, 11], [-17, -9]], PORTATA = { turret: 13, extractor: 7 };
+/* perché lì non si può costruire, oppure niente se si può */
+function vieta(k, x, z) {
+  if (Math.hypot(x, z) > 34) return 'Troppo lontano dalla colonia.'; if (sites.some(s => Math.hypot(s.x - x, s.z - z) < s.r + 2) || Math.hypot(x - shaft.x, z - shaft.z) < 5) return 'Qui non c’è spazio.';
+  return k == 'extractor' && !vene.some(([a, b]) => Math.hypot(a - x, b - z) < PORTATA.extractor) ? 'L’estrattore va messo accanto ai cristalli azzurri.' : '';
+}
+/* le torrette fra la base e il nido, distanziate; gli estrattori intorno ai cristalli */
+function consiglia(k) {
+  let m = null, top = -1e9; const prova = (x, z, v) => { if (v > top && !vieta(k, x, z)) { top = v; m = { x, z }; } };
+  if (k == 'extractor') for (const [a, b] of vene) for (let i = 0; i < 40; i++) { const r = 4 + (i >> 4), x = a + Math.cos(i * .8) * r, z = b + Math.sin(i * .8) * r; prova(x, z, -Math.hypot(x, z)); }
+  else for (let x = -30; x <= 30; x += 1.5) for (let z = -30; z <= 30; z += 1.5) { const t = near({ x, z }, sites.filter(s => s.g.head), 99); prova(x, z, -Math.abs(Math.hypot(x, z) - 12) - Math.hypot(x - nest.x, z - nest.z) * .6 + Math.min(6, t ? Math.hypot(t.x - x, t.z - z) : 6) * 1.5); }
+  return m;
+}
+/* sagoma trasparente dell'edificio e cerchio di portata: azzurri se va bene, rossi se no */
+const ghost = new T.Group(), gC = [new T.Color(.45, 1.5, 1.7), new T.Color(2, .3, .2)], gM = new T.MeshBasicMaterial({ transparent: true, opacity: .42, depthWrite: false }), gD = new T.MeshBasicMaterial({ transparent: true, opacity: .13, depthWrite: false, side: 2 }), gR = new T.MeshBasicMaterial({ side: 2, transparent: true, opacity: .8 });
+land.add(ghost); ghost.visible = false; ghost.ok = true; ghost.perche = '';
+const piatto = (o, g, m, y) => { const q = add(o, g, m, 0, y, 0, -Math.PI / 2); q.castShadow = q.receiveShadow = false; return q; };
+const gDisco = piatto(ghost, new T.CircleGeometry(1, 56), gD, .22), gBordo = piatto(ghost, new T.RingGeometry(.975, 1, 72), gR, .24), sagome = {}, gVene = vene.map(([x, z]) => { const q = piatto(land, new T.RingGeometry(PORTATA.extractor - .22, PORTATA.extractor, 64), new T.MeshBasicMaterial({ color: gC[0], side: 2 }), .2); q.position.set(x, .2, z); q.visible = false; return q; });
+function mostraGhost(x, z) {
+  const k = C.plan?.k; ghost.visible = !!k; gVene.forEach(q => q.visible = k == 'extractor'); if (!k) return;
+  if (!sagome[k]) { const g = sagome[k] = build[k](); g.traverse(o => { if (o.isLight) o.visible = false; if (o.isMesh) { o.material = gM; o.castShadow = false; } }); ghost.add(g); }
+  for (const q in sagome) sagome[q].visible = q == k; const r = k == 'turret' ? PORTATA.turret : 2.4; gDisco.scale.setScalar(r); gBordo.scale.setScalar(r);
+  ghost.position.set(x, 0, z); ghost.perche = vieta(k, x, z); ghost.ok = !ghost.perche; for (const m of [gM, gD, gR]) m.color.copy(gC[ghost.ok ? 0 : 1]);
+}
 
 /* raggi delle armi: una riserva fissa */
 const beamM = new T.MeshBasicMaterial({ color: new T.Color(6, 4.2, 1.6) }), beams = Array.from({ length: 40 }, () => { const o = add(land, G.box(.06, .06, 1), beamM); o.castShadow = o.visible = false; return { o, t: 0 }; });
@@ -99,7 +124,7 @@ function stepLand(dt, t) {
   for (const s of sites) {
     if (s.k < 1) { s.k = Math.min(1, s.k + dt / 1.6); s.g.scale.set(s.s, s.s * Math.max(.02, s.k), s.s); } if (s.g.spin) s.g.spin.rotation.y = t * 4;
     if (s.g.head && s.k >= 1) {   // torretta: gira, punta, rincula
-      const big = s.kind == 'militare', f = near(s, foes, big ? 20 : 13), h = s.g.head; s.cd -= dt; s.rec *= Math.exp(-9 * dt); s.g.guns.position.z = s.rec * .28;
+      const big = s.kind == 'militare', f = near(s, foes, big ? 20 : PORTATA.turret), h = s.g.head; s.cd -= dt; s.rec *= Math.exp(-9 * dt); s.g.guns.position.z = s.rec * .28;
       if (f) { const a = Math.atan2(s.x - f.x, s.z - f.z); h.rotation.y = turnTo(h.rotation.y, a, 5.5 * dt); if (s.cd < 0 && Math.abs(wrap(a - h.rotation.y)) < .12) { s.cd = .55; s.rec = 1; const e = 1.8 * s.s; beam(eA.set(s.x - Math.sin(a) * e, e, s.z - Math.cos(a) * e), f, true); damage(f, big ? 5 : 2, f.x - s.x, f.z - s.z); if (!land.hidden) noise(.12, .1, 1500, 200); } } else h.rotation.y += Math.sin(t * .4 + s.x) * dt * .4;
     }
   }
