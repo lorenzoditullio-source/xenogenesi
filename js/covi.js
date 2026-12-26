@@ -10,8 +10,6 @@ const COVI = TANE.map(([x, z]) => ({ x, z, y: 0, h: 1.8, S: 2.6, r: 3, s: {}, co
   const f = fuse(l), uova = fuse(Array.from({ length: 8 }, (_, i) => { const a = i * .785 + .3, k = 3.3 + i % 3 * .7, g = G.ball(.34 + i % 3 * .14, 2).clone(); g.scale(1, 1.4, 1); return [g, 0xffffff, Math.cos(a) * k, .3, Math.sin(a) * k]; })), pelle = mat(0x5a1a20, { kind: 'flesh', rim: 0xff3a20 });
   for (const c of COVI) { const g = c.g = new T.Group(); g.position.set(c.x, floorL(c.x, c.z) + .1, c.z); g.rotation.y = c.x; add(g, f, M.flesh); add(g, uova, pelle); c.fauci = add(g, G.ball(1.3), glow(0xff2a10, 1.6), 0, .7, 0); c.fauci.castShadow = false; land.add(g); c.palla = add(land, G.ball(.34, 2), M.acid); c.palla.castShadow = c.palla.visible = false; }
 }
-/* i covi crescono insieme allo sciame */
-const vigoreCovo = () => vigore('vita');
 /* il covo vivo a tiro: r metri misurati dal suo bordo */
 const covoVicino = (a, r, min = 0) => { for (const c of COVI) { if (!c.vivo) continue; const d = Math.hypot(c.x - a.x, c.z - a.z); if (d < r + c.r - .6 && d > min) return c; } return null; };
 const crolla = c => { const k = c.crollo; c.g.scale.set(1 + (1 - k) * .12, .16 + k * .84, 1 + (1 - k) * .12); c.fauci.visible = k > .3; };

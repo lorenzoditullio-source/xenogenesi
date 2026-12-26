@@ -49,10 +49,11 @@ function parte(k) {
 function stepSpedizioni(dt, t) {
   for (const u of imbarco) stepUnit(u, dt, t);
   for (let i = 0; i < SP.via.length; i++) {
-    const v = SP.via[i], m = METE[v.k]; if (v.fase == 'attesa' || v.fase == 'scende' || (v.t -= dt) > 0) continue; v.t = 0;
+    const v = SP.via[i], m = METE[v.k]; if (v.fase == 'attesa' && !v.detto && sayT < .4) { v.detto = true; say(`${m.nome}: la squadra è arrivata e aspetta un tuo ordine.${view == 'cave' ? ' Risali alla colonia quando puoi.' : ' Tocca Decidi.'}`, 6); }   // se si sta leggendo altro, aspetta
+    if (v.fase == 'attesa' || v.fase == 'scende' || (v.t -= dt) > 0) continue; v.t = 0;
     if (v.fase == 'ritorno') { v.fase = 'scende'; const p = libero(-7, -13); manda({ ...p, giu: () => rientra(v, p) }); continue; }
     if (ha(m.reperto)) { v.fase = 'ritorno'; v.t = RITORNO; v.esito = 'ripasso'; continue; }
-    v.fase = 'attesa'; if (sayT < 1.5) say(`${m.nome}: la squadra è arrivata e aspetta un tuo ordine.${view == 'cave' ? ' Risali alla colonia quando puoi.' : ' Tocca Decidi.'}`, 6); { [660, 880].forEach((f, k) => setTimeout(() => tone(.3, .12, f, f, 'sine'), k * 160)); }
+    v.fase = 'attesa'; [660, 880].forEach((f, k) => setTimeout(() => tone(.3, .12, f, f, 'sine'), k * 160));
   }
 }
 /* l'ordine: vero per rischiare */
@@ -68,10 +69,10 @@ function rientra(v, p) {
 }
 
 /* ---------- salvataggio ---------- */
-const fotoSpedizioni = () => ({ via: SP.via.map(v => ({ ...v, fase: v.fase == 'scende' ? 'ritorno' : v.fase })), reperti: [...SP.reperti], partite: SP.partite });
+const fotoSpedizioni = () => ({ via: SP.via.map(({ k, fase, t, truppe, esito }) => ({ k, fase: fase == 'scende' ? 'ritorno' : fase, t, truppe, esito })), reperti: [...SP.reperti], partite: SP.partite });
 function resetSpedizioni(s) {
   for (const u of imbarco.splice(0)) via(u); SP.reperti.clear(); if (Array.isArray(s?.reperti)) for (const k of s.reperti) if (Object.hasOwn(REPERTI, k)) SP.reperti.add(k); SP.partite = Math.max(0, Math.floor(s?.partite) || 0);
-  SP.via = (Array.isArray(s?.via) ? s.via : []).filter(v => v && Object.hasOwn(METE, v.k) && ['andata', 'attesa', 'ritorno'].includes(v.fase) && Number.isFinite(v.t) && Array.isArray(v.truppe)).map(v => ({ k: v.k, fase: v.fase, t: v.t, esito: v.esito || 'no', truppe: v.truppe.filter(u => TRUPPE[u?.[0]] && Number.isFinite(u[2])).map(([t, a, h]) => [t, AR.loro.includes(a) ? a : 'fucile', h]) }));
+  SP.via = (Array.isArray(s?.via) ? s.via : []).filter(v => v && Object.hasOwn(METE, v.k) && ['andata', 'attesa', 'ritorno'].includes(v.fase) && Number.isFinite(v.t) && Array.isArray(v.truppe)).map(v => ({ k: v.k, fase: v.fase, t: v.t, esito: ['si', 'no', 'ripasso'].includes(v.esito) ? v.esito : '', truppe: v.truppe.filter(u => TRUPPE[u?.[0]] && Number.isFinite(u[2])).map(([t, a, h]) => [t, AR.loro.includes(a) ? a : 'fucile', h]) }));
 }
 
 /* ---------- la schermata delle mete ---------- */
@@ -84,8 +85,9 @@ function disegnaMete() {
   }).join('');
   $('reperti').innerHTML = Object.entries(REPERTI).map(([k, r]) => { const si = ha(k); return `<div class="${si ? '' : 'manca'}">${foto(k)}<b>${si ? r.nome : 'Non ancora trovato'}</b><span>${r.dice}</span></div>`; }).join('');
 }
-function apriSpedizioni() {
-  if (fermo || pagina >= 0 || C.over || trans > 0 || view != 'colony' || !$('win').hidden || !$('epoch').hidden) return; const v = inAttesa(); if (v) return apriIncontro(v); fermo = 'spedizioni'; for (const k in keys) keys[k] = false; if (C.plan) annulla(); disegnaMete(); $('spedizioni').hidden = false; $('spedizioni').scrollTop = 0; document.activeElement?.blur();
+/* se una squadra aspetta si apre subito la sua scena; con elenco vero si va comunque alle mete */
+function apriSpedizioni(elenco) {
+  if (fermo || pagina >= 0 || C.over || trans > 0 || view != 'colony' || !$('win').hidden || !$('epoch').hidden) return; for (const k in keys) keys[k] = false; if (C.plan) annulla(); const v = inAttesa(); if (v && !elenco) return apriIncontro(v); fermo = 'spedizioni'; disegnaMete(); $('spedizioni').hidden = false; $('spedizioni').scrollTop = 0; document.activeElement?.blur();
 }
 function chiudiSpedizioni() { if (fermo != 'spedizioni') return; fermo = ''; $('spedizioni').hidden = true; document.activeElement?.blur(); salva(); }
 $('chiudiSpe').onclick = chiudiSpedizioni;
@@ -94,11 +96,11 @@ $('mete').onclick = e => { const k = e.target.closest('button')?.dataset.meta; i
 /* ---------- l'ordine da dare ---------- */
 let incontro = null;
 function apriIncontro(v) {
-  const m = METE[v.k], b = (id, t, c) => { $(id).firstChild.textContent = t; $(id).lastElementChild.textContent = c; }; incontro = v; fermo = 'incontro'; for (const k in keys) keys[k] = false;
+  const m = METE[v.k], b = (id, t, c) => { $(id).firstChild.textContent = t; $(id).lastElementChild.textContent = c; }; incontro = v; fermo = 'incontro';
   $('veduta').innerHTML = cartolina(v.k); $('tInc').textContent = m.nome; $('trovato').textContent = m.trova; $('premio').innerHTML = `${foto(m.reperto)}<span><b>${REPERTI[m.reperto].nome}</b>${REPERTI[m.reperto].dice}</span>`;
   b('rischia', m.si, `Ma ${RISCHI[m.rischio].dice}`); b('sicuri', m.no, `${m.punti ? `${m.punti} punti` : `${m.ore} cristalli`}, tornano tutti`); $('incontro').hidden = false; $('incontro').scrollTop = 0; document.activeElement?.blur();
 }
-function chiudiIncontro(rischia) { if (fermo != 'incontro') return; fermo = ''; $('incontro').hidden = true; if (rischia !== undefined) { ordina(incontro, rischia); say(rischia ? 'Ricevuto. Speriamo ne valga la pena.' : 'Ricevuto. Rientriamo.', 3); } incontro = null; document.activeElement?.blur(); hud(); salva(); }
+function chiudiIncontro(rischia) { if (fermo != 'incontro') return; fermo = ''; $('incontro').hidden = true; if (rischia !== undefined) { ordina(incontro, rischia); say(rischia ? 'Ricevuto. Speriamo ne valga la pena.' : 'Ricevuto. Rientriamo.', 3); } incontro = null; document.activeElement?.blur(); hud(); salva(); if (rischia === undefined) apriSpedizioni(true); }
 $('rischia').onclick = () => chiudiIncontro(true); $('sicuri').onclick = () => chiudiIncontro(false); $('dopo').onclick = () => chiudiIncontro();
 addEventListener('keydown', e => { if (fermo != 'spedizioni' && fermo != 'incontro' || e.ctrlKey || e.metaKey) return; e.stopImmediatePropagation(); if (e.code == 'Escape' && !e.repeat) { e.preventDefault(); fermo == 'incontro' ? chiudiIncontro() : chiudiSpedizioni(); } }, true);
-$('pSp').onclick = apriSpedizioni;
+$('pSp').onclick = () => apriSpedizioni();

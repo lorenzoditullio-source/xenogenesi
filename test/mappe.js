@@ -46,10 +46,10 @@ module.exports = prova => [
 
   prova('mappe: nel deserto si costruisce lontano ma non sulle rocce né oltre il bordo, e nessuno resta contro una roccia', async p => {
     const r = await p.evaluate(() => {
-      swap(); run(3); clearFoes(); C.wave = 1e9; const v = [vieta('turret', -36, 0), vieta('extractor', 41, 31), vieta('turret', ROCCE[0].x, ROCCE[0].z), vieta('turret', 60, 0), vieta('turret', LUOGHI[1].x, LUOGHI[1].z)];
-      const q = ROCCE[2], u = crew[0]; Object.assign(u, { x: q.x, z: q.z + 9, tx: q.x, tz: q.z - 9, vx: 0, vz: 0 }); let dentro = 0; for (let i = 0; i < 600; i++) { __x.step(1 / 60); if (Math.hypot(u.x - q.x, u.z - q.z) < q.r - .3) dentro++; } return { v, passa: Math.hypot(u.x - q.x, u.z - q.z + 9) < 2, dentro };
+      swap(); run(3); clearFoes(); C.wave = 1e9; const sabbia = [vieta('turret', -36, 0), vieta('extractor', 41, 31)]; rivela(0, 0, 99); COVI.forEach(c => c.vivo = false); const v = [vieta('turret', -36, 0), vieta('extractor', 41, 31), vieta('turret', ROCCE[0].x, ROCCE[0].z), vieta('turret', 60, 0), vieta('turret', LUOGHI[1].x, LUOGHI[1].z)];
+      const q = ROCCE[2], u = crew[0]; Object.assign(u, { x: q.x, z: q.z + 9, tx: q.x, tz: q.z - 9, vx: 0, vz: 0, va: null }); let dentro = 0; for (let i = 0; i < 600; i++) { __x.step(1 / 60); if (Math.hypot(u.x - q.x, u.z - q.z) < q.r - .3) dentro++; } return { v, sabbia, passa: Math.hypot(u.x - q.x, u.z - q.z + 9) < 2, dentro };
     });
-    assert.deepEqual(r.v.map(x => !!x), [false, false, true, true, true], r.v.join('|')); assert.ok(r.passa, 'resta contro la roccia'); assert.equal(r.dentro, 0);
+    assert.ok(r.sabbia.every(x => /tempesta/.test(x)), 'sotto la tempesta no'); assert.deepEqual(r.v.map(x => !!x), [false, false, true, true, true], r.v.join('|')); assert.ok(r.passa, 'resta contro la roccia'); assert.equal(r.dentro, 0);
   }),
 
   prova('mappe: su Nivalis i ragni non salgono sui tetti e la telecamera resta nel canyon', async p => {
