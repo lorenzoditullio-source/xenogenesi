@@ -5,14 +5,14 @@ let salvaT = OGNI, fermo = '';                               // fermo: il mondo 
 
 /* dove si riparte: mai sul lago di acido né in mezzo allo scontro */
 function riparo() {
-  const { x, z } = H.p; if (H.down > 0) return [0, H.open >= 1 && z < -36 ? DOOR + 5.5 : 0];
+  const { x, z } = H.p; if (H.q && !(H.down > 0)) return [x, z]; if (H.down > 0) return [0, H.open >= 1 && z < -36 ? DOOR + 5.5 : 0];
   if (!Q.won && z < DOOR + 3) return [0, DOOR + 5.5]; if (Math.abs(z - DOOR) < 3) return [0, DOOR + 5.5];
   return pool(z) > 0 ? [0, z < -28 ? -37 : -18.5] : [x, z];
 }
 function fotografa() {
   const { ore, hp, era, way, wave, n, tx, tz, d } = C, [x, z] = riparo();
   return {
-    v: FORMATO, view, passo, C: { ore, hp, era, way, wave: Number.isFinite(wave) ? wave : 0, n, tx, tz, d }, H: { x, z, yaw: H.yaw, hp: H.hp || TANKS, relic: H.relic, open: H.open > 0, seen: [...H.seen] }, Q: { won: Q.won, fine: Q.end > 0, fase: queen?.phase || 1 }, stats: { ...stats }, met: [...met],
+    v: FORMATO, view, passo, C: { ore, hp, era, way, wave: Number.isFinite(wave) ? wave : 0, n, tx, tz, d }, H: { x, z, yaw: H.yaw, hp: H.hp || massimo(), rampino: H.rampino, tuta: H.tuta, celle: H.celle, stanze: STANZE.map(q => [q.aperta, q.piena]), relic: H.relic, open: H.open > 0, seen: [...H.seen] }, Q: { won: Q.won, fine: Q.end > 0, fase: queen?.phase || 1 }, stats: { ...stats }, met: [...met],
     sites: sites.slice(4).map(s => [s.kind, s.x, s.z]), crew: crew.map(u => [u.x, u.z, u.hp, u.big]), foes: foes.filter(f => !f.mother).map(f => [f.kind, f.x, f.z, f.hp]), bugs: bugs.filter(b => !b.mother).map(b => [b.kind, b.hx, b.hz, b.hp, b.st == 'agguato' || b.st == 'soffitto' ? b.st : 'terra'])
   };
 }
@@ -35,10 +35,11 @@ function ripristina(s) {
   for (const u of crew.splice(0)) { land.remove(u.g); u.g.skeleton.dispose(); u.g.material.dispose(); } for (const [x, z, hp, big] of s.crew) { const u = recruit(x, z, big); u.hp = hp; u.sel = true; }
   foes.forEach(releaseSpider); foes.length = 0; for (const [k, x, z, hp] of s.foes) rise(k, x, z).hp = hp;
   bugs.forEach(releaseSpider); bugs.length = 0; for (const [k, x, z, hp, st] of s.bugs) { const b = hatch(k, x, 0, z, z * 1.7, st); b.hp = hp; if (st == 'soffitto') hang(b); else b.y = floorH(x, z); if (st == 'agguato') b.m.visible = false; }
+  H.rampino = !!h.rampino; H.tuta = !!h.tuta; H.celle = h.celle > 0 ? 3 : 0; STANZE.forEach((q, i) => { const [a, b] = h.stanze?.[i] || []; q.aperta = q.porta = !q.membrana || a ? 1 : 0; q.piena = !!b; }); veste(); mostraStanze();   // i salvataggi vecchi non le hanno
   H.hp = h.hp; H.yaw = h.yaw; H.relic = !!h.relic; relic.visible = !h.relic; for (const i of h.seen) H.seen.add(i);
   if (h.open) { H.open = gate = 1; membrane.visible = false; } Q.won = !!q.won; if (q.fine) Q.end = .5;
   if (h.open && !q.won) { summon(); if (q.fase > 1) { queen.phase = Math.min(3, q.fase); Q.on = true; restQueen(); cracks(); } }
-  H.p.set(h.x, floorH(h.x, h.z), h.z); tanks(); evo(); setView(s.view == 'colony' ? 'colony' : 'cave'); hud();
+  H.p.set(h.x, standH(h.x, h.z, 9), h.z); H.q = stanza(h.x, h.z); tanks(); evo(); setView(s.view == 'colony' ? 'colony' : 'cave'); hud();
 }
 
 /* ---------- alla riapertura ---------- */
