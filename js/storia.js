@@ -4,24 +4,24 @@
 const STORIA = [
   { luogo: 'colony', da: [-19, 7, 17], a: [-13, 5.5, 21], verso: [0, 3, 0], titolo: 'Un viaggio di sola andata', testo: 'Abbiamo attraversato lo spazio per i cristalli di questo pianeta. Danno luce, aria e calore alla colonia. Il carburante per tornare a casa, invece, è finito all’atterraggio.' },
   { luogo: 'colony', da: [15, 2.6, -6], a: [16.5, 2, -9], verso: [23, 1.6, -17], titolo: 'Il pianeta era abitato', testo: 'Alla prima estrazione il terreno ha tremato. Da un nido poco lontano sono usciti ragni più grandi di noi. Da allora tornano a ondate, e ogni volta sono di più.' },
-  { luogo: 'cave', da: [0, 4.2, 3], a: [0, 3.4, -4], verso: [0, 1.5, -24], titolo: 'Qualcuno ci ha preceduti', testo: 'Sotto la base si apre un pozzo che non abbiamo scavato noi. La squadra scesa a esplorarlo ha trasmesso una sola immagine: una luce oltre un lago di acido. Poi più niente.' },
-  { luogo: 'cave', da: [-3.2, 2.4, -38], a: [-1.6, 2.6, -41], verso: [0, 2.3, -47], titolo: 'Rinascere diversi', testo: 'Quella luce è una reliquia. Chi l’ha lasciata aveva imparato a cambiare per sopravvivere, e chiamava questo cambiamento xenogenesi. Tu sei la nostra esploratrice: raggiungila, poi trova la creatura che guida lo sciame.' },
+  { luogo: 'cave', da: [0, 4.2, 3], a: [0, 3.4, -4], verso: [0, 1.5, -24], titolo: 'Qualcuno ci ha preceduti', testo: 'Sotto la base si apre un pozzo che non abbiamo scavato noi. La comandante Varga è scesa con la sua squadra sei giorni fa. Ha trasmesso una sola immagine: una luce oltre un lago di acido. Poi più niente.' },
+  { luogo: 'cave', da: [-3.2, 2.4, -38], a: [-1.6, 2.6, -41], verso: [0, 2.3, -47], titolo: 'Rinascere diversi', testo: 'Quella luce è una reliquia. Chi l’ha lasciata aveva imparato a cambiare per sopravvivere, e chiamava questo cambiamento xenogenesi. Tu sei la nostra esploratrice: segui i messaggi che Varga ha lasciato e scopri che cosa ha trovato là sotto.' },
 ];
-let pagina = -1, pagT = 0;
+let pagina = -1, pagT = 0, racconto = STORIA, dopo = null;   // racconto: le pagine aperte; dopo: che cosa succede quando finiscono
 const ripresa = V(0, 0, 0);
 
 function mostraPagina(i) {
-  const s = STORIA[i]; pagina = i; pagT = 0; if (view != s.luogo) setView(s.luogo); view == 'cave' ? stepCave(0, time) : stepLand(0, time);
-  $('titolo').textContent = s.titolo; $('testo').textContent = s.testo; $('avanti').textContent = i < STORIA.length - 1 ? 'Avanti' : 'Inizia a giocare'; $('indietro').disabled = !i; $('conta').textContent = `${i + 1} di ${STORIA.length}`; stepStoria(0);
+  const s = racconto[i]; pagina = i; pagT = 0; if (view != s.luogo) setView(s.luogo); view == 'cave' ? stepCave(0, time) : stepLand(0, time);
+  $('titolo').textContent = s.titolo; $('testo').textContent = s.testo; $('avanti').textContent = i < racconto.length - 1 ? 'Avanti' : racconto == STORIA ? 'Inizia a giocare' : 'Continua'; $('indietro').disabled = !i; $('conta').textContent = racconto.length > 1 ? `${i + 1} di ${racconto.length}` : ''; stepStoria(0);
 }
-function apriStoria() { if (document.pointerLockElement) document.exitPointerLock(); document.body.classList.add('racconto'); $('storia').hidden = false; mostraPagina(0); $('storia').focus({ preventScroll: true }); }
-function chiudiStoria() { if (pagina < 0) return; pagina = -1; veil = 1; document.body.classList.remove('racconto'); $('storia').hidden = true; document.activeElement?.blur(); newGame(); }   // le inquadrature spostano un po' i corpi: la partita si prepara da capo
-function avanti() { pagina < STORIA.length - 1 ? mostraPagina(pagina + 1) : chiudiStoria(); }
+function apriStoria(pagine = STORIA, poi = newGame) { racconto = pagine; dopo = poi; if (document.pointerLockElement) document.exitPointerLock(); document.body.classList.add('racconto'); $('storia').hidden = false; mostraPagina(0); $('storia').focus({ preventScroll: true }); }
+function chiudiStoria() { if (pagina < 0) return; pagina = -1; veil = 1; document.body.classList.remove('racconto'); $('storia').hidden = true; document.activeElement?.blur(); dopo(); }   // le inquadrature spostano un po' i corpi: la partita si prepara da capo
+function avanti() { pagina < racconto.length - 1 ? mostraPagina(pagina + 1) : chiudiStoria(); }
 function indietro() { if (pagina > 0) mostraPagina(pagina - 1); }
 
 /* muove solo la telecamera, piano. Restituisce quanto è scura la scena: ogni pagina emerge dal buio */
 function stepStoria(dt) {
-  const s = STORIA[pagina]; pagT += dt; const k = calm ? 1 : 1 - Math.exp(-pagT / 7);
+  const s = racconto[pagina]; pagT += dt; const k = calm ? 1 : 1 - Math.exp(-pagT / 7);
   cam.position.fromArray(s.da).lerp(ripresa.fromArray(s.a), k); cam.fov = cam.aspect < 1 ? 74 : 50; cam.lookAt(ripresa.fromArray(s.verso)); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   if (view == 'cave') { torch.position.copy(cam.position); torch.target.position.fromArray(s.verso); }
   return calm ? 0 : smooth(1 - pagT, 0, 1);

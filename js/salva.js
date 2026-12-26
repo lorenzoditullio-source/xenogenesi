@@ -5,6 +5,7 @@ let salvaT = OGNI, fermo = '';                               // fermo: il mondo 
 
 /* dove si riparte: mai sul lago di acido né in mezzo allo scontro */
 function riparo() {
+  if (mondo > 1) return NIV.riparo();
   const { x, z } = H.p; if (H.q && !(H.down > 0)) return [x, z]; if (H.down > 0) return [0, H.open >= 1 && z < -36 ? DOOR + 5.5 : 0];
   if (!Q.won && z < DOOR + 3) return [0, DOOR + 5.5]; if (Math.abs(z - DOOR) < 3) return [0, DOOR + 5.5];
   return pool(z) > 0 ? [0, z < -28 ? -37 : -18.5] : [x, z];
@@ -12,8 +13,8 @@ function riparo() {
 function fotografa() {
   const { ore, hp, era, way, wave, n, tx, tz, d } = C, [x, z] = riparo();
   return {
-    v: FORMATO, view, passo, C: { ore, hp, era, way, wave: Number.isFinite(wave) ? wave : 0, n, tx, tz, d }, H: { x, z, yaw: H.yaw, hp: H.hp || massimo(), rampino: H.rampino, tuta: H.tuta, celle: H.celle, stanze: STANZE.map(q => [q.aperta, q.piena]), relic: H.relic, open: H.open > 0, seen: [...H.seen] }, Q: { won: Q.won, fine: Q.end > 0, fase: queen?.phase || 1 }, stats: { ...stats }, met: [...met], arsenale: { ...AR },
-    sites: sites.slice(4).map(s => [s.kind, s.x, s.z]), crew: crew.map(u => [u.x, u.z, u.hp, u.big, u.arma]), foes: foes.filter(f => !f.mother).map(f => [f.kind, f.x, f.z, f.hp]), bugs: bugs.filter(b => !b.mother).map(b => [b.kind, b.hx, b.hz, b.hp, b.st == 'agguato' || b.st == 'soffitto' ? b.st : 'terra'])
+    v: FORMATO, view, passo, C: { ore, hp, era, way, wave: Number.isFinite(wave) ? wave : 0, n, tx, tz, d }, H: { x, z, yaw: H.yaw, hp: H.hp || massimo(), rampino: H.rampino, tuta: H.tuta, celle: H.celle, stanze: STANZE.map(q => [q.aperta, q.piena]), relic: H.relic, open: H.open > 0, seen: [...H.seen] }, Q: { won: Q.won, fine: Q.end > 0, fase: queen?.phase || 1 }, stats: { ...stats }, met: [...met], arsenale: { ...AR }, note: [...AV.note], mondo, nivalis: fotoNivalis(),
+    sites: sites.slice(4).map(s => [s.kind, s.x, s.z]), crew: crew.map(u => [u.x, u.z, u.hp, u.big, u.arma]), foes: foes.filter(f => !f.mother).map(f => [f.kind, f.x, f.z, f.hp]), bugs: bugs.filter(b => !b.mother && !b.s.corazza).map(b => [b.kind, b.hx, b.hz, b.hp, b.st == 'agguato' || b.st == 'soffitto' ? b.st : 'terra'])
   };
 }
 /* tace se la memoria è piena o vietata: si gioca lo stesso */
@@ -29,11 +30,12 @@ function leggi() {
 
 /* rimette tutto al suo posto partendo da una partita nuova */
 function ripristina(s) {
-  newGame(); const { C: c, H: h, Q: q } = s; resetArsenale(s.arsenale);
+  newGame(); const { C: c, H: h, Q: q } = s; resetArsenale(s.arsenale); resetAvventura(s.note);
   Object.assign(C, c, { hp: Math.max(40, c.hp), wave: Math.max(12, c.wave) }); passo = s.passo; Object.assign(stats, s.stats); for (const k of s.met) met.add(k);   // un po' di respiro a chi torna
   for (const [k, x, z] of s.sites) place(k, x, z, false);
   for (const u of crew.splice(0)) { land.remove(u.g); u.g.skeleton.dispose(); u.g.material.dispose(); } for (const [x, z, hp, big, a] of s.crew) { const u = recruit(x, z, big); if (!big) arma(u, AR.loro.includes(a) ? a : 'fucile'); u.hp = hp; u.sel = true; }
   foes.forEach(releaseSpider); foes.length = 0; for (const [k, x, z, hp] of s.foes) rise(k, x, z).hp = hp;
+  resetNivalis(s.nivalis); if (s.mondo == 2 && q.won) cambiaMondo(2);
   bugs.forEach(releaseSpider); bugs.length = 0; for (const [k, x, z, hp, st] of s.bugs) { const b = hatch(k, x, 0, z, z * 1.7, st); b.hp = hp; if (st == 'soffitto') hang(b); else b.y = floorH(x, z); if (st == 'agguato') b.m.visible = false; }
   H.rampino = !!h.rampino; H.tuta = !!h.tuta; H.celle = h.celle > 0 ? 3 : 0; STANZE.forEach((q, i) => { const [a, b] = h.stanze?.[i] || []; q.aperta = q.porta = !q.membrana || a ? 1 : 0; q.piena = !!b; }); veste(); mostraStanze();   // i salvataggi vecchi non le hanno
   H.hp = h.hp; H.yaw = h.yaw; H.relic = !!h.relic; relic.visible = !h.relic; for (const i of h.seen) H.seen.add(i);
@@ -45,7 +47,7 @@ function ripristina(s) {
 /* ---------- alla riapertura ---------- */
 function proponi(s) {
   ripristina(s); fermo = 'ripresa'; view == 'cave' ? stepCave(0, time) : stepLand(0, time); document.body.classList.add('racconto'); const m = Math.max(1, Math.round(s.stats.t / 60));
-  $('dove').textContent = s.Q.won ? `Hai già battuto la Matriarca. La colonia è nella ${C.era > 1 ? 'seconda' : 'prima'} epoca.` : `${C.era > 1 ? 'Seconda' : 'Prima'} epoca, ${C.n ? `ondata ${C.n}` : 'prima ondata in arrivo'}, colonia al ${Math.round(C.hp)}%. Hai giocato ${m == 1 ? 'un minuto' : m + ' minuti'}.`;
+  $('dove').textContent = mondo > 1 ? `Sei su Nivalis, il mondo dei Primi. ${tappa() ? `Obiettivo: ${tappa().toLowerCase()}.` : 'La storia è conclusa.'}` : s.Q.won ? `Hai già battuto la Matriarca. La colonia è nella ${C.era > 1 ? 'seconda' : 'prima'} epoca.` : `${C.era > 1 ? 'Seconda' : 'Prima'} epoca, ${C.n ? `ondata ${C.n}` : 'prima ondata in arrivo'}, colonia al ${Math.round(C.hp)}%. Hai giocato ${m == 1 ? 'un minuto' : m + ' minuti'}.`;
   chiedi(false); $('ripresa').hidden = false;
 }
 function chiedi(si) { $('scelta').hidden = si; $('conferma').hidden = !si; }

@@ -8,6 +8,8 @@
 // balzo      true se ti salta addosso              distanza  se c'è, resta lontano invece di attaccare
 // figli      dopo: secondi prima di partorire, quanti: piccoli ogni volta, massimo: vivi insieme
 // pozza      acido lasciato alla morte: raggio in metri, durata in secondi
+// gelo       quanto freddo ti mette addosso (1 = del tutto congelata)    tela: ragnatela lanciata, ogni quanti secondi, velocita, lento: secondi in cui rallenta
+// corazza    parte del danno che passa finché il ghiaccio non si scioglie
 // forma      zampe 6 o 8; armi: falci, palpi o nessuna; testa: teschio, ragno o regina (un grande occhio con le palpebre); addome: coda, acido, uova, corazza, liscio
 // colori     pelle, piastra, osso, luce (occhi e sacche), bordo (alone), crepe (vene accese)
 
@@ -38,6 +40,23 @@ const SPECIE = {
     nome: 'Colosso', vita: 32, velocita: 2.1, vista: 14, danno: 2, morso: 7, scala: 2.1, punti: 8, premio: 2,
     forma: { zampe: 8, armi: 'falci', testa: 'teschio', addome: 'corazza', spessore: 1.45 },
     colori: { pelle: 0x3a2a30, piastra: 0x17131a, osso: 0x8f7c60, luce: 0xff4a10, bordo: 0x8a3018, crepe: 0xff4a08 }
+  },
+  brinato: {
+    nome: 'Brinato', vita: 7, velocita: 4.7, vista: 15, danno: 1, morso: 1.2, scala: 1.08, punti: 3, premio: 1, balzo: true, gelo: .28,
+    avviso: 'Brinato: ogni suo colpo ti gela. Dopo uno scontro torna vicino a un fuoco.',
+    forma: { zampe: 6, armi: 'falci', testa: 'teschio', addome: 'coda', spessore: 1 },
+    colori: { pelle: 0x5c7c96, piastra: 0x263c50, osso: 0xd6ecf6, luce: 0x4fd8ff, bordo: 0x6fc8ff, crepe: 0x0a4a78 }
+  },
+  tessitrice: {
+    nome: 'Tessitrice', vita: 7, velocita: 3, vista: 21, danno: 1, morso: 1, scala: 1.15, punti: 4, premio: 1, distanza: 10, tela: { ogni: 3, velocita: 13, lento: 2.6 },
+    avviso: 'Tessitrice: le sue ragnatele rallentano. Spostati di lato quando le lancia.',
+    forma: { zampe: 8, armi: 'palpi', testa: 'ragno', addome: 'uova', spessore: .8 },
+    colori: { pelle: 0x7a6c9c, piastra: 0x322c50, osso: 0xe6e0f4, luce: 0xb48cff, bordo: 0x9a86ff, crepe: 0x2c1470 }
+  },
+  guardiano: {
+    nome: 'Guardiano', vita: 260, velocita: 2.9, vista: 90, danno: 2, morso: 9, scala: 2.9, punti: 30, premio: 2, corazza: .15,
+    forma: { zampe: 8, armi: 'falci', testa: 'teschio', addome: 'corazza', spessore: 1.4, corona: true },
+    colori: { pelle: 0x4a6a88, piastra: 0x1c3044, osso: 0xe2f4ff, luce: 0x7fe8ff, bordo: 0x9fe0ff, crepe: 0x1478b8 }
   },
   matriarca: {
     nome: 'Matriarca', vita: 480, velocita: 3.2, vista: 60, danno: 2, morso: 10, scala: 3.1, punti: 0, premio: 0, figli: { specie: 'piccolo', dopo: 1e9, quanti: 3, massimo: 6 },   // partorisce dopo l'urlo: vedi js/queen.js

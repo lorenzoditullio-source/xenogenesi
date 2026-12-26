@@ -46,7 +46,7 @@ const tiro = { a: null, k: 0, T: 0, x: 0, y: 0, z: 0, ex: 0, ey: 0, ez: 0 }, sA 
 /* l'anello più vicino al centro dello sguardo, se è a tiro */
 function cercaGancio() {
   H.gancio = null; if (!H.rampino || H.tiro || H.down > 0 || riposo > 0) return; let best = coarse ? .75 : .5; cam.getWorldDirection(sA);
-  for (const a of ANELLI) { if (a.q != H.q && !(a.fuori && !H.q)) continue; const d = Math.hypot(a.x - H.p.x, a.y - H.p.y - 1.2, a.z - H.p.z); if (d < 2.6 || d > RAGGIO) continue; const g = sB.set(a.x, a.y, a.z).sub(cam.position).normalize().angleTo(sA); if (g < best) { best = g; H.gancio = a; } }
+  for (const a of ANELLI) { if ((a.mondo || 1) != mondo || a.q != H.q && !(a.fuori && !H.q)) continue; const d = Math.hypot(a.x - H.p.x, a.y - H.p.y - 1.2, a.z - H.p.z); if (d < 2.6 || d > RAGGIO) continue; const g = sB.set(a.x, a.y, a.z).sub(cam.position).normalize().angleTo(sA); if (g < best) { best = g; H.gancio = a; } }
 }
 function lancia() {
   if (!H.rampino || H.tiro || H.down > 0) return; const a = H.gancio; if (!a) { if (view == 'cave') tell('gancio', 'Il rampino si aggancia agli anelli azzurri: guardane uno da vicino.'); return; }
@@ -59,7 +59,7 @@ function stepTiro(dt) {
 }
 /* mentre si cammina: vero se le pareti da rispettare sono quelle di una stanza o del suo imbocco. da: la stanza in cui si era */
 function nellaStanza(da) {
-  const p = H.p; for (const q of STANZE) {
+  if (mondo > 1) return false; const p = H.p; for (const q of STANZE) {
     const u = p.x * q.s - q.x0, d = p.z - q.z0;
     if (da == q && u > 0) { if (u > q.L - 3) p.x = q.s * (q.x0 + q.L - 3); const l = q.w(Math.min(u, q.L - 3)) * .78; p.z = q.z0 + clamp(d, -l, l); return true; }
     if (p.x * q.s > cR(p.z) * .76 && Math.abs(d) < 2.4 && q.porta >= .6 && p.y > q.base - .5 && p.y < q.base + 2.4) { p.z = q.z0 + clamp(d, -2, 2); return true; }
@@ -93,9 +93,10 @@ function mostraStanze() { for (const q of STANZE) { q.dono.g.visible = !preso(q.
 function resetStanze() { for (const q of STANZE) { q.aperta = q.porta = q.membrana ? 0 : 1; q.piena = false; } riposo = 0; fune.visible = false; veste(); mostraStanze(); }
 resetStanze();
 function stepStanze(dt, t) {
-  const via = H.p.z < DOOR - 4; if (via != nascoste) { nascoste = via; for (const q of STANZE) for (const o of q.pezzi) o.visible = !via; }   // dalla sala della Matriarca non si vedono
+  const via = mondo > 1 || H.p.z < DOOR - 4; if (via != nascoste) { nascoste = via; for (const q of STANZE) for (const o of q.pezzi) o.visible = !via; }   // dalla sala della Matriarca non si vedono
   riposo -= dt; cercaGancio(); for (const a of ANELLI) { const k = a == H.gancio; a.o.rotation.y = t * (k ? 4 : .8); a.o.scale.setScalar(k ? 1.35 + .12 * Math.sin(t * 9) : 1); }
   fune.visible = H.tiro; if (H.tiro) { const a = tiro.a; sA.copy(pose.muzzle); if (sA.distanceToSquared(H.p) > 9) sA.set(H.p.x, H.p.y + 1.4, H.p.z); sB.set(a.x, a.y, a.z); fune.position.copy(sA).lerp(sB, .5); fune.lookAt(sB); fune.scale.set(1, 1, sA.distanceTo(sB)); }
+  if (mondo > 1) return;
   for (const q of STANZE) {
     if (q.pelle && q.aperta && q.porta < 1) { q.porta = Math.min(1, q.porta + dt * 1.4); mostraStanze(); }
     if (q == H.q && !q.piena) popola(q); const o = q.dono; if (!o.g.visible) continue; o.g.rotation.y = t * .9; o.g.position.y = o.y + 1.3 + Math.sin(t * 2 + q.n) * .1;
