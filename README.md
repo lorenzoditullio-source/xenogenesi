@@ -64,6 +64,15 @@ Le truppe vicine alla base la difendono da sole: corrono verso i ragni che si av
 
 In alto c'è sempre una **missione**: ce ne sono diciassette, una alla volta, e ognuna fa scoprire una cosa nuova in cambio di cristalli o punti.
 
+### Se la colonia cade
+
+Un attimo prima di ogni ondata il gioco si ricorda la base. Se il Nucleo cede puoi scegliere:
+
+- **Riparti dall'ondata**: edifici, truppe e cristalli tornano com'erano prima dell'attacco, il Nucleo è riparato, il campo è libero e hai 45 secondi per prepararti. Se i cristalli sono pochi ne arrivano altri dall'orbita, di più se cadi di nuovo sulla stessa ondata. Quello che hai trovato esplorando, i punti e le armi restano.
+- **Ricomincia dalla prima ondata**: tieni la base com'è adesso e lo sciame torna piccolo.
+
+Se la colonia era già in rovina quando è uscita l'ondata, si torna un po' più indietro, all'ultimo momento buono, al massimo di due ondate. La schermata dà anche un consiglio su che cosa è mancato. Puoi chiudere il gioco: riaprendolo riparti da lì.
+
 ### La tempesta
 
 Il deserto è coperto da una tempesta di sabbia. Si dirada dove passa la squadra, intorno agli edifici e con il radar, e ciò che hai scoperto resta scoperto. Sotto la sabbia non si può costruire. Dentro ci sono:
@@ -221,6 +230,7 @@ Per farlo comparire:
 | `js/impostazioni.js` | pausa, volume, visuale, pulsanti e livelli di difficoltà |
 | `js/storia.js` | la storia prima della partita: testi e inquadrature |
 | `js/salva.js` | il salvataggio della partita e la schermata per riprenderla |
+| `js/caduta.js` | che cosa succede quando la colonia cade: il ricordo dell'ultima ondata, il consiglio, la ripartenza |
 | `js/avvio.js` | se la grafica o la connessione falliscono all'avvio, riprova da solo e poi lo dice |
 | `manifest.json`, `sw.js`, `js/installa.js`, `icone/` | l'installazione dal browser e la copia per giocare senza rete |
 | `pc/` | il programma per Windows: finestra, installatore, icona e la sua prova |

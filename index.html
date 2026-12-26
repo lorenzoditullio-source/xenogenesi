@@ -26,7 +26,7 @@
  <div id="touch"><div id="stick"><i></i></div><div id="acts"><button id="arma" aria-label="Cambia arma" hidden></button><button id="hook" hidden>Rampino</button><button id="jump">Salta</button><button id="fire">Spara</button></div></div>
  <div id="epoch" hidden><div><h2>La reliquia apre tre strade alla colonia</h2><section id="ways"></section></div></div>
 </div>
-<div id="over" hidden><div><h2>La colonia è caduta</h2><p>Lo sciame ha sfondato il nucleo mentre le difese erano troppo deboli. Se riprovi tieni edifici, soldati rimasti e cristalli, e le ondate ripartono dalla prima.</p><button id="again">Riprova</button></div></div>
+<div id="over" role="alertdialog" aria-labelledby="tOver" aria-describedby="comeFu" hidden><div><h2 id="tOver">La colonia è caduta</h2><p id="comeFu"></p><div id="consiglio"></div><nav><button id="again"> <small></small></button><button id="dallaprima">Ricomincia dalla prima ondata<small>Tieni edifici, truppe e cristalli di adesso</small></button></nav></div></div>
 <div id="win" hidden><div><h2 id="vinto">La Matriarca è caduta</h2><p id="fine"></p><dl id="conti"></dl><button id="again2">Nuova partita</button><button id="stay">Resta sul pianeta</button></div></div>
 <div id="menu" role="dialog" aria-labelledby="fermo" hidden><div><h2 id="fermo">Partita in pausa</h2>
  <p id="obiettivo"></p><button id="rileggi">Rileggi la storia</button><button id="apriDiario" aria-expanded="false" aria-controls="diario"></button><ul id="diario" hidden></ul>
@@ -84,5 +84,6 @@
 <script src="js/impostazioni.js"></script>
 <script src="js/storia.js"></script>
 <script src="js/salva.js"></script>
+<script src="js/caduta.js"></script>
 <script src="js/main.js"></script>
 </body></html>

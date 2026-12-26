@@ -50,7 +50,8 @@ const nest = { x: 28, z: -20, maw: null };
 }
 
 /* ---------- stato della partita ---------- */
-const C = { ore: 220, hp: 100, era: 1, way: '', wave: 26, n: 0, v: 0, alarm: 0, tx: innerWidth < 700 ? 5 : 8, tz: -5, d: innerWidth < 700 ? 58 : 48, plan: null, over: false };
+const vistaBase = () => ({ tx: innerWidth < 700 ? 5 : 8, tz: -5 });   // da dove si guarda la base all'inizio
+const C = { ore: 220, hp: 100, era: 1, way: '', wave: 26, n: 0, v: 0, alarm: 0, ...vistaBase(), d: innerWidth < 700 ? 58 : 48, plan: null, over: false };
 land.ear = { x: C.tx, z: C.tz }; land.earR = 46; land.earV = .4;
 const near = (a, list, r) => { let m = null, d = r; for (const f of list) { const k = Math.hypot(f.x - a.x, f.z - a.z); if (k < d) { d = k; m = f; } } return m; };
 
@@ -145,8 +146,14 @@ function chiama(u) {
   if (Math.hypot(u.tx, u.tz) > GUARDIA.posto) return null; let m = null, top = 1e9; const l = u.tipo == 'medico' ? crew : foes;
   for (const f of l) { if (f == u || !f.assale && Math.hypot(f.x, f.z) > GUARDIA.raggio || Math.hypot(f.x - u.tx, f.z - u.tz) > GUARDIA.corsa || l == crew && f.hp > vitaMax(f) * .9) continue; const d = Math.hypot(f.x - u.x, f.z - u.z); if (d < top) { top = d; m = f; } } return m;
 }
+/* due o tre volte al secondo si guarda se la meta è raggiungibile: dentro un edificio o una roccia passa sul bordo; chi è quasi arrivato e non avanza più, perché il posto è occupato, si accontenta di dov'è */
+const scosta = (u, s, m) => { let x = u.tx - s.x, z = u.tz - s.z, d = Math.hypot(x, z); if (d >= s.r + m) return; if (d < .3) { x = u.x - s.x; z = u.z - s.z; d = Math.hypot(x, z) || 1; } u.tx = s.x + x / d * (s.r + m); u.tz = s.z + z / d * (s.r + m); };
+function assesta(u, d) {
+  const m = u.big ? 1.3 : .6; for (const s of sites) scosta(u, s, m); for (const s of ROCCE) scosta(u, s, m);
+  if (!u.va && d > .22 && d < 6 && u.tx == u.mx && u.tz == u.mz && Math.hypot(u.x - u.px, u.z - u.pz) < .2) { u.tx = u.x; u.tz = u.z; } u.mx = u.tx; u.mz = u.tz; u.px = u.x; u.pz = u.z;
+}
 function stepUnit(u, dt, t) {
-  let dx = u.tx - u.x, dz = u.tz - u.z, d = Math.hypot(dx, dz); if ((u.tg -= dt) < 0) { u.tg = .3 + Math.random() * .2; u.va = u.va || d < 2.5 ? chiama(u) : null; }
+  let dx = u.tx - u.x, dz = u.tz - u.z, d = Math.hypot(dx, dz); if ((u.tg -= dt) < 0) { u.tg = .3 + Math.random() * .2; u.va = u.va || d < 2.5 ? chiama(u) : null; assesta(u, d); }
   const q = inPool(land, u.x, u.z, .15), W = DOTAZIONI[u.arma], medico = u.tipo == 'medico', f = medico ? ferito(u) : near(u, foes, u.big ? 11 : W.portata) || covoVicino(u, u.big ? 11 : W.portata), max = u.big ? 4.2 : 6;
   if (q) {   // l'acido corrode: chi è fermo si sposta da solo sul bordo
     wound(u, (u.big ? 1.6 : 2.2) * dt); u.hit = Math.max(u.hit, .5); if (u.dead) return; if (Math.random() < dt * 7) puffAt(land, u.x, .6, u.z, { c: 0xb8dc50, size: .8, grow: 2.2, life: .7, o: .35, vy: 1.4 });
@@ -167,7 +174,7 @@ const vigore = k => 1 + clamp(C.v - CRESCE.dopo, 0, CRESCE.fino) * CRESCE[k];
 /* quanto rallenta un ragno per colpa dei piloni: 1 vuol dire per niente */
 function gelato(f) { let k = 1; for (const s of sites) if (s.kind == 'gelo' && s.k >= 1 && Math.hypot(s.x - f.x, s.z - f.z) < val(s, 'portata')) k = Math.min(k, 1 - val(s, 'lento') / 100); return k; }
 /* danno alla colonia: lo ferma lo scudo, lo riduce il livello del Nucleo */
-const colpita = n => { C.alarm = 4; if (PO.attivo > 0) return; C.hp -= n * (1 - val(sites[0], 'danni') / 100) * (ha('placca') ? .75 : 1); if (C.hp <= 0) fall(); };
+const colpita = n => { C.alarm = 4; if (PO.attivo > 0 || Q.won) return; C.hp -= n * (1 - val(sites[0], 'danni') / 100) * (ha('placca') ? .75 : 1); if (C.hp <= 0) fall(); };
 /* ogni cinque ondate, dalla decima, arriva anche un Titano */
 const titani = n => n > 9 && n % 5 == 0;
 /* composizione dell'ondata n */
@@ -223,7 +230,7 @@ const SOTTO = .55;                                                              
 function stepLand(dt, t) {
   C.ore += rendita() * dt; C.wave -= dt * (view == 'cave' ? SOTTO : 1) * (1 - ritardo() / 100); C.alarm = Math.max(0, C.alarm - dt); stepPoteri(dt, t); stepBombe(dt); stepMissioni(dt); stepSpedizioni(dt, t); rimpiazza(dt); if (ha('fiore')) for (const u of crew) u.hp = Math.min(vitaMax(u), u.hp + .2 * dt);
   if (Q.won) { C.wave = Infinity; if (foes.length && Math.random() < dt * 9) damage(foes[0], 1e9); nest.maw.material.emissiveIntensity = Math.max(.02, nest.maw.material.emissiveIntensity - dt * .5); }   // morta la Matriarca lo sciame si spegne
-  if (C.wave < 0) { C.wave = 30 * liv().attesa; C.n++; C.v += view == 'cave' ? CRESCE.sotto : 1; VIA.onde++; stats.waves++; const l = swarm(C.n).filter((_, i) => !Q.on || i % 2 == 0);   /* mentre combatte, la Matriarca tiene con sé metà dello sciame */ if (view == 'colony') { const t = titani(C.n); say(t ? 'Un Titano esce dal nido.' : C.n % 3 ? 'Lo sciame esce dal nido.' : C.n < 8 ? 'Un Colosso esce dal nido.' : 'I Colossi escono dal nido.'); shriek(t ? 1 : .7, t ? .3 : C.n % 3 ? 1 : .5); } wave(dirotta(l, C.n)); }
+  if (!RI.foto || C.wave < 0) ricorda(); if (C.wave < 0) { C.wave = 30 * liv().attesa; C.n++; C.v += view == 'cave' ? CRESCE.sotto : 1; VIA.onde++; stats.waves++; const l = swarm(C.n).filter((_, i) => !Q.on || i % 2 == 0);   /* mentre combatte, la Matriarca tiene con sé metà dello sciame */ if (view == 'colony') { const t = titani(C.n); say(t ? 'Un Titano esce dal nido.' : C.n % 3 ? 'Lo sciame esce dal nido.' : C.n < 8 ? 'Un Colosso esce dal nido.' : 'I Colossi escono dal nido.'); shriek(t ? 1 : .7, t ? .3 : C.n % 3 ? 1 : .5); } wave(dirotta(l, C.n)); }
   if (view == 'colony') { const pan = 24 * dt; C.tx = clamp(C.tx + ((keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0)) * pan, 4 - CAMPO, CAMPO - 4); C.tz = clamp(C.tz + ((keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0)) * pan, 4 - CAMPO, CAMPO - 4); land.ear.x = C.tx; land.ear.z = C.tz; }
   { const x = Math.round((C.tx - 8) / 8) * 8, z = Math.round((C.tz + 5) / 8) * 8; if (sun.target.position.x != x || sun.target.position.z != z) { sun.target.position.set(x, 0, z); sun.position.set(x - 40, 27, z + 16); } }   // le ombre seguono la vista
   for (const s of sites) {
@@ -236,12 +243,10 @@ function stepLand(dt, t) {
   if (!land.hidden) stepBarre(); for (const b of beams) if (b.o.visible && (b.t -= dt) < 0) b.o.visible = false; wind.position.set(C.tx + (t * 5) % 30 - 15, 0, C.tz); haze.forEach((o, i) => { const p = o.position; p.x += dt * (1.2 + i % 3 * .5); if (p.x > C.tx + 55) p.x -= 110; else if (p.x < C.tx - 56) p.x += 110; if (p.z > C.tz + 45) p.z -= 90; else if (p.z < C.tz - 46) p.z += 90; });
   if (view == 'colony') { cam.position.set(C.tx, C.d * .74, C.tz + C.d * .7); cam.lookAt(C.tx, 0, C.tz); }
 }
-function fall() { if (C.over) return; C.hp = 0; C.over = true; if (document.pointerLockElement) document.exitPointerLock(); firing = false; $('over').hidden = false; shriek(1, .4); }
-function retry() { foes.forEach(releaseSpider); foes.length = 0; land.pools.forEach(q => q.t = q.life); Object.assign(C, { hp: 100, over: false, wave: 30, n: 0, v: 0, alarm: 0, ore: Math.max(C.ore, 200) }); while (crew.length < 6) recruit(6 + crew.length, -9); $('over').hidden = true; }
 /* la superficie torna come all'inizio */
 const FIRST = ['straziatore', 'straziatore', 'corrosivo', 'straziatore', 'straziatore', 'corrosivo'];
 function resetLand() {
   foes.forEach(releaseSpider); foes.length = 0; for (const q of land.pools) { q.m.visible = false; q.now = 0; } for (const u of [...crew, ...lost]) { land.remove(u.g); u.g.skeleton.dispose(); u.g.material.dispose(); } crew.length = lost.length = 0;
   for (const s of sites.splice(4)) land.remove(s.g); for (const s of sites) { s.cd = 0; s.rec = 0; s.k = 1; if (s.liv > 1) livella(s, 1); } for (const b of bombe) b.o.visible = false; resetPoteri(); resetMissioni(); beams.forEach(b => b.o.visible = false); nest.maw.material.emissiveIntensity = 1.5;
-  Object.assign(C, { ore: 220, hp: 100, era: 1, way: '', wave: 26, n: 0, v: 0, alarm: 0, tx: innerWidth < 700 ? 5 : 8, tz: -5, d: innerWidth < 700 ? 58 : 48, plan: null, over: false }); firstCrew(); wave(FIRST, 21, -15); resetLuoghi(); resetTempesta(); resetCovi(); resetSpedizioni();
+  Object.assign(C, { ore: 220, hp: 100, era: 1, way: '', wave: 26, n: 0, v: 0, alarm: 0, ...vistaBase(), d: innerWidth < 700 ? 58 : 48, plan: null, over: false }); firstCrew(); wave(FIRST, 21, -15); resetLuoghi(); resetTempesta(); resetCovi(); resetSpedizioni();
 }

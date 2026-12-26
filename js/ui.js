@@ -17,7 +17,6 @@ const ways = [['militare', '#2546c7', 'Un bastione pesante protegge la colonia. 
 $('ways').innerHTML = ways.map(([k, c, d]) => `<button data-k="${k}" style="--k:${c}">${foto(k + 1)}<b>Via ${k == 'simbiosi' ? 'della simbiosi' : k}</b><span>${d}</span></button>`).join('');
 function evolve(k) { rafforza(() => { C.era = 2; C.way = k; }); place(k, 2, -13); $('epoch').hidden = true; evo(); say(`La colonia entra nella seconda epoca, via ${k}.`); }
 $('ways').onclick = e => { const b = e.target.closest('button'); if (b) evolve(b.dataset.k); };
-$('again').onclick = retry;
 
 /* ---------- vittoria e nuova partita ---------- */
 const FINALI = { militare: 'Il bastione resta acceso, ma alle mura non bussa più nessuno.', scientifica: 'L’osservatorio ascolta il nido, e per la prima volta non risponde nulla.', simbiosi: 'Il germoglio mette radici dove c’era il nido.' };
@@ -28,7 +27,7 @@ function victory(fine) {   // fine: la conclusione scelta su Nivalis; senza, è 
 }
 function newGame() {
   for (const c of corpses) releaseSpider(c); corpses.length = 0; for (const sc of [cave, land]) { sc.fx.list.length = 0; for (const q of sc.fx.puffs) q.s.visible = false; }
-  resetCave(); resetLand(); $('win').hidden = $('over').hidden = $('epoch').hidden = true; trans = 0; swapped = false; tanks(); evo(); setView('cave');
+  resetCave(); resetLand(); dimentica(); $('win').hidden = $('over').hidden = $('epoch').hidden = true; trans = 0; swapped = false; tanks(); evo(); setView('cave');
 }
 $('again2').onclick = () => { cancella(); newGame(); }; $('stay').onclick = () => { $('win').hidden = true; say(mondo > 1 ? 'Nivalis è silenziosa. Puoi restare quanto vuoi.' : 'In fondo alla sala si è acceso un portale. Raggiungilo per seguire il segnale.', 8); };
 $('def').onclick = swap;
