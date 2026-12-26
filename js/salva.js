@@ -19,22 +19,25 @@ function fotografa() {
   };
 }
 /* tace se la memoria è piena o vietata: si gioca lo stesso */
-function salva() { salvaT = OGNI; if (pagina >= 0 || fermo == 'ripresa' || C.over) return; try { localStorage.setItem(CHIAVE, JSON.stringify(fotografa())); } catch { } }
-function cancella() { try { localStorage.removeItem(CHIAVE); } catch { } }
-function leggi() {
+const conserva = (k, s) => { try { localStorage.setItem(k, JSON.stringify(s)); } catch { } };
+function salva() { salvaT = OGNI; if (pagina >= 0 || fermo == 'ripresa' || C.over) return; conserva(CHIAVE, fotografa()); }
+function cancella() { try { localStorage.removeItem(CHIAVE); localStorage.removeItem(ONDATA); } catch { } }
+/* una partita con tutti i pezzi al loro posto, altrimenti niente */
+function integra(s) {
   try {
-    const s = JSON.parse(localStorage.getItem(CHIAVE)), num = (...l) => l.every(Number.isFinite), { C: c, H: h, Q: q } = s;
+    const num = (...l) => l.every(Number.isFinite), { C: c, H: h, Q: q } = s;
     return s.v == FORMATO && num(c.ore, c.hp, c.wave, c.n, c.tx, c.tz, c.d, h.x, h.z, h.yaw, h.hp, q.fase, s.passo, ...Object.keys(stats).map(k => s.stats[k]))
       && s.crew.every(u => num(u[0], u[1], u[2])) && s.sites.every(b => build[b[0]] && num(b[1], b[2])) && [...s.foes, ...s.bugs].every(b => SPECIE[b[0]] && num(b[1], b[2], b[3])) && Array.isArray(h.seen) && Array.isArray(s.met) ? s : null;
   } catch { return null; }
 }
+function leggi() { try { return integra(JSON.parse(localStorage.getItem(CHIAVE))); } catch { return null; } }
 
 /* rimette tutto al suo posto partendo da una partita nuova */
 function ripristina(s) {
   newGame(); const { C: c, H: h, Q: q } = s; resetArsenale(s.arsenale); resetAvventura(s.note);
   Object.assign(C, c, { hp: Math.max(40, c.hp), wave: Math.max(12, c.wave), v: Number.isFinite(c.v) ? c.v : Math.min(c.n, CRESCE.dopo) }); passo = s.passo; Object.assign(stats, s.stats); for (const k of s.met) met.add(k);   // un po' di respiro a chi torna
   const grado = l => clamp(Math.floor(l) || 1, 1, MASSIMO); for (const [k, x, z, l] of s.sites) place(k, x, z, false, grado(l)); sites.slice(0, 4).forEach((b, i) => { if (grado(s.livelli?.[i]) > 1) livella(b, grado(s.livelli[i])); }); resetPoteri(s.poteri); resetMissioni(s.missioni);   // i salvataggi di prima della 0.15 non hanno livelli, poteri e missioni
-  for (const u of crew.splice(0)) { land.remove(u.g); u.g.skeleton.dispose(); u.g.material.dispose(); } for (const [x, z, hp, big, a, tipo] of s.crew) { const u = recruit(x, z, TRUPPE[tipo] ? tipo : big); if (u.tipo == 'fante') arma(u, AR.loro.includes(a) ? a : 'fucile'); u.hp = hp; u.sel = true; }
+  for (const u of crew.splice(0)) { land.remove(u.g); u.g.skeleton.dispose(); u.g.material.dispose(); } for (const [x, z, hp, big, a, tipo] of s.crew) { const u = recruit(x, z, TRUPPE[tipo] ? tipo : big); if (u.tipo == 'fante') arma(u, AR.loro.includes(a) ? a : 'fucile'); u.hp = Math.min(hp, vitaMax(u)); u.sel = true; }
   foes.forEach(releaseSpider); foes.length = 0; for (const [k, x, z, hp] of s.foes) rise(k, x, z).hp = hp;
   resetNivalis(s.nivalis); if (s.mondo == 2 && q.won) cambiaMondo(2);
   bugs.forEach(releaseSpider); bugs.length = 0; for (const [k, x, z, hp, st] of s.bugs) { const b = hatch(k, x, 0, z, z * 1.7, st); b.hp = hp; if (st == 'soffitto') hang(b); else b.y = floorH(x, z); if (st == 'agguato') b.m.visible = false; }
@@ -47,8 +50,8 @@ function ripristina(s) {
 
 /* ---------- alla riapertura ---------- */
 function proponi(s) {
-  ripristina(s); fermo = 'ripresa'; daLeggere = !s.letta; view == 'cave' ? stepCave(0, time) : stepLand(0, time); document.body.classList.add('racconto'); const m = Math.max(1, Math.round(s.stats.t / 60));
-  $('dove').textContent = mondo > 1 ? `Sei su Nivalis, il mondo dei Primi. ${tappa() ? `Obiettivo: ${tappa().toLowerCase()}.` : 'La storia è conclusa.'}` : s.Q.won ? `Hai già battuto la Matriarca. La colonia è nella ${C.era > 1 ? 'seconda' : 'prima'} epoca.` : `${C.era > 1 ? 'Seconda' : 'Prima'} epoca, ${C.n ? `ondata ${C.n}` : 'prima ondata in arrivo'}, colonia al ${Math.round(C.hp)}%. Hai giocato ${m == 1 ? 'un minuto' : m + ' minuti'}.`;
+  ripristina(s); ritrova(s); fermo = 'ripresa'; daLeggere = !s.letta; view == 'cave' ? stepCave(0, time) : stepLand(0, time); document.body.classList.add('racconto'); const m = Math.max(1, Math.round(s.stats.t / 60));
+  $('dove').textContent = s.caduta ? `La colonia era caduta. Riparti dall’ondata ${C.n + 1}, con la base riparata e ${Math.round(C.wave)} secondi per prepararti.` : mondo > 1 ? `Sei su Nivalis, il mondo dei Primi. ${tappa() ? `Obiettivo: ${tappa().toLowerCase()}.` : 'La storia è conclusa.'}` : s.Q.won ? `Hai già battuto la Matriarca. La colonia è nella ${C.era > 1 ? 'seconda' : 'prima'} epoca.` : `${C.era > 1 ? 'Seconda' : 'Prima'} epoca, ${C.n ? `ondata ${C.n}` : 'prima ondata in arrivo'}, colonia al ${Math.round(C.hp)}%. Hai giocato ${m == 1 ? 'un minuto' : m + ' minuti'}.`;
   chiedi(false); $('ripresa').hidden = false;
 }
 function chiedi(si) { $('scelta').hidden = si; $('conferma').hidden = !si; }

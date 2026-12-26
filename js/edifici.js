@@ -4,7 +4,7 @@
    nucleo: livello del Nucleo che serve   max: quanti se ne possono avere   difesa: conta fra le difese, che il Nucleo regge fino a un certo numero
    gli altri campi hanno un valore per livello. Quelli elencati in VOCI compaiono nella scheda */
 const EDIFICI = {
-  hub: { nome: 'Nucleo', r: 5.8, alto: 8, costo: [0, 250, 450], danni: [0, 25, 45], ripara: [0, .06, .15], difese: [6, 10, 16], sblocca: ['', 'Mortaio, Pilone, raggio orbitale e rinforzi', 'lo scudo'], dice: 'Il cuore della colonia. Se cade, la partita finisce.' },
+  hub: { nome: 'Nucleo', r: 5.8, alto: 8, costo: [0, 250, 450], danni: [0, 25, 45], ripara: [0, .06, .15], difese: [6, 10, 16], sblocca: ['', 'Mortaio, Pilone, raggio orbitale e rinforzi', 'lo scudo'], dice: 'Il cuore della colonia. Se cade, si riparte dall’ondata persa.' },
   barracks: { nome: 'Caserma', r: 3.6, alto: 4, costo: [0, 180, 320], vita: [0, 0, 40], sblocca: ['', 'Medico e Camminatore', ''], dice: 'Da qui escono le truppe.' },
   extractor: { nome: 'Estrattore', r: 1.8, alto: 4, costo: [75, 100, 180], resa: [2.2, 3.7, 5.8], dice: 'Raccoglie i cristalli azzurri.' },
   turret: { nome: 'Torretta', r: 1.5, alto: 3, costo: [100, 100, 180], difesa: true, danno: [2, 3.8, 6.5], portata: [13, 15, 17], dice: 'Spara da sola ai ragni che si avvicinano.' },
