@@ -17,6 +17,10 @@ Un gioco 3D che si apre nel browser oppure si installa su Windows. Unisce tre id
 | Mandarle in un punto | clic destro | tocca il terreno |
 | Avvicinare e allontanare | rotella | due dita |
 
+## La storia
+
+La partita si apre con quattro brevi pagine sopra scene vere del gioco: l'arrivo, lo sciame, il pozzo, la reliquia. Si sfogliano con il pulsante, con Invio o con le frecce; Esc le salta. Finché leggi il mondo resta fermo. Titoli e testi sono in cima a `js/storia.js`.
+
 ## I ragni
 
 | Specie | Che cosa fa | Come affrontarla |
@@ -82,6 +86,7 @@ Per farlo comparire:
 | `js/rig.js` | la base dell'animazione: passo agganciato al terreno, ginocchia, molle |
 | `js/gfx.js`, `js/shapes.js`, `js/audio.js` | materiali, luci, particelle, forme e suoni |
 | `js/ui.js`, `js/main.js` | comandi, messaggi, mappa, ciclo del gioco |
+| `js/storia.js` | la storia prima della partita: testi e inquadrature |
 | `js/avvio.js` | se la grafica o la connessione falliscono all'avvio, riprova da solo e poi lo dice |
 | `pc/` | il programma per Windows: finestra, installatore, icona e la sua prova |
 

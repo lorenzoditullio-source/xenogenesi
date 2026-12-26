@@ -10,6 +10,7 @@ addEventListener('resize', resize);
 /* un passo del mondo */
 function step(dt) {
   time += dt; U.uT.value = time; if ((sayT -= dt) < 0) $('msg').hidden = true;
+  if (pagina >= 0) { $('iris').style.opacity = stepStoria(dt); post.fin.hurt.value = 0; return; }
   if ($('epoch').hidden && !C.over && $('win').hidden) { if (!Q.won) stats.t += dt; if (view == 'cave') stepCave(dt, time); stepLand(dt, time); stepCorpses(dt, time); stepPools(cave, dt); stepPools(land, dt); stepFx(cave, dt); stepFx(land, dt); }
   shake = Math.max(0, shake - dt * 1.4); if (shake && !calm) { const k = Math.min(shake, 1) * (view == 'cave' ? .16 : .3); cam.position.x += (Math.random() - .5) * k; cam.position.y += (Math.random() - .5) * k; }
   post.fin.hurt.value = view == 'cave' ? clamp(H.hurt, 0, 1) * .9 + (H.hp < 2 ? .25 : 0) : 0; veil += ((H.down > 0 && H.down < .7 ? 1 : 0) - veil) * damp(H.down > 0 ? 9 : 4, dt); let dark = view == 'cave' && veil > .01 ? veil : 0;
@@ -34,6 +35,6 @@ function frame(now) {
 }
 function start(s = {}) {
   if (s.relic) { H.relic = true; relic.visible = false; } if (s.way) { C.era = 2; C.way = s.way; place(s.way, 2, -13, false); } if (s.open) H.open = 1; if (s.won) Q.won = true;
-  wave(FIRST, 21, -15); tanks(); evo(); setView(s.view || 'cave'); $('load').hidden = true; requestAnimationFrame(frame);
+  wave(FIRST, 21, -15); tanks(); evo(); setView(s.view || 'cave'); if (!s.view) apriStoria(); $('load').hidden = true; requestAnimationFrame(frame);
 }
-const hot = window.claude?.hot; hot?.snapshot?.(() => ({ view, relic: H.relic, way: C.way, open: H.open >= 1, won: Q.won })); hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+const hot = window.claude?.hot; hot?.snapshot?.(() => ({ view: pagina < 0 ? view : '', relic: H.relic, way: C.way, open: H.open >= 1, won: Q.won })); hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
