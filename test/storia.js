@@ -8,10 +8,10 @@ module.exports = prova => [
 
   prova('storia: si legge tutta e poi comincia la partita', async p => {
     const stato = () => p.evaluate(() => { run(.5); __x.draw(); return { titolo: $('titolo').textContent, visibile: !$('storia').hidden, hud: !!$('hud').offsetParent || getComputedStyle($('hud')).display != 'none', view, errore: R.getContext().getError() }; });
-    const prima = await p.evaluate(() => { const f = () => JSON.stringify([C.ore, C.wave, H.p.toArray(), foes.map(b => [b.x, b.z]), stats.t]); window.foto = f(); return !!foto; }), titoli = []; assert.ok(prima);
+    const prima = await p.evaluate(() => { const f = () => JSON.stringify([C.ore, C.wave, H.p.toArray(), foes.map(b => [b.x, b.z]), stats.t]); window.scattata = f(); return !!scattata; }), titoli = []; assert.ok(prima);
     let posto; const pagine = await p.evaluate(() => STORIA.length); assert.ok(pagine >= 3 && pagine <= 5);
     for (let i = 0; i < pagine; i++) { const s = await stato(), q = await p.locator('#avanti').boundingBox(); posto ??= q.x + q.width; assert.equal(q.x + q.width, posto, 'Avanti si sposta'); assert.ok(s.visibile); assert.ok(!s.hud, 'i comandi si vedono durante la storia'); assert.equal(s.errore, 0); titoli.push(s.titolo);
-      const [oraC, primaC] = await p.evaluate(() => [[C.ore, C.wave, H.p.toArray(), foes.map(b => [b.x, b.z]), stats.t], JSON.parse(foto)]), [a, b] = [oraC, primaC].map(x => x.flat(2)); assert.equal(a.length, b.length); assert.ok(a.every((x, i) => Math.abs(x - b[i]) < .5), 'il mondo va avanti mentre si legge'); await p.click('#avanti'); }
+      const [oraC, primaC] = await p.evaluate(() => [[C.ore, C.wave, H.p.toArray(), foes.map(b => [b.x, b.z]), stats.t], JSON.parse(scattata)]), [a, b] = [oraC, primaC].map(x => x.flat(2)); assert.equal(a.length, b.length); assert.ok(a.every((x, i) => Math.abs(x - b[i]) < .5), 'il mondo va avanti mentre si legge'); await p.click('#avanti'); }
     assert.equal(new Set(titoli).size, pagine); 
     const s = await stato(); assert.ok(!s.visibile && s.hud); assert.equal(s.view, 'cave'); assert.ok(await p.evaluate(() => stats.t > .4 && !$('msg').hidden));
   }, false, true),

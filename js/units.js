@@ -1,26 +1,28 @@
-// Truppe ed edifici della colonia
+// Le truppe della colonia: corpi e animazione
 
-/* ---------- truppe: fante e camminatore ---------- */
+/* ---------- truppe: fante, medico e camminatore ---------- */
 const UNIT = {
   fante: { k: 1.15, thigh: .42, shin: .42, hipX: .1, hipY: 0, hip: .92, tors: 1.04, ankle: .09, toe: .13, w: .11, vmax: 6, cyc: [.8, 2.5], duty: [.6, .38], lift: [.09, .24], bend: -1, turn: 11, tip: [.17, .27, -.98], arm: [0, 1.38, -.02], radius: 2 },
   camminatore: { k: 1.15, thigh: .92, shin: 1, hipX: .5, hipY: 0, hip: 1.82, tors: 2.02, ankle: .2, toe: .42, w: .52, vmax: 4.4, cyc: [1.7, 3.3], duty: [.64, .54], lift: [.22, .42], bend: 1, turn: 4, tip: [.82, .1, -1.45], arm: [0, 2.35, 0], radius: 4 }
 };
+UNIT.medico = { ...UNIT.fante };   // stesso corpo del fante, altra armatura e niente fucile
 const UGEO = {};
 function unitShape(kind) {
   if (UGEO[kind]) return UGEO[kind];
-  const u = UNIT[kind], B = COL.bone, K = COL.cobalt, D = 0x171d22, S = 0x4a555c, ice = COL.ice, cor = COL.coral, X = Math.PI / 2, p = [], big = kind == 'camminatore';
+  const u = UNIT[kind], medico = kind == 'medico', B = medico ? 0x2f9a82 : COL.bone, K = medico ? 0xf2f5ee : COL.cobalt, verde = 0x4dffb0, D = 0x171d22, S = 0x4a555c, ice = COL.ice, cor = COL.coral, X = Math.PI / 2, p = [], big = kind == 'camminatore';
   const ossa = [['bacino', null, [0, u.hip, 0]], ['torace', 'bacino', [0, u.tors, 0]], ['testa', 'torace', [0, big ? 2.55 : 1.5, 0]], ['arma', 'torace', u.arm], ['coscia0', null], ['stinco0', null], ['piede0', null], ['coscia1', null], ['stinco1', null], ['piede1', null]];
   const put = (osso, g, c, m, o = {}) => p.push({ b: ossa.findIndex(q => q[0] == osso), g, c, m, ...o }), lit = (osso, g, c, k, at, rot) => put(osso, g, D, 0, { at, rot, glow: c, k });
   if (!big) {
     put('bacino', G.sph(.17, 12, 8), D, .4, { at: [0, .92, 0], sc: [1.05, .8, .85] }); put('bacino', G.tor(.16, .03, 6, 18), K, .5, { at: [0, .99, 0], rot: [X, 0, 0] });
     put('torace', loft([[0, 1, 0, .13], [0, 1.15, -.01, .22], [0, 1.32, -.01, .245], [0, 1.43, 0, .15], [0, 1.48, 0, .08]], 12, 14), B, .3, { sc: [1.12, 1, .85] });
-    put('torace', G.box(.34, .4, .18), K, .5, { at: [0, 1.24, .25] }); for (const s of [-1, 1]) { put('torace', G.cyl(.045, .045, .36, 10), D, .7, { at: [s * .11, 1.26, .36] }); lit('torace', G.box(.05, .03, .02), cor, 1.6, [s * .11, 1.05, .35]); }
+    put('torace', G.box(.34, .4, .18), K, .5, { at: [0, 1.24, .25] }); if (medico) { lit('torace', G.box(.24, .08, .03), verde, 1.9, [0, 1.27, .35]); lit('torace', G.box(.08, .24, .03), verde, 1.9, [0, 1.27, .35]); lit('torace', G.box(.2, .02, .06), verde, 1.4, [0, 1.45, .25]); } else for (const s of [-1, 1]) { put('torace', G.cyl(.045, .045, .36, 10), D, .7, { at: [s * .11, 1.26, .36] }); lit('torace', G.box(.05, .03, .02), cor, 1.6, [s * .11, 1.05, .35]); }
     lit('torace', G.box(.14, .045, .02), ice, 1.4, [0, 1.3, -.215]);
-    put('testa', G.sph(.17, 16, 12), K, .5, { at: [0, 1.6, 0], sc: [.95, 1.02, 1.08] }); lit('testa', G.box(.25, .075, .08), ice, 1.7, [0, 1.61, -.135]); put('testa', G.box(.05, .07, .27), B, .3, { at: [0, 1.755, .02], rot: [.06, 0, 0] });
+    put('testa', G.sph(.17, 16, 12), K, .5, { at: [0, 1.6, 0], sc: [.95, 1.02, 1.08] }); lit('testa', G.box(.25, .075, .08), ice, 1.7, [0, 1.61, -.135]); medico ? lit('testa', G.box(.05, .07, .27), verde, 1.6, [0, 1.755, .02], [.06, 0, 0]) : put('testa', G.box(.05, .07, .27), B, .3, { at: [0, 1.755, .02], rot: [.06, 0, 0] });
     // braccia e fucile, un pezzo solo che si alza in mira
-    for (const s of [-1, 1]) put('arma', G.sph(.135, 12, 9), B, .3, { at: [s * .3, 1.38, 0], sc: [1, .9, 1.05] });
+    for (const s of [-1, 1]) { put('arma', G.sph(.135, 12, 9), B, .3, { at: [s * .3, 1.38, 0], sc: [1, .9, 1.05] }); if (medico) for (const q of [[.17, .02, .05], [.05, .02, .17]]) lit('arma', G.box(...q), verde, 2.2, [s * .34, 1.495, 0], [0, 0, -s * .35]); }
     put('arma', loft([[.31, 1.34, 0, .075], [.36, 1.14, .04, .07], [.27, 1.13, -.2, .06], [.18, 1.18, -.3, .05]], 12, 9), D, .4); put('arma', loft([[-.31, 1.34, 0, .075], [-.34, 1.17, -.12, .07], [-.14, 1.12, -.42, .06], [.1, 1.15, -.55, .05]], 12, 9), D, .4);
-    put('arma', G.box(.09, .15, .62), D, .8, { at: [.17, 1.23, -.38] }); put('arma', G.box(.06, .12, .2), B, .3, { at: [.17, 1.2, -.02] }); put('arma', G.cyl(.032, .038, .34, 10), S, .8, { at: [.17, 1.24, -.82], rot: [X, 0, 0] }); lit('arma', G.box(.095, .04, .26), ice, 1.5, [.17, 1.27, -.45]); lit('arma', G.cyl(.024, .024, .03, 8), cor, 2.4, [.17, 1.24, -.995], [X, 0, 0]);
+    if (medico) { put('arma', G.box(.13, .17, .3), K, .4, { at: [.17, 1.23, -.34] }); lit('arma', G.cyl(.05, .05, .2, 10), verde, 1.8, [.17, 1.34, -.34], [X, 0, 0]); put('arma', G.cyl(.02, .05, .26, 8), S, .8, { at: [.17, 1.23, -.6], rot: [-X, 0, 0] }); lit('arma', G.sph(.035, 8, 6), verde, 3, [.17, 1.23, -.74]); }
+    else { put('arma', G.box(.09, .15, .62), D, .8, { at: [.17, 1.23, -.38] }); put('arma', G.box(.06, .12, .2), B, .3, { at: [.17, 1.2, -.02] }); put('arma', G.cyl(.032, .038, .34, 10), S, .8, { at: [.17, 1.24, -.82], rot: [X, 0, 0] }); lit('arma', G.box(.095, .04, .26), ice, 1.5, [.17, 1.27, -.45]); lit('arma', G.cyl(.024, .024, .03, 8), cor, 2.4, [.17, 1.24, -.995], [X, 0, 0]); }
   } else {
     put('bacino', G.cap(.3, .5), D, .6, { at: [0, 1.82, 0], rot: [0, 0, X] }); put('bacino', G.cyl(.34, .42, .26, 16), S, .7, { at: [0, 2.02, 0] });
     put('torace', G.cap(.5, .55, 6, 16), B, .3, { at: [0, 2.42, .05], rot: [X, 0, 0], sc: [1.1, 1, .92] }); put('torace', G.box(.95, .3, .75), K, .5, { at: [0, 2.78, .28] }); put('torace', G.box(.7, .5, .3), D, .6, { at: [0, 2.4, .72] });
@@ -37,8 +39,8 @@ function unitShape(kind) {
   return UGEO[kind] = { ossa, geo: forge(p) };
 }
 function makeUnit(kind) {
-  const u = UNIT[kind], s = unitShape(kind), g = rigged(s.geo, mat(0xffffff, { kind: 'suit', vertexColors: true, metalness: .4, rim: 0x5fa9bd }), s.ossa, u.radius), k = u.k; g.scale.setScalar(k);
-  const r = g.ring = add(g, new T.RingGeometry(kind == 'fante' ? .72 : 1.35, kind == 'fante' ? .83 : 1.5, 40), new T.MeshBasicMaterial({ color: 0xbff7ff, side: 2, transparent: true, opacity: .8, depthWrite: false }), 0, .12, 0, -Math.PI / 2); r.castShadow = r.receiveShadow = false;
+  const u = UNIT[kind], s = unitShape(kind), g = rigged(s.geo, mat(0xffffff, { kind: 'suit', vertexColors: true, metalness: .4, rim: 0x5fa9bd }), s.ossa, u.radius), k = u.k, piccolo = kind != 'camminatore'; g.scale.setScalar(k);
+  const r = g.ring = add(g, new T.RingGeometry(piccolo ? .72 : 1.35, piccolo ? .83 : 1.5, 40), new T.MeshBasicMaterial({ color: 0xbff7ff, side: 2, transparent: true, opacity: .8, depthWrite: false }), 0, .12, 0, -Math.PI / 2); r.castShadow = r.receiveShadow = false;
   g.A = { u, hip: 0, aim: 0, tw: 0, rec: 0, drop: 0, vx: 0, vz: 0, lean: new Spring(110, 17), q: makeStride({ vmax: u.vmax, cyc: u.cyc.map(x => x * k), duty: u.duty, lift: u.lift.map(x => x * k), w: u.w * k, ankle: u.ankle * k, toe: u.toe * k, far: (u.thigh + u.shin) * .68 * k }) }; return g;
 }
 const uI = new T.Matrix4(), uP = V(0, 0, 0), uH = V(0, 0, 0), uO = V(0, 0, 0), uL = V(0, 0, 0);
@@ -61,42 +63,3 @@ function animUnit(u, dt, t, floor) {
   const low = 1 - A.aim, sw = Math.sin(ph) * .1 * run; if (n.bend < 0) B.arma.rotation.set(-.5 * low + sw * low + A.rec * .12, .42 * low + sw, 0); else B.arma.rotation.set(-.22 * low, 0, 0); B.arma.position.z = B.arma.home.z + A.rec * (n.bend < 0 ? .06 : .22);
   g.material.u.uHit.value = u.hit = Math.max(0, (u.hit || 0) - dt * 5); g.updateMatrixWorld(true); u.shot = !u.shot; u.out.set(n.bend > 0 && u.shot ? -n.tip[0] : n.tip[0], n.tip[1] - (n.bend < 0 ? .41 : .05), n.tip[2]).applyMatrix4(B.arma.matrixWorld);
 }
-
-/* ---------- edifici ---------- */
-const torus = (r, t, a = 6, b = 40, arc) => new T.TorusGeometry(r, t, a, b, arc);
-const build = {
-  hub() {
-    const g = new T.Group(); add(g, G.cyl(4.3, 5, 1.1, 12), M.bone, 0, .55, 0); add(g, G.cyl(3.5, 3.9, .7, 12), M.dark, 0, 1.4, 0); add(g, torus(3.62, .07, 6, 48), M.ice, 0, 1.45, 0, 1.57);
-    add(g, new T.SphereGeometry(3.1, 36, 14, 0, 7, 0, 1.57), M.bone, 0, 1.6, 0); add(g, torus(2.72, .13, 8), M.cobalt, 0, 3.1, 0, 1.57);
-    for (let i = 0; i < 6; i++) {
-      const a = i * 1.047, x = Math.sin(a), z = Math.cos(a); add(g, torus(3.14, .13, 6, 14, 1.4), M.cobalt, 0, 1.6, 0, 0, a, 0); add(g, G.box(1.7, 1.7, 2.1), M.bone, x * 4.7, .85, z * 4.7, 0, a);
-      add(g, G.box(1.9, .25, 2.3), M.cobalt, x * 4.7, 1.75, z * 4.7, 0, a); add(g, G.box(1, .5, .08), i % 2 ? M.ice : M.coral, x * 5.77, .95, z * 5.77, 0, a); add(g, G.cyl(.07, .1, 1.6 + i % 3 * .5, 8), M.dark, x * 4.5, 2.6, z * 4.5);
-    }
-    add(g, G.cyl(.55, .85, 1.3), M.cobalt, 0, 5, 0); add(g, G.cyl(.05, .12, 3, 8), M.dark, 0, 6.9, 0); add(g, G.ball(.42), M.ice, 0, 5.9, 0); add(g, G.ball(.13), M.coral, 0, 8.4, 0); return g;
-  },
-  extractor() {
-    const g = new T.Group(); add(g, G.cyl(1.5, 1.8, .35, 8), M.dark, 0, .17, 0);
-    for (let i = 0; i < 3; i++) { const a = i * 2.094, x = Math.sin(a), z = Math.cos(a); add(g, loft([[x * 1.7, 0, z * 1.7, .2], [x * 1.5, 1.8, z * 1.5, .15], [x * .6, 3.3, z * .6, .17]], 10, 8), M.bone); }
-    add(g, G.cyl(.7, .95, .9), M.cobalt, 0, 3.3, 0); add(g, torus(.85, .06, 6, 28), M.ice, 0, 3.2, 0, 1.57); g.spin = add(g, G.cone(.55, 2.7, 6), M.dark, 0, 1.6, 0, Math.PI); add(g, G.ball(.2), M.coral, 0, 3.95, 0); return g;
-  },
-  barracks() {
-    const g = new T.Group(); add(g, G.box(6, .4, 4.8), M.dark, 0, .2, 0); add(g, G.cyl(2, 2.1, 5.2, 28), M.bone, 0, 1.5, 0, 0, 0, Math.PI / 2); add(g, G.box(5, 1.5, 4), M.bone, 0, .95, 0);
-    for (const x of [-2.4, 0, 2.4]) add(g, torus(2.1, .17, 8, 28, Math.PI), M.cobalt, x, 1.5, 0, 0, Math.PI / 2);
-    add(g, G.box(2, 1.6, .3), M.dark, -1.2, 1, 2.05); add(g, G.box(2, .1, .1), M.coral, -1.2, 1.9, 2.2); for (const x of [.7, 1.3, 1.9]) add(g, G.box(.4, .3, .08), M.ice, x, 1.3, 2.04); for (const x of [-1.5, 1.5]) add(g, G.cyl(.25, .3, 1), M.dark, x, 3.7, -.4); return g;
-  },
-  turret() {
-    const g = new T.Group(); add(g, G.cyl(1, 1.45, .8, 8), M.bone, 0, .4, 0); add(g, G.cyl(.5, .7, .7), M.dark, 0, 1.1, 0);
-    const h = g.head = new T.Group(); h.position.y = 1.8; g.add(h); add(h, G.cap(.48, .4), M.cobalt, 0, 0, 0, Math.PI / 2); add(h, G.box(.5, .08, .3), M.coral, 0, .42, -.2);
-    const c = g.guns = new T.Group(); h.add(c); for (const x of [-.36, .36]) { add(c, G.cyl(.1, .14, 1.7), M.dark, x, .05, -1, Math.PI / 2); add(c, G.cyl(.15, .15, .22), M.bone, x, .05, -1.8, Math.PI / 2); } return g;
-  },
-  militare() { const g = build.turret(); g.scale.setScalar(2.2); return g; },
-  scientifica() {
-    const g = new T.Group(); add(g, G.cyl(1.9, 2.4, 2.6, 10), M.bone, 0, 1.3, 0); add(g, torus(2.1, .06), M.ice, 0, 1.9, 0, 1.57); add(g, G.cyl(.2, .5, 2.4), M.cobalt, 0, 3.8, 0);
-    add(g, new T.SphereGeometry(2.7, 32, 8, 0, 7, 0, 1), mat(COL.bone, { side: 2, kind: 'metal', metalness: .4 }), 0, 6.6, .9, 2.4); add(g, G.ball(.35), M.ice, 0, 6.4, 1.6); return g;
-  },
-  simbiosi() {
-    const g = new T.Group(), l = [];
-    for (let i = 0; i < 9; i++) { const a = i * .7, r = 1 + (i % 3) * .7; l.push([loft([[Math.sin(a) * 1.7, 0, Math.cos(a) * 1.7, .35], [Math.sin(a + .8) * .6, 1.7, Math.cos(a + .8) * .6, .4], [Math.sin(a + 1.6) * .5, 3.4, Math.cos(a + 1.6) * .5, .25], [Math.sin(a + 2) * r, 4.6 + i % 3 * .5, Math.cos(a + 2) * r, .06]], 20, 8), 0x7a3040]); add(g, G.ball(.32 + (i % 3) * .13), M.coral, Math.sin(a + 2) * r, 4.8 + i % 3 * .5, Math.cos(a + 2) * r); }
-    add(g, fuse(l), M.flesh); return g;
-  }
-};

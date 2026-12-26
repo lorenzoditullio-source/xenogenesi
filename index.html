@@ -12,17 +12,17 @@
 <div id="brina"></div>
 <div id="hud">
  <div id="tags"></div><div id="box" hidden></div><div id="aim"></div>
- <div id="top"><div class="plate"><h1>Xenogenesi</h1><div class="tanks" id="tanks" aria-label="Energia"></div><div id="freddo" role="img" aria-label="Freddo" hidden>Freddo<span><i id="gelo"></i></span></div><div id="col" style="margin-top:5px"></div><div class="res" id="res" hidden></div></div>
+ <div id="top"><div class="plate"><h1>Xenogenesi</h1><div class="tanks" id="tanks" aria-label="Energia"></div><div id="freddo" role="img" aria-label="Freddo" hidden>Freddo<span><i id="gelo"></i></span></div><div id="col" style="margin-top:5px"></div><div class="res" id="res" hidden></div><div id="arrivo" hidden></div></div>
  <div id="btns"><button id="pausa">Pausa</button><button id="apriArs">Arsenale <b id="punti" aria-label="punti">0</b></button><button id="swap"></button></div></div>
  <div id="alarm" hidden><span>La colonia è sotto attacco</span><button id="def">Torna a difenderla</button></div>
  <div id="msg" role="status"></div><div id="meta" hidden></div>
  <div id="boss" role="meter" aria-label="Vita della Matriarca" aria-valuemin="0" aria-valuemax="100" hidden><b id="nomeB">Matriarca</b><div><i id="vita"></i></div></div>
  <div id="map" class="plate"><canvas id="mm" width="300" height="300"></canvas></div>
  <div id="keys" class="plate">Clicca per prendere la mira, poi muovi il mouse. WASD per correre, spazio per saltare (tienilo premuto per andare più in alto), clic per sparare. R apre l’arsenale, Q cambia arma. Esc o P per la pausa. Con V sali alla colonia: lì costruisci torrette e addestri soldati.</div>
- <div id="cmd" class="plate" hidden><div id="guida" hidden><span id="passo" role="status"></span><button id="chiudi">Salta</button></div><p id="sel"></p>
-  <button id="bEx">Estrattore<em>rende cristalli</em><small>75 cristalli</small></button><button id="bTu">Torretta<em>difende la base</em><small>100 cristalli</small></button><button id="bSo">Soldato<em>combatte per te</em><small>50 cristalli</small></button>
-  <div id="posa" hidden><button id="qui">Costruisci nel punto consigliato</button><button id="no">Annulla</button></div>
-  <button id="evo" disabled>Nuova epoca: serve una reliquia</button></div>
+ <div id="sotto" hidden><div id="poteri"></div>
+  <div id="cmd" class="plate"><div id="guida" hidden><span id="passo" role="status"></span><button id="chiudi">Salta</button></div><p id="sel"></p><div id="lista"></div>
+   <div id="scheda" hidden><span id="ritratto"></span><div><b id="chi"></b><p id="cosa"></p><p id="serve"></p></div><nav><button id="bMigliora">Livello 2<small></small></button><button id="bSmonta">Smonta<small></small></button><button id="bVia">Chiudi</button></nav></div>
+   <div id="posa" hidden><button id="qui"></button><button id="no">Annulla</button></div></div></div>
  <div id="touch"><div id="stick"><i></i></div><div id="acts"><button id="arma" aria-label="Cambia arma" hidden></button><button id="hook" hidden>Rampino</button><button id="jump">Salta</button><button id="fire">Spara</button></div></div>
  <div id="epoch" hidden><div><h2>La reliquia apre tre strade alla colonia</h2><section id="ways"></section></div></div>
 </div>
@@ -58,12 +58,18 @@
 <script src="js/specie.js"></script>
 <script src="js/creatures.js"></script>
 <script src="js/units.js"></script>
+<script src="js/edifici.js"></script>
+<script src="js/foto.js"></script>
 <script src="js/arsenale.js"></script>
 <script src="js/cave.js"></script>
 <script src="js/queen.js"></script>
 <script src="js/stanze.js"></script>
 <script src="js/colony.js"></script>
+<script src="js/poteri.js"></script>
+<script src="js/vite.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/missioni.js"></script>
+<script src="js/pannello.js"></script>
 <script src="js/nivalis.js"></script>
 <script src="js/avventura.js"></script>
 <script src="js/paesaggi.js"></script>

@@ -1,10 +1,11 @@
 {
   "name": "xenogenesi",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "private": true,
   "description": "Gioco 3D da browser: colonia, epoche ed esplorazione di caverne aliene",
   "scripts": {
     "impronta": "node strumenti/impronta.js",
+    "foto": "node strumenti/foto.js",
     "test": "node --test --test-concurrency=2 --test-reporter=spec test/*.test.js"
   },
   "devDependencies": {

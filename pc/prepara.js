@@ -4,7 +4,7 @@ const fs = require('node:fs'), path = require('node:path'), ROOT = path.join(__d
 
 module.exports = function prepara(dove = path.join(__dirname, 'gioco')) {
   fs.rmSync(dove, { recursive: true, force: true }); fs.mkdirSync(path.join(dove, 'lib'), { recursive: true });
-  for (const d of ['js', 'css']) fs.cpSync(path.join(ROOT, d), path.join(dove, d), { recursive: true });
+  for (const d of ['js', 'css', 'foto']) fs.cpSync(path.join(ROOT, d), path.join(dove, d), { recursive: true });
   const lib = (da, nome = path.basename(da)) => { fs.copyFileSync(path.join(MOD, da), path.join(dove, 'lib', nome)); return `lib/${nome}`; }, cambia = (testo, da, a) => { if (!da.test(testo)) throw new Error(`Nella pagina manca ${da}`); return testo.replace(da, a); };
 
   let html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'); const three = /https:\/\/cdn\.jsdelivr\.net\/npm\/three@([\d.]+)\/build\/three\.min\.js/, chiesta = html.match(three)?.[1], presente = require(path.join(MOD, 'three/package.json')).version;

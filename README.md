@@ -2,7 +2,7 @@
 
 Un gioco 3D che si apre nel browser oppure si installa su Windows. Unisce tre idee: la colonia da costruire e difendere in tempo reale, la civiltà che avanza per epoche e l'esplorazione di caverne in terza persona. Le due parti vivono insieme: mentre esplori, la colonia continua a estrarre cristalli e a difendersi.
 
-È un prototipo che si gioca dall'inizio alla vittoria. Oggi ci sono due pianeti, una reliquia, la seconda epoca con tre vie, otto specie di ragni, gli scontri con la Matriarca e il Guardiano e due finali. Il percorso verso la versione completa è in [docs/sviluppo.md](docs/sviluppo.md), l'idea di partenza in [docs/progetto.md](docs/progetto.md).
+È un prototipo che si gioca dall'inizio alla vittoria. Oggi ci sono due pianeti, una reliquia, la seconda epoca con tre vie, una colonia con undici edifici che crescono di livello, nove specie di ragni, gli scontri con la Matriarca e il Guardiano e due finali. Il percorso verso la versione completa è in [docs/sviluppo.md](docs/sviluppo.md), l'idea di partenza in [docs/progetto.md](docs/progetto.md).
 
 ## Comandi
 
@@ -18,6 +18,8 @@ Un gioco 3D che si apre nel browser oppure si installa su Windows. Unisce tre id
 | Selezionare le truppe | trascina un riquadro | tocca un'unità |
 | Mandarle in un punto | clic sul terreno | tocca il terreno |
 | Costruire | scegli l'edificio, poi clic sul terreno o «punto consigliato» | uguale, toccando |
+| Migliorare un edificio | clic sull'edificio | tocca l'edificio |
+| Spostare la vista | WASD, o clic sulla mappa | trascina il dito, o tocca la mappa |
 | Avvicinare e allontanare | rotella | due dita |
 
 ## La storia
@@ -36,13 +38,33 @@ La partita si salva da sola ogni pochi secondi e quando esci. Riaprendo il gioco
 
 La prima volta che sali, una guida in tre passi fa costruire una torretta, addestrare un soldato e muovere la squadra.
 
-| | Costa | A che cosa serve |
-|---|---|---|
-| Torretta | 100 cristalli | spara da sola ai ragni dentro il suo cerchio |
-| Soldato | 50 | esce dalla caserma e raggiunge la squadra, che va dove clicchi |
-| Estrattore | 75 | aumenta i cristalli, va messo accanto a quelli azzurri |
+Ogni pulsante ha la foto di ciò che costruisce. L'anteprima è azzurra dove si può costruire e rossa dove non si può, con il motivo. Toccando un edificio si apre la sua scheda: foto del prossimo livello, che cosa migliora, quanto costa. Ogni edificio ha tre livelli e cambia aspetto.
 
-L'anteprima è azzurra dove si può costruire e rossa dove non si può, con il motivo.
+| Edificio | Cristalli | A che cosa serve |
+|---|---|---|
+| Nucleo | c'è dall'inizio | è il cuore: salendo regge più difese, si ripara e sblocca mortaio, pilone e poteri |
+| Caserma | c'è dall'inizio | addestra le truppe. Al livello 2 sblocca medico e camminatore |
+| Estrattore | 75 | raccoglie cristalli, va messo accanto a quelli azzurri, al massimo tre per giacimento |
+| Torretta | 100 | spara da sola ai ragni dentro il suo cerchio |
+| Infermeria | 120 | cura le truppe vicine e ripara la colonia |
+| Radar | 120 | mostra quali ragni arrivano nella prossima ondata e la rallenta |
+| Mortaio | 150, Nucleo 2 | colpisce da lontano gruppi interi, ma non chi è vicino |
+| Pilone | 110, Nucleo 2 | gela il terreno e rallenta i ragni |
+| Bastione, Osservatorio, Germoglio | arrivano con la nuova epoca | uno per ogni via |
+
+| Truppa | Cristalli | A che cosa serve |
+|---|---|---|
+| Soldato | 50 | va dove clicchi e spara con l'arma che gli assegni |
+| Medico | 70, Caserma 2 | segue la squadra e cura il compagno messo peggio |
+| Camminatore | 130, Caserma 2 | spara lontano e regge molti colpi |
+
+Migliorando il Nucleo arrivano tre poteri, che si ricaricano da soli: il **raggio orbitale** brucia tutto in un cerchio, i **rinforzi** portano tre soldati con una capsula, lo **scudo** ferma ogni danno alla colonia per dodici secondi.
+
+In alto c'è sempre una **missione**: ce ne sono dodici, una alla volta, e ognuna fa scoprire una cosa nuova in cambio di cristalli o punti.
+
+Lo sciame cresce: dopo le prime ondate i ragni sono più robusti e ogni cinque arriva un Titano. Quando esplori le caverne questa crescita si ferma, le ondate rallentano e la caserma rimpiazza da sola i soldati caduti, finché ci sono cristalli.
+
+I numeri degli edifici, delle truppe e dei poteri sono in cima a `js/edifici.js` e `js/poteri.js`, le missioni in `js/missioni.js`.
 
 ## La storia
 
@@ -85,7 +107,7 @@ Ogni ragno abbattuto dà punti, il doppio se cade nelle caverne. Si spendono nel
 | Precisione | 35 | pochi colpi pesanti, da lontano |
 | Razzi | 55 | lo scoppio colpisce i ragni vicini fra loro |
 
-L'arma dei soldati va a quelli scelti e ai prossimi che addestri, quindi puoi avere squadre miste. Sei potenziamenti, ognuno di tre livelli (15, 30 e 50 punti), rinforzano l'esploratrice (potenza, cadenza, armatura) e la colonia (addestramento, corazza, torrette). I numeri sono in cima a `js/arsenale.js`, i punti di ogni ragno in `js/specie.js`.
+L'arma dei soldati va a quelli scelti e ai prossimi che addestri, quindi puoi avere squadre miste. Sei potenziamenti, ognuno di tre livelli (15, 30 e 50 punti), rinforzano l'esploratrice (potenza, cadenza, armatura) e la colonia (addestramento, corazza, munizioni). I numeri sono in cima a `js/arsenale.js`, i punti di ogni ragno in `js/specie.js`.
 
 ## I ragni
 
@@ -96,6 +118,7 @@ L'arma dei soldati va a quelli scelti e ai prossimi che addestri, quindi puoi av
 | Covatrice | resta a distanza e ogni 5 secondi genera 3 piccoli, fino a 6 vivi insieme | eliminala per prima |
 | Piccolo | debole ma veloce | basta un colpo |
 | Colosso | lento e corazzato, esce dal nido ogni tre ondate | concentra il fuoco di tutta la squadra |
+| Titano | enorme, esce dal nido ogni cinque ondate dalla decima | raggio orbitale, mortai e tutta la squadra insieme |
 | Brinato | veloce, ogni suo colpo ti gela (Nivalis) | tienilo lontano e torna vicino a un fuoco |
 | Tessitrice | lancia ragnatele che rallentano (Nivalis) | spostati di lato quando le lancia |
 | Guardiano | salta addosso e fa partire un'onda, il ghiaccio assorbe i colpi (Nivalis) | attiralo vicino a un braciere acceso |
@@ -156,9 +179,14 @@ Per farlo comparire:
 | `js/avventura.js` | obiettivi, messaggi di Varga, diario |
 | `js/paesaggi.js` | l'arredo delle zone grandi, le casse, i luoghi del deserto |
 | `js/arsenale.js` | punti, armi e potenziamenti |
-| `js/colony.js` | la superficie: edifici, truppe, ondate |
+| `js/colony.js` | la superficie: terreno, truppe, ondate, difese |
+| `js/edifici.js` | edifici e truppe: costi, livelli, valori e modelli |
+| `js/poteri.js`, `js/missioni.js` | gli aiuti dall'orbita e le missioni della colonia |
+| `js/pannello.js` | i pulsanti con le foto, la posa, la scheda di un edificio, la guida |
+| `js/vite.js` | le barre di vita sopra chi è ferito |
+| `js/foto.js`, `foto/`, `strumenti/foto.js` | le foto degli oggetti e lo studio che le scatta ai modelli del gioco |
 | `js/creatures.js` | corpo, animazione, morte e pozze dei ragni |
-| `js/hero.js`, `js/units.js` | corpo e animazione dell'esploratrice, delle truppe e degli edifici |
+| `js/hero.js`, `js/units.js` | corpo e animazione dell'esploratrice e delle truppe |
 | `js/rig.js` | la base dell'animazione: passo agganciato al terreno, ginocchia, molle |
 | `js/gfx.js`, `js/shapes.js`, `js/audio.js` | materiali, luci, particelle, forme e suoni |
 | `js/ui.js`, `js/main.js` | comandi, messaggi, mappa, ciclo del gioco |
@@ -170,7 +198,7 @@ Per farlo comparire:
 | `manifest.json`, `sw.js`, `js/installa.js`, `icone/` | l'installazione dal browser e la copia per giocare senza rete |
 | `pc/` | il programma per Windows: finestra, installatore, icona e la sua prova |
 
-Non ci sono modelli o suoni scaricati: forme, superfici e rumori sono generati dal codice.
+Non ci sono modelli, suoni o immagini scaricati: forme, superfici e rumori sono generati dal codice, e le foto dei pulsanti sono scattate ai modelli stessi con `npm run foto`.
 
 ## Prove automatiche
 
