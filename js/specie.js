@@ -42,7 +42,7 @@ const SPECIE = {
     colori: { pelle: 0x3a2a30, piastra: 0x17131a, osso: 0x8f7c60, luce: 0xff4a10, bordo: 0x8a3018, crepe: 0xff4a08 }
   },
   titano: {
-    nome: 'Titano', vita: 95, velocita: 1.9, vista: 16, danno: 2, morso: 13, scala: 3.1, punti: 25, premio: 2, avviso: 'Titano: lento, enorme, quasi indistruttibile. Usa il raggio orbitale e concentra il fuoco.',
+    nome: 'Titano', vita: 95, velocita: 1.9, vista: 16, danno: 2, morso: 9, scala: 3.1, punti: 25, premio: 2, avviso: 'Titano: lento, enorme, quasi indistruttibile. Usa il raggio orbitale e concentra il fuoco.',
     forma: { zampe: 8, armi: 'falci', testa: 'teschio', addome: 'corazza', spessore: 1.5, corona: true },
     colori: { pelle: 0x221a2c, piastra: 0x0c0a12, osso: 0xcfc3a4, luce: 0xd63cff, bordo: 0x7a2cb8, crepe: 0xb01cff }
   },

@@ -116,7 +116,7 @@ module.exports = prova => [
   prova('la reliquia apre la seconda epoca e ogni via ha il suo effetto', async p => {
     const r = await p.evaluate(() => {
       swap(); run(2); clearFoes(); $('evo').click(); const chiuso = $('epoch').hidden && $('evo').classList.contains('chiusa') && /reliquia/.test($('msg').textContent); H.relic = true; evo(); $('evo').click(); const aperta = !$('epoch').hidden, hp = crew[0].hp, ond = swarm(8).length; document.querySelector('[data-k=militare]').click(); const o = { chiuso, aperta, era: C.era, corazza: crew[0].hp / hp, bastione: sites.some(s => s.kind == 'militare') };
-      C.way = 'simbiosi'; o.meno = swarm(8).length / ond; const rate = () => { const a = C.ore; run(2); return C.ore - a; }; const base = rate(); C.way = 'scientifica'; o.resa = rate() / base; return o;
+      C.way = 'simbiosi'; o.meno = swarm(8).length / ond; const rate = () => { const a = C.ore; run(2); return C.ore - a; }; const base = rate(); place('scientifica', -14, -10, false); o.resa = rate() / base; return o;
     });
     assert.ok(r.chiuso && r.aperta && r.bastione); assert.equal(r.era, 2); assert.equal(r.corazza, 1.5); assert.ok(r.meno < .8 && r.meno > .7); assert.ok(Math.abs(r.resa - 1.5) < .05);
   }),

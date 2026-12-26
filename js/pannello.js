@@ -23,8 +23,7 @@ function buildAt(p) {
   C.ore -= c; place(k, p.x, p.z); say(`${EDIFICI[k].nome} in arrivo. ${EDIFICI[k].dice}`); if (k == 'turret') fatto(0); annulla();
 }
 function addestra(k) {
-  const v = TRUPPE[k]; if (C.ore < v.costo) return poveri(v.costo); C.ore -= v.costo; const n = crew.length, mx = crew.reduce((s, u) => s + u.tx, 0) / n, mz = crew.reduce((s, u) => s + u.tz, 0) / n, u = recruit(-11 + Math.random() * 2, 9.5, k);
-  u.tx = n ? mx + Math.random() * 4 - 2 : -9 + Math.random() * 5; u.tz = n ? mz + Math.random() * 4 - 2 : 9; u.sel = true; say(v.dice); fatto(1); hud();
+  const v = TRUPPE[k]; if (C.ore < v.costo) return poveri(v.costo); arruola(k); say(v.dice); fatto(1); hud();
 }
 
 /* ---------- la scheda dell'edificio scelto ---------- */
@@ -73,6 +72,9 @@ $('evo').onclick = () => { if (H.relic) $('epoch').hidden = false; else say('Per
 function evo() { const b = $('evo'), si = H.relic && C.era < 2; b.hidden = C.era > 1; b.classList.toggle('chiusa', !si); b.classList.toggle('viva', si); sottoscritta(b, si ? 'scegli la via' : 'reliquia'); if (si) $('lista').prepend(b); else $('lista').append(b); }
 
 /* ---------- a ogni aggiornamento ---------- */
+/* sul telefono le caselle scorrono: quella in evidenza si porta in vista da sola, una volta */
+let vista = '';
+function porta(i) { if (i == vista || $('lista').hidden) return; vista = i; const l = $('lista'), b = i && $(i); if (b && b.parentElement == l) l.scrollLeft += b.getBoundingClientRect().left - l.getBoundingClientRect().left - (l.clientWidth - b.offsetWidth) / 2; }
 const PLURALI = { fante: ['soldato', 'soldati'], medico: ['medico', 'medici'], camminatore: ['camminatore', 'camminatori'] };
 const contate = l => Object.entries(PLURALI).map(([t, p]) => [l.filter(u => u.tipo == t).length, p]).filter(([n]) => n).map(([n, p]) => `${n} ${p[n > 1 ? 1 : 0]}`).join(', ');
 const minuti = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -80,7 +82,7 @@ function pannello() {
   if (scelto && !sites.includes(scelto)) scegli(null); const p = C.plan, w = p && POTERI[p.k], g = !p && !scelto && !Q.won && PASSI[passo], segno = g ? g[0] : !p && passo >= PASSI.length ? missione()?.casella : '';
   $('guida').hidden = !g; if (g) scrivi($('passo'), `${passo + 1} di ${PASSI.length}. ${g[1]}`); $('lista').hidden = !!p || !!scelto; $('scheda').hidden = !scelto || !!p; $('posa').hidden = !p; $('sel').hidden = !!g || !!scelto;
   for (const i in CASELLE) { const b = $(i), k = CASELLE[i], c = prezzo(k), no = bloccato(k), pochi = !no && C.ore < c; b.classList.toggle('chiusa', !!no); b.classList.toggle('manca', pochi); b.classList.toggle('indica', segno == i); sottoscritta(b, no ? no[0] : pochi ? `mancano ${manca(c)}` : `${c} cristalli`); }
-  if (scelto) { const c = EDIFICI[scelto.kind].costo[scelto.liv], b = $('bMigliora'); if (c !== undefined) { b.classList.toggle('manca', C.ore < c); sottoscritta(b, C.ore < c ? `mancano ${manca(c)}` : `${c} cristalli`); } }
+  porta(segno || ''); if (scelto) { const c = EDIFICI[scelto.kind].costo[scelto.liv], b = $('bMigliora'); if (c !== undefined) { b.classList.toggle('manca', C.ore < c); sottoscritta(b, C.ore < c ? `mancano ${manca(c)}` : `${c} cristalli`); } }
   for (const k in POTERI) { const b = $('p' + k), si = livNucleo() >= POTERI[k].nucleo; b.hidden = !si || !!p; if (!si) continue; b.classList.toggle('manca', PO[k] > 0); b.style.setProperty('--q', PO[k] / POTERI[k].attesa); sottoscritta(b, PO[k] > 0 ? minuti(Math.ceil(PO[k])) : 'pronto'); }
   $('pRi').hidden = !!p || !crew.some(u => Math.hypot(u.tx, u.tz) > 26); sottoscritta($('pRi'), 'alla base'); $('poteri').hidden = !$('poteri').querySelector('.casella:not([hidden])');
   if (p) { $('qui').hidden = p.x === undefined; scrivi($('qui'), w ? 'Colpisci il gruppo più fitto' : 'Costruisci nel punto consigliato'); }
