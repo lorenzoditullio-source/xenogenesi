@@ -4,7 +4,7 @@ Il gioco cresce a tappe. Ogni tappa finisce con qualcosa che si può giocare, co
 
 ## Dove siamo
 
-Funzionano: l'introduzione alla storia, una partita completa dal pozzo alla vittoria, le due visuali, la colonia che vive mentre esplori e cresce di livello, con poteri e missioni, nove specie di ragni, la Matriarca, un secondo pianeta con il Guardiano e due finali, una reliquia, la seconda epoca con tre vie, le ondate sempre più grandi, computer e telefono, il programma da installare su Windows. La partita si salva da sola nel browser. La grotta ha tre zone laterali con rampino, tuta e celle di energia. Manca la musica. La prossima è la tappa 2.
+Funzionano: l'introduzione alla storia, una partita completa dal pozzo alla vittoria, le due visuali, la colonia che vive mentre esplori e cresce di livello, con poteri e missioni, il deserto da scoprire sotto la tempesta con covi e spedizioni, nove specie di ragni, la Matriarca, un secondo pianeta con il Guardiano e due finali, una reliquia, la seconda epoca con tre vie, le ondate sempre più grandi, computer e telefono, il programma da installare su Windows. La partita si salva da sola nel browser. La grotta ha tre zone laterali con rampino, tuta e celle di energia. Manca la musica. La prossima è la tappa 2.
 
 ## Tappa 1. Una partita che si può vincere (costruita)
 
@@ -18,6 +18,7 @@ Resta una verifica che nessuna prova automatica può fare: guardare una persona 
 - Rampino, nella cripta: raggiunge la galleria alta (costruito, in `js/stanze.js`).
 - Tuta sigillata, nella galleria alta: permette di camminare nell'acido e raggiungere il fondo del lago (costruita, in `js/stanze.js`).
 - Zone enormi da esplorare e luoghi da scoprire nel deserto (costruiti, in `js/paesaggi.js`).
+- Tempesta, covi e spedizioni con sei reperti (costruiti, in `js/tempesta.js`, `js/covi.js` e `js/spedizioni.js`).
 - Terza epoca, con un edificio e una truppa diversi per ogni via.
 - Salvataggio nel browser: si riprende da dove si era rimasti (costruito, in `js/salva.js`).
 
@@ -32,7 +33,7 @@ Nuovi ragni, uno alla volta, ognuno con un modo diverso di mettere in difficolt�
 - **Mimetico**: quasi invisibile finché resta fermo, lo tradiscono gli occhi.
 - **Portascudo**: protegge gli altri, si colpisce solo di fianco.
 
-In superficie: una seconda risorsa ricavata dai ragni abbattuti, tecnologie da scegliere, altri nidi da distruggere.
+In superficie: una seconda risorsa ricavata dai ragni abbattuti, tecnologie da scegliere. I nidi minori da distruggere ci sono già.
 
 ## Tappa 4. Atmosfera e comodità
 

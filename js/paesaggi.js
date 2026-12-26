@@ -87,7 +87,7 @@ const TROVATI = [
   { nemici: ['straziatore', 'corrosivo', 'straziatore', 'straziatore'], dice: 'È il modulo di Varga, precipitato. Nella stiva restano 180 cristalli.', premio: () => { C.ore += 180; } },
   { nemici: ['corrosivo', 'corrosivo', 'straziatore', 'covatrice'], dice: 'Pietre dei Primi, puntate verso una stella. Studiarle vale 25 punti per l’Arsenale.', premio: () => guadagna(25, true) },
   { nemici: ['straziatore', 'straziatore', 'corrosivo', 'corrosivo'], dice: 'Le ossa di un Colosso grande come la base. Chi l’ha ucciso? Fra le costole ci sono 120 cristalli.', premio: () => { C.ore += 120; } },
-  { nemici: ['straziatore', 'covatrice', 'straziatore'], dice: 'Una capsula di salvataggio, chiusa dall’interno. Tre soldati sono ancora vivi e si uniscono a te.', premio: q => { for (let i = 0; i < 3 && crew.length < 40; i++) { const u = recruit(q.x - 2 + i * 2, q.z + 3); u.sel = true; } } },
+  { nemici: ['straziatore', 'covatrice', 'straziatore'], dice: 'Una capsula di salvataggio, chiusa dall’interno. Tre soldati sono ancora vivi e si uniscono a te.', premio: q => { for (let i = 0; i < 3 && tutti() < 40; i++) { const u = recruit(q.x - 2 + i * 2, q.z + 3); u.sel = true; } } },
   { nemici: ['corrosivo', 'straziatore', 'straziatore'], dice: 'Un deposito della prima spedizione: 80 cristalli e 15 punti per l’Arsenale.', premio: () => { C.ore += 80; guadagna(15, true); } },
 ];
 {
@@ -106,7 +106,7 @@ const TROVATI = [
   add(land, fuse(p), neutra(0xffffff)); add(land, fuse(scuri), neutra(0xffffff, 'rock')); scatter(land, G.ball(1, 1), glow(COL.ice, 2.6), luci).castShadow = false;
   /* piante aliene e cristalli minuti, perché il deserto non sia vuoto */
   const rami = [], schegge = [], sacche = []; for (let i = 0; i < 230; i++) {
-    const a = r() * 6.28, d = 15 + r() ** .7 * 52, x = Math.cos(a) * d, z = Math.sin(a) * d, s = .5 + r() * .9, w = r() * 6; if (LUOGHI.some(l => Math.hypot(l.x - x, l.z - z) < l.r + 1) || ROCCE.some(l => Math.hypot(l.x - x, l.z - z) < l.r + .5) || Math.hypot(nest.x - x, nest.z - z) < 8 || sites.some(b => Math.hypot(b.x - x, b.z - z) < b.r + 1.5) || Math.hypot(shaft.x - x, shaft.z - z) < 4) continue; const y = floorL(x, z);
+    const a = r() * 6.28, d = 15 + r() ** .7 * 52, x = Math.cos(a) * d, z = Math.sin(a) * d, s = .5 + r() * .9, w = r() * 6; if (LUOGHI.some(l => Math.hypot(l.x - x, l.z - z) < l.r + 1) || TANE.some(l => Math.hypot(l[0] - x, l[1] - z) < 6) || ROCCE.some(l => Math.hypot(l.x - x, l.z - z) < l.r + .5) || Math.hypot(nest.x - x, nest.z - z) < 8 || sites.some(b => Math.hypot(b.x - x, b.z - z) < b.r + 1.5) || Math.hypot(shaft.x - x, shaft.z - z) < 4) continue; const y = floorL(x, z);
     if (i % 3 == 0) for (let j = 0; j < 4; j++) rami.push([x + Math.cos(w + j * 1.6) * s * .3, y + s * .7, z + Math.sin(w + j * 1.6) * s * .3, s * .14, s * 1.7, Math.sin(w + j * 1.6) * .5, 0]); else if (i % 3 == 1) schegge.push([x, y + s * .2, z, s * .16, s * .9, r() * .5, w]); else sacche.push([x, y + s * .15, z, s * .42, s * .5, 0, w]);
   }
   scatter(land, loft([[0, -.5, 0, 1], [.3, 0, 0, .7], [-.2, .35, 0, .4], [.1, .5, 0, .05]], 7, 5), mat(0x8a2f3c, { emissive: 0xff5638, emissiveIntensity: .12 }), rami); scatter(land, G.cone(1, 1, 5), M.crystal, schegge); scatter(land, G.ball(1, 1), mat(0x6a3a5c, { kind: 'flesh', rim: 0xffa070 }), sacche);

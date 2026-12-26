@@ -24,7 +24,7 @@ function step(dt) {
 }
 function draw() {
   post.render(view == 'cave' ? cave : land, cam);
-  if (view == 'colony') tags.forEach((p, i) => { const [x, y] = scr(...p); const e = $('tags').children[i], via = i > 2 && PA.luoghi.has(i - 3) || y < 100 || y > innerHeight || x < -80 || x > innerWidth + 80 || p[2] > C.tz + C.d * .7; e.hidden = via; if (!via) e.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`; });
+  if (view == 'colony') tags.forEach((p, i) => { const [x, y] = scr(...p); const e = $('tags').children[i], via = p[3]?.() || y < 100 || y > innerHeight || x < -80 || x > innerWidth + 80 || p[2] > C.tz + C.d * .7; e.hidden = via; if (!via) e.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`; });
   if (ticks++ % 6 == 0) { mini(); hud(); }
 }
 const X = window.__x = { H, C, crew, foes, sites, bugs, corpses, hero, orbs, manual: !!window.__manual, step, draw, get scale() { return scale; } };   // per le prove automatiche
@@ -50,6 +50,6 @@ function frame(now) {
 function start(s = {}) {
   const vecchia = !s.view && leggi(); if (vecchia) try { proponi(vecchia); $('load').hidden = true; requestAnimationFrame(frame); return; } catch { cancella(); fermo = ''; $('ripresa').hidden = true; document.body.classList.remove('racconto'); newGame(); foes.forEach(releaseSpider); foes.length = 0; }
   if (s.relic) { H.relic = true; relic.visible = false; } if (s.way) { C.era = 2; C.way = s.way; place(s.way, 2, -13, false); } if (s.open) H.open = 1; if (s.won) Q.won = true;
-  wave(FIRST, 21, -15); tanks(); evo(); setView(s.view || 'cave'); if (!s.view) apriStoria(); $('load').hidden = true; requestAnimationFrame(frame);
+  wave(FIRST, 21, -15); resetTempesta(); tanks(); evo(); setView(s.view || 'cave'); if (!s.view) apriStoria(); $('load').hidden = true; requestAnimationFrame(frame);
 }
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ view: pagina < 0 ? view : '', relic: H.relic, way: C.way, open: H.open >= 1, won: Q.won })); hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
