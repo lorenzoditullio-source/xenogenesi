@@ -61,7 +61,7 @@ function buildAt(p) {
   const { k, c } = C.plan, no = vieta(k, p.x, p.z); if (no) { mostraGhost(p.x, p.z); return say(no); } if (C.ore < c) { annulla(); return poveri(c); }
   C.ore -= c; place(k, p.x, p.z); annulla(); say(k == 'turret' ? 'Torretta in arrivo: sparerà da sola ai ragni vicini.' : 'Estrattore in arrivo: avrai più cristalli.'); if (k == 'turret') fatto(0);
 }
-const cv = $('c'), ptr = new Map(); let drag = null, pinch = 0;
+const cv = $('c'), ptr = new Map(); let drag = null, pinch = 0, dito = null;   // dito: quello che tiene premuto Spara
 const locked = () => document.pointerLockElement == cv;
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('pointerdown', e => {
@@ -71,7 +71,7 @@ cv.addEventListener('pointerdown', e => {
   drag = { x: e.clientX, y: e.clientY, touch: e.pointerType != 'mouse', moved: false };
 });
 addEventListener('pointermove', e => {
-  if (view == 'cave') { const q = ptr.get(e.pointerId), l = locked(); if (l || q) { const dx = l ? e.movementX : e.clientX - q[0], dy = l ? e.movementY : e.clientY - q[1], k = (e.pointerType == 'mouse' ? .0024 : .006) * imp.vista / 100; H.yaw -= dx * k; H.pitch = clamp(H.pitch - dy * k, -.9, .7); if (q) ptr.set(e.pointerId, [e.clientX, e.clientY]); } return; }
+  if (view == 'cave') { const q = ptr.get(e.pointerId), l = locked(); if (l || q) { if (q && q[2]) { const x = e.clientX - q[0], y = e.clientY - q[1], m = Math.hypot(x, y); if (m < 7) return; q[0] += x / m * 7; q[1] += y / m * 7; } const dx = l ? e.movementX : e.clientX - q[0], dy = l ? e.movementY : e.clientY - q[1], k = (e.pointerType == 'mouse' ? .0024 : .006) * imp.vista / 100; H.yaw -= dx * k; H.pitch = clamp(H.pitch - dy * k, -.9, .7); if (q) ptr.set(e.pointerId, [e.clientX, e.clientY]); } return; }
   if (C.plan && e.target == cv && e.pointerType == 'mouse') { const p = at(e.clientX, e.clientY); if (p) mostraGhost(p.x, p.z); }
   if (!drag) return; const q = ptr.get(e.pointerId); if (!q) return; ptr.set(e.pointerId, [e.clientX, e.clientY]);
   if (ptr.size == 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) C.d = clamp(C.d * pinch / d, 20, 70); pinch = d; drag.moved = true; return; }
@@ -81,7 +81,7 @@ addEventListener('pointermove', e => {
 });
 const scr = (x, y, z) => { const p = V(x, y, z).project(cam); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight]; };
 function up(e) {
-  ptr.delete(e.pointerId); if (ptr.size < 2) pinch = 0; firing = false; $('box').hidden = true; const d = drag; if (!d || ptr.size) return; drag = null; if (view != 'colony' || e.type == 'pointercancel') return;
+  ptr.delete(e.pointerId); if (ptr.size < 2) pinch = 0; if (e.pointerType == 'mouse' || e.pointerId == dito) { firing = false; dito = null; } $('box').hidden = true; const d = drag; if (!d || ptr.size) return; drag = null; if (view != 'colony' || e.type == 'pointercancel') return;
   const p = at(e.clientX, e.clientY); if (C.plan) { if (p && !(d.touch && d.moved)) buildAt(p); return; }
   if (d.moved) { if (d.touch) return; const [x0, x1] = [d.x, e.clientX].sort((a, b) => a - b), [y0, y1] = [d.y, e.clientY].sort((a, b) => a - b); crew.forEach(u => { const [x, y] = scr(u.x, .8, u.z); u.sel = x >= x0 && x <= x1 && y >= y0 && y <= y1; }); return; }
   if (!p) return; if (Math.hypot(p.x - shaft.x, p.z - shaft.z) < 3) return swap(); const u = near(p, crew, 1.6); if (u) crew.forEach(o => o.sel = o == u || d.touch && o.sel); else { if (!crew.some(o => o.sel)) crew.forEach(o => o.sel = true); order(p); }
@@ -93,7 +93,9 @@ addEventListener('keyup', e => { keys[e.code] = false; if (e.code == 'Space') H.
 const st = $('stick'), nub = st.firstElementChild; let sid = null;
 const mv = e => { const r = st.getBoundingClientRect(); const c = r.width / 2; let x = (e.clientX - r.left - c) / (c * .8), y = (e.clientY - r.top - c) / (c * .8); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } stick.x = x; stick.y = y; nub.style.transform = `translate(${x * c * .58}px,${y * c * .58}px)`; };
 st.onpointerdown = e => { sid = e.pointerId; st.setPointerCapture(sid); mv(e); }; st.onpointermove = e => { if (e.pointerId == sid) mv(e); }; st.onpointerup = st.onpointercancel = () => { sid = null; stick.x = stick.y = 0; nub.style.transform = ''; };
-$('jump').onpointerdown = jump; $('hook').onpointerdown = lancia; $('hook').oncontextmenu = e => e.preventDefault(); $('fire').onpointerdown = e => { e.stopPropagation(); firing = true; }; $('fire').oncontextmenu = $('jump').oncontextmenu = e => e.preventDefault();
+/* i pulsanti di destra sono anche una leva di mira: si preme e si trascina. Il terzo valore vuol dire che il dito non si è ancora mosso davvero */
+const mirando = e => ptr.set(e.pointerId, [e.clientX, e.clientY, true]);
+$('jump').onpointerdown = e => { mirando(e); jump(); }; $('hook').onpointerdown = e => { mirando(e); lancia(); }; $('hook').oncontextmenu = e => e.preventDefault(); $('fire').onpointerdown = e => { e.stopPropagation(); mirando(e); dito = e.pointerId; firing = true; if (coarse && sayT <= 0) tell('mira', 'Tieni premuto Spara e trascina il dito: miri mentre corri.', 6); }; $('fire').oncontextmenu = $('jump').oncontextmenu = e => e.preventDefault();
 
 $('tags').innerHTML = ['Colonia', 'Pozzo delle caverne', 'Nido dello sciame'].map(s => `<span class="tag">${s}</span>`).join(''); const tags = [[0, 7.6, 0], [shaft.x, 2.6, shaft.z], [nest.x, 5.4, nest.z]];
 const m2 = $('mm').getContext('2d');
