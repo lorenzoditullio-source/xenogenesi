@@ -1,6 +1,6 @@
 // La copia del gioco che resta sul dispositivo: si apre subito e anche senza rete. Se cambia un file, npm run impronta aggiorna la riga qui sotto
 
-const IMPRONTA = 'f49cd569c5ec';
+const IMPRONTA = '1d8a48d9b01f';
 const FILE = ['./', 'css/style.css', 'manifest.json', 'icone/icona-192.png', 'icone/icona-iphone.png', 'js/installa.js', 'js/avvio.js', 'js/gfx.js', 'js/audio.js', 'js/shapes.js', 'js/rig.js', 'js/hero.js', 'js/specie.js', 'js/creatures.js', 'js/units.js', 'js/cave.js', 'js/queen.js', 'js/colony.js', 'js/ui.js', 'js/storia.js', 'js/main.js'];
 const NOME = `xenogenesi-${IMPRONTA}`, GRAFICA = 'https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js', CARATTERE = 'https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700&display=swap';
 

@@ -67,6 +67,8 @@ Funziona senza Internet. **F11** passa a schermo intero e torna indietro. Per to
 
 ## Giocare dal browser e installarlo sul telefono
 
+Si gioca sia in verticale sia in orizzontale: basta girare il telefono, con il blocco rotazione spento.
+
 Indirizzo del gioco: https://lorenzoditullio-source.github.io/xenogenesi/
 
 - **Android, e Chrome o Edge su PC**: premi **Installa il gioco** nella prima schermata, oppure usa la voce del menu del browser.

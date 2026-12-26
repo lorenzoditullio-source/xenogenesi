@@ -5,7 +5,7 @@ function resize() {
   const c = view == 'cave'; R.setPixelRatio(scale); R.setSize(innerWidth, innerHeight, false); post.size(Math.round(innerWidth * scale), Math.round(innerHeight * scale));
   post.fin.ex.value = c ? 1.5 : 1; post.fin.vg.value = c ? 1.35 : .9; post.fin.bl.value = c ? .4 : .3; U.uVein.value = c ? 1 : 0; cam.aspect = innerWidth / innerHeight; cam.fov = c ? (cam.aspect < 1 ? 74 : 62) : 40; cam.updateProjectionMatrix();
 }
-addEventListener('resize', resize);
+addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 350));   // girando il telefono l'iPhone dà le misure nuove in ritardo
 
 /* un passo del mondo */
 function step(dt) {
