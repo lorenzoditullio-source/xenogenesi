@@ -2,7 +2,7 @@
 
 Un gioco 3D che si apre nel browser oppure si installa su Windows. Unisce tre idee: la colonia da costruire e difendere in tempo reale, la civiltà che avanza per epoche e l'esplorazione di caverne in terza persona. Le due parti vivono insieme: mentre esplori, la colonia continua a estrarre cristalli e a difendersi.
 
-È un prototipo che si gioca dall'inizio alla vittoria. Oggi ci sono due pianeti, una reliquia, la seconda epoca con tre vie, una colonia con undici edifici che crescono di livello, nove specie di ragni, gli scontri con la Matriarca e il Guardiano e due finali. Il percorso verso la versione completa è in [docs/sviluppo.md](docs/sviluppo.md), l'idea di partenza in [docs/progetto.md](docs/progetto.md).
+È un prototipo che si gioca dall'inizio alla vittoria. Oggi ci sono due pianeti, una reliquia, la seconda epoca con tre vie, una colonia con undici edifici che crescono di livello, un deserto coperto da una tempesta da esplorare, sei spedizioni, nove specie di ragni, gli scontri con la Matriarca e il Guardiano e due finali. Il percorso verso la versione completa è in [docs/sviluppo.md](docs/sviluppo.md), l'idea di partenza in [docs/progetto.md](docs/progetto.md).
 
 ## Comandi
 
@@ -47,7 +47,7 @@ Ogni pulsante ha la foto di ciò che costruisce. L'anteprima è azzurra dove si 
 | Estrattore | 75 | raccoglie cristalli, va messo accanto a quelli azzurri, al massimo tre per giacimento |
 | Torretta | 100 | spara da sola ai ragni dentro il suo cerchio |
 | Infermeria | 120 | cura le truppe vicine e ripara la colonia |
-| Radar | 120 | mostra quali ragni arrivano nella prossima ondata e la rallenta |
+| Radar | 120 | mostra quali ragni arrivano nella prossima ondata e la rallenta, dirada la tempesta, apre le spedizioni: una squadra fuori per ogni livello |
 | Mortaio | 150, Nucleo 2 | colpisce da lontano gruppi interi, ma non chi è vicino |
 | Pilone | 110, Nucleo 2 | gela il terreno e rallenta i ragni |
 | Bastione, Osservatorio, Germoglio | arrivano con la nuova epoca | uno per ogni via |
@@ -60,11 +60,36 @@ Ogni pulsante ha la foto di ciò che costruisce. L'anteprima è azzurra dove si 
 
 Migliorando il Nucleo arrivano tre poteri, che si ricaricano da soli: il **raggio orbitale** brucia tutto in un cerchio, i **rinforzi** portano tre soldati con una capsula, lo **scudo** ferma ogni danno alla colonia per dodici secondi.
 
-In alto c'è sempre una **missione**: ce ne sono dodici, una alla volta, e ognuna fa scoprire una cosa nuova in cambio di cristalli o punti.
+Le truppe vicine alla base la difendono da sole: corrono verso i ragni che si avvicinano e poi tornano al loro posto. Chi hai mandato lontano resta dove gli hai detto.
+
+In alto c'è sempre una **missione**: ce ne sono diciassette, una alla volta, e ognuna fa scoprire una cosa nuova in cambio di cristalli o punti.
+
+### La tempesta
+
+Il deserto è coperto da una tempesta di sabbia. Si dirada dove passa la squadra, intorno agli edifici e con il radar, e ciò che hai scoperto resta scoperto. Sotto la sabbia non si può costruire. Dentro ci sono:
+
+- **quattordici frammenti** caduti dal cielo, 25 cristalli l'uno: basta passarci vicino
+- **tre covi**, riconoscibili dal bagliore rosso. Dalla sesta ondata ognuno manda una parte dello sciame da un'altra direzione. Sono difesi e sputano acido: servono almeno 12 soldati, oppure torrette, mortai o raggio orbitale. Distrutto un covo arrivano 140 cristalli e 20 punti, e le ondate diventano più piccole
+- due giacimenti in più e i cinque luoghi da scoprire
+
+### Le spedizioni
+
+Con il radar compare il pulsante **Esplora**. Scegli una meta oltre la tempesta e una capsula porta via i soldati che servono. Quando arrivano ti chiedono un ordine: tornare tutti con i cristalli, oppure rischiare per un reperto che vale per tutta la partita.
+
+| Meta | Soldati | Radar | Senza rischiare | Reperto | Che cosa si rischia |
+|---|---|---|---|---|---|
+| L'Aurora | 2 | 1 | 130 cristalli | Reattore: gli estrattori rendono il 15% in più | uno non torna |
+| Il cratere di vetro | 3 | 1 | 160 cristalli | Lente: il raggio orbitale è più largo e torna prima | tornano ustionati |
+| L'oasi sepolta | 3 | 1 | 150 cristalli | Fiore: le truppe guariscono da sole, piano | uno non torna |
+| La torre dei Primi | 4 | 2 | 30 punti | Tavola: i ragni danno la metà dei punti in più | parte subito un'ondata |
+| Il cimitero dei Colossi | 5 | 2 | 230 cristalli | Placca: la colonia subisce un quarto dei danni in meno | un Titano li segue a casa |
+| La faglia | 6 | 3 | 40 punti | Feromone: in superficie i ragni mordono un quarto in meno | due non tornano |
+
+Intanto la base ha qualche difensore in meno. Dove hai già preso il reperto puoi tornare per altri cristalli.
 
 Lo sciame cresce: dopo le prime ondate i ragni sono più robusti e ogni cinque arriva un Titano. Quando esplori le caverne questa crescita si ferma, le ondate rallentano e la caserma rimpiazza da sola i soldati caduti, finché ci sono cristalli.
 
-I numeri degli edifici, delle truppe e dei poteri sono in cima a `js/edifici.js` e `js/poteri.js`, le missioni in `js/missioni.js`.
+I numeri degli edifici, delle truppe e dei poteri sono in cima a `js/edifici.js` e `js/poteri.js`, le missioni in `js/missioni.js`, i covi in `js/covi.js`, mete e reperti in `js/spedizioni.js`.
 
 ## La storia
 
@@ -74,7 +99,7 @@ La comandante Varga è scesa sei giorni prima di te e ha lasciato tredici messag
 
 - **La foresta di funghi**: una caverna enorme a destra dell'inizio, aperta da subito. In fondo ci sono le spore vive: dopo un po' di quiete l'energia torna da sola.
 - **La necropoli dei Primi**: a sinistra, dietro una membrana che cede al raggio termico. In fondo ci sono gli stivali del doppio salto.
-- **Il deserto**: cinque luoghi segnalati sulla mappa. Manda la squadra: dalla sabbia escono ragni, ma si trovano cristalli, punti e soldati. Lontano dalla base ci sono altri due giacimenti.
+- **Il deserto**: cinque luoghi segnalati sulla mappa, sotto la tempesta. Manda la squadra: dalla sabbia escono ragni, ma si trovano cristalli, punti e soldati.
 - **Undici casse** della squadra di Varga, fra caverne e Nivalis: ognuna dà 12 punti e una cella di energia.
 
 Mentre sei sotto terra le ondate contro la colonia arrivano più lentamente.
@@ -182,9 +207,11 @@ Per farlo comparire:
 | `js/colony.js` | la superficie: terreno, truppe, ondate, difese |
 | `js/edifici.js` | edifici e truppe: costi, livelli, valori e modelli |
 | `js/poteri.js`, `js/missioni.js` | gli aiuti dall'orbita e le missioni della colonia |
+| `js/tempesta.js`, `js/covi.js` | la sabbia che copre il deserto, i frammenti, i nidi minori da distruggere |
+| `js/spedizioni.js` | le mete lontane, l'ordine da dare, i reperti e le loro due schermate |
 | `js/pannello.js` | i pulsanti con le foto, la posa, la scheda di un edificio, la guida |
 | `js/vite.js` | le barre di vita sopra chi è ferito |
-| `js/foto.js`, `foto/`, `strumenti/foto.js` | le foto degli oggetti e lo studio che le scatta ai modelli del gioco |
+| `js/foto.js`, `foto/`, `strumenti/` | le foto degli oggetti, le vedute delle mete e lo studio che le scatta con i modelli del gioco |
 | `js/creatures.js` | corpo, animazione, morte e pozze dei ragni |
 | `js/hero.js`, `js/units.js` | corpo e animazione dell'esploratrice e delle truppe |
 | `js/rig.js` | la base dell'animazione: passo agganciato al terreno, ginocchia, molle |
@@ -198,7 +225,7 @@ Per farlo comparire:
 | `manifest.json`, `sw.js`, `js/installa.js`, `icone/` | l'installazione dal browser e la copia per giocare senza rete |
 | `pc/` | il programma per Windows: finestra, installatore, icona e la sua prova |
 
-Non ci sono modelli, suoni o immagini scaricati: forme, superfici e rumori sono generati dal codice, e le foto dei pulsanti sono scattate ai modelli stessi con `npm run foto`.
+Non ci sono modelli, suoni o immagini scaricati: forme, superfici e rumori sono generati dal codice, e le foto dei pulsanti e le vedute delle spedizioni sono scattate ai modelli stessi con `npm run foto`.
 
 ## Prove automatiche
 

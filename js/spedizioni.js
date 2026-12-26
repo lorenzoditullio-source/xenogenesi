@@ -12,7 +12,7 @@ const METE = {
 /* dice: scritto sul pulsante   via: quanti non tornano   vita: quanta ne resta a chi torna   poi: che cosa succede quando atterrano */
 const RISCHI = {
   uno: { dice: 'uno di loro non torna', via: 1 }, due: { dice: 'due di loro non tornano', via: 2 }, feriti: { dice: 'tornano tutti ustionati', vita: .3 },
-  ondata: { dice: 'un’ondata parte subito', poi: () => { C.wave = Math.min(C.wave, 1); } }, titano: { dice: 'un Titano li segue fino a casa', poi: () => { if (!Q.won) rise('titano', nest.x - 4, nest.z + 6); } },
+  ondata: { dice: 'un’ondata parte subito', poi: () => { C.wave = Math.min(C.wave, 8); } }, titano: { dice: 'un Titano li segue fino a casa', poi: () => { if (!Q.won) rise('titano', nest.x - 4, nest.z + 6); } },
 };
 /* i reperti valgono per sempre: chi li usa chiede ha('nome') */
 const REPERTI = {
@@ -42,7 +42,7 @@ function parte(k) {
   SP.via.push({ k, fase: 'andata', t: m.tempo, truppe: l.map(u => [u.tipo, u.arma, u.hp]), esito: '' }); SP.partite++; const n = l.length, p = libero(l.reduce((s, u) => s + u.x, 0) / n, l.reduce((s, u) => s + u.z, 0) / n);
   l.forEach((u, i) => { crew.splice(crew.indexOf(u), 1); Object.assign(u, { sel: false, va: null, tg: 1e9, hp: 1e9, tx: p.x + Math.sin(i * 2.1) * 1.5, tz: p.z + Math.cos(i * 2.1) * 1.5, di: p }); imbarco.push(u); });
   manda({ ...p, sale: t => { for (let i = imbarco.length; i--;) { const u = imbarco[i]; if (u.di == p && (Math.hypot(u.x - p.x, u.z - p.z) < 2.6 || t > 6)) { imbarco.splice(i, 1); via(u); if (!land.hidden) { burst(land, { x: u.x, y: 1.2, z: u.z }, { n: 8, c: COL.ice, k: 2.5, sp: 2, up: 4, size: .07, life: .5 }); tone(.12, .08, 620, 880, 'sine'); } } } return !imbarco.some(u => u.di == p); } });
-  if (view == 'colony') say(`${contate(l)} in viaggio verso ${m.nome.replace(/^(Il|La) /, (_, a) => a.toLowerCase() + ' ')}. Quando arrivano ti chiedono un ordine.`, 6); hud(); return true;
+  if (view == 'colony') say(`${contate(l)} in viaggio verso ${m.nome[0].toLowerCase()}${m.nome.slice(1)}. Quando arrivano ti chiedono un ordine.`, 6); hud(); return true;
 }
 
 /* ---------- viaggio, ordine, ritorno ---------- */
@@ -94,7 +94,7 @@ $('chiudiSpe').onclick = chiudiSpedizioni;
 $('mete').onclick = e => { const k = e.target.closest('button')?.dataset.meta; if (!k) return; const v = SP.via.find(v => v.k == k); if (v?.fase == 'attesa') { chiudiSpedizioni(); return apriIncontro(v); } if (!v && !ferma(k)) { chiudiSpedizioni(); parte(k); } else tone(.16, .1, 190, 120, 'square'); };
 
 /* ---------- l'ordine da dare ---------- */
-let incontro = null;
+let incontro = null, precarica = null; const scalda = () => { precarica ??= Object.assign(new Image(), { src: 'foto/mete.webp' }); };   // le vedute si caricano appena c'è il radar, così la schermata si apre già piena
 function apriIncontro(v) {
   const m = METE[v.k], b = (id, t, c) => { $(id).firstChild.textContent = t; $(id).lastElementChild.textContent = c; }; incontro = v; fermo = 'incontro';
   $('veduta').innerHTML = cartolina(v.k); $('tInc').textContent = m.nome; $('trovato').textContent = m.trova; $('premio').innerHTML = `${foto(m.reperto)}<span><b>${REPERTI[m.reperto].nome}</b>${REPERTI[m.reperto].dice}</span>`;
