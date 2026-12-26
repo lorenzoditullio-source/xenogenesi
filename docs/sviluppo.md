@@ -4,7 +4,7 @@ Il gioco cresce a tappe. Ogni tappa finisce con qualcosa che si può giocare, co
 
 ## Dove siamo
 
-Funzionano: l'introduzione alla storia, una partita completa dal pozzo alla vittoria, le due visuali, la colonia che vive mentre esplori, cinque specie di ragni, la Matriarca, una reliquia, la seconda epoca con tre vie, le ondate sempre più grandi, computer e telefono, il programma da installare su Windows. Mancano: il resto delle caverne, i salvataggi e la musica. La prossima è la tappa 2.
+Funzionano: l'introduzione alla storia, una partita completa dal pozzo alla vittoria, le due visuali, la colonia che vive mentre esplori, cinque specie di ragni, la Matriarca, una reliquia, la seconda epoca con tre vie, le ondate sempre più grandi, computer e telefono, il programma da installare su Windows. La partita si salva da sola nel browser. Mancano: il resto delle caverne e la musica. La prossima è la tappa 2.
 
 ## Tappa 1. Una partita che si può vincere (costruita)
 
@@ -18,7 +18,7 @@ Resta una verifica che nessuna prova automatica può fare: guardare una persona 
 - Seconda reliquia, il rampino: raggiunge le piattaforme alte e apre una nuova zona della grotta.
 - Terza reliquia, la tuta stagna: permette di camminare nell'acido.
 - Terza epoca, con un edificio e una truppa diversi per ogni via.
-- Salvataggio nel browser: si riprende da dove si era rimasti.
+- Salvataggio nel browser: si riprende da dove si era rimasti (costruito, in `js/salva.js`).
 
 Fatta quando una partita dura 20-30 minuti e le tre vie si giocano in modo diverso.
 

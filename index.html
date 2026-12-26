@@ -29,6 +29,9 @@
 <div id="win" hidden><div><h2>La Matriarca è caduta</h2><p id="fine"></p><dl id="conti"></dl><button id="again2">Nuova partita</button><button id="stay">Resta sul pianeta</button></div></div>
 <div id="iris"></div>
 <div id="storia" role="dialog" tabindex="-1" aria-labelledby="titolo" hidden><button id="installa" hidden>Installa il gioco</button><p id="istruzioni" hidden>In Safari tocca <b>Condividi</b>, poi <b>Aggiungi alla schermata Home</b>. Il gioco avrà la sua icona e si aprirà a schermo intero.</p><button id="salta">Salta la storia</button><div><div aria-live="polite"><h2 id="titolo"></h2><p id="testo"></p></div><nav><button id="indietro">Indietro</button><span id="conta"></span><button id="avanti">Avanti</button></nav></div></div>
+<div id="ripresa" role="dialog" aria-labelledby="bentornata" hidden><div><h2 id="bentornata">La colonia ti aspettava</h2>
+ <div id="scelta"><p id="dove"></p><nav><button id="dacapo">Ricomincia da capo</button><button id="riprendi">Riprendi</button></nav></div>
+ <div id="conferma" hidden><p>La partita salvata andrà persa e ripartirai dall’inizio.</p><nav><button id="ripensaci">Annulla</button><button id="sicuro">Sì, ricomincia</button></nav></div></div></div>
 <div id="load"><b>Xenogenesi</b><span id="lt" role="status">Preparo il pianeta…</span></div>
 <script src="js/installa.js"></script>
 <script src="js/avvio.js"></script>
@@ -46,5 +49,6 @@
 <script src="js/colony.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/storia.js"></script>
+<script src="js/salva.js"></script>
 <script src="js/main.js"></script>
 </body></html>

@@ -22,6 +22,8 @@ Un gioco 3D che si apre nel browser oppure si installa su Windows. Unisce tre id
 
 La partita si apre con quattro brevi pagine sopra scene vere del gioco: l'arrivo, lo sciame, il pozzo, la reliquia. Si sfogliano con i pulsanti, toccando la scena, con Invio o con le frecce; Esc le salta. Finché leggi il mondo resta fermo. Titoli e testi sono in cima a `js/storia.js`.
 
+La partita si salva da sola ogni pochi secondi e quando esci. Riaprendo il gioco scegli se riprenderla o ricominciare. Il salvataggio resta su quel dispositivo e in quel browser: cancellando i dati del sito si perde.
+
 ## La colonia
 
 La prima volta che sali, una guida in tre passi fa costruire una torretta, addestrare un soldato e muovere la squadra.
@@ -103,6 +105,7 @@ Per farlo comparire:
 | `js/gfx.js`, `js/shapes.js`, `js/audio.js` | materiali, luci, particelle, forme e suoni |
 | `js/ui.js`, `js/main.js` | comandi, messaggi, mappa, ciclo del gioco |
 | `js/storia.js` | la storia prima della partita: testi e inquadrature |
+| `js/salva.js` | il salvataggio della partita e la schermata per riprenderla |
 | `js/avvio.js` | se la grafica o la connessione falliscono all'avvio, riprova da solo e poi lo dice |
 | `manifest.json`, `sw.js`, `js/installa.js`, `icone/` | l'installazione dal browser e la copia per giocare senza rete |
 | `pc/` | il programma per Windows: finestra, installatore, icona e la sua prova |

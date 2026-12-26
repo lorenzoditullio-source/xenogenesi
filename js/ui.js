@@ -30,7 +30,7 @@ function newGame() {
   for (const c of corpses) releaseSpider(c); corpses.length = 0; for (const sc of [cave, land]) { sc.fx.list.length = 0; for (const q of sc.fx.puffs) q.s.visible = false; }
   resetCave(); resetLand(); $('win').hidden = $('over').hidden = $('epoch').hidden = true; trans = 0; swapped = false; tanks(); evo(); setView('cave');
 }
-$('again2').onclick = newGame; $('stay').onclick = () => { $('win').hidden = true; say('Lo sciame si è spento. Puoi tornare in superficie e far crescere la colonia.', 7); };
+$('again2').onclick = () => { cancella(); newGame(); }; $('stay').onclick = () => { $('win').hidden = true; say('Lo sciame si è spento. Puoi tornare in superficie e far crescere la colonia.', 7); };
 $('evo').onclick = () => $('epoch').hidden = false; $('def').onclick = swap; $('mute').onclick = e => { audio(); muted = !muted; if (master) master.gain.value = muted ? 0 : VOLUME; e.currentTarget.textContent = muted ? 'Audio spento' : 'Audio acceso'; e.currentTarget.blur(); };
 for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, audio, true);   // su telefono vale solo il momento in cui il dito si stacca
 $('swap').onclick = e => { e.currentTarget.blur(); swap(); };
