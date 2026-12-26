@@ -1,6 +1,6 @@
 # Xenogenesi
 
-Un gioco 3D che si apre nel browser, senza installare nulla. Unisce tre idee: la colonia da costruire e difendere in tempo reale, la civiltà che avanza per epoche e l'esplorazione di caverne in terza persona. Le due parti vivono insieme: mentre esplori, la colonia continua a estrarre cristalli e a difendersi.
+Un gioco 3D che si apre nel browser oppure si installa su Windows. Unisce tre idee: la colonia da costruire e difendere in tempo reale, la civiltà che avanza per epoche e l'esplorazione di caverne in terza persona. Le due parti vivono insieme: mentre esplori, la colonia continua a estrarre cristalli e a difendersi.
 
 È un prototipo che si gioca dall'inizio alla vittoria. Oggi ci sono una caverna, una reliquia, la seconda epoca con tre vie, cinque specie di ragni e lo scontro finale con la Matriarca. Il percorso verso la versione completa è in [docs/sviluppo.md](docs/sviluppo.md), l'idea di partenza in [docs/progetto.md](docs/progetto.md).
 
@@ -40,7 +40,15 @@ Si entra nella sua sala bruciando la membrana con il raggio termico, che si otti
 
 Chi cade riparte dalla membrana e ritrova la Matriarca all'inizio della fase in cui era arrivato. Intanto in superficie esce solo metà dello sciame.
 
-## Provarlo sul tuo computer
+## Installarlo su Windows
+
+1. Nella pagina del repository apri **Releases**, a destra, e scarica `Installa-Xenogenesi-….exe`.
+2. Fai doppio clic sul file. Il gioco si installa, mette un'icona sul desktop e si avvia.
+3. La prima volta Windows può mostrare «PC protetto da Windows», perché il programma non ha una firma digitale. Scegli **Ulteriori informazioni**, poi **Esegui comunque**.
+
+Funziona senza Internet. **F11** passa a schermo intero e torna indietro. Per toglierlo: Impostazioni, App, App installate.
+
+## Provarlo senza installarlo
 
 Scarica la cartella e apri `index.html` con un doppio clic. Serve la connessione a Internet, perché la libreria grafica viene caricata dalla rete.
 
@@ -74,6 +82,8 @@ Per farlo comparire:
 | `js/rig.js` | la base dell'animazione: passo agganciato al terreno, ginocchia, molle |
 | `js/gfx.js`, `js/shapes.js`, `js/audio.js` | materiali, luci, particelle, forme e suoni |
 | `js/ui.js`, `js/main.js` | comandi, messaggi, mappa, ciclo del gioco |
+| `js/avvio.js` | se la grafica o la connessione falliscono all'avvio, riprova da solo e poi lo dice |
+| `pc/` | il programma per Windows: finestra, installatore, icona e la sua prova |
 
 Non ci sono modelli o suoni scaricati: forme, superfici e rumori sono generati dal codice.
 
@@ -91,8 +101,14 @@ Per lanciarne una parte sola basta un pezzo del nome: `SOLO="Matriarca" npm test
 
 GitHub le esegue da solo a ogni proposta di modifica.
 
+## Preparare una nuova versione per Windows
+
+Cambia il numero in `version` dentro `package.json` e unisci la modifica a `main`. Una macchina Windows di GitHub costruisce l'installatore, lo installa, prova il gioco, lo disinstalla e, se tutto funziona, lo aggiunge a **Releases**.
+
+Per provare il programma dai sorgenti: `npm install`, poi nella cartella `pc` `npm install` e `npm start`.
+
 ## Crediti e licenza
 
-La grafica usa [Three.js](https://threejs.org), distribuito con licenza MIT. Il carattere è Saira, con licenza Open Font. Nomi e creature sono originali.
+La grafica usa [Three.js](https://threejs.org), distribuito con licenza MIT. Il carattere è Saira, con licenza Open Font. Il programma per Windows usa [Electron](https://www.electronjs.org), con licenza MIT. Nomi e creature sono originali.
 
 La licenza del gioco non è ancora stata scelta: finché manca, chi guarda il codice non ha il permesso di riutilizzarlo.

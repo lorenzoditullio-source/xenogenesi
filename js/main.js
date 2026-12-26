@@ -1,6 +1,6 @@
 // Ciclo principale: tempo, passaggio fra le visuali, disegno
 
-let scale = Math.min(devicePixelRatio, coarse ? 1.35 : 1.75), slow = 0, last = performance.now(), time = 0, ticks = 0, veil = 0;
+let scale = Math.min(devicePixelRatio, coarse ? 1.35 : 1.75), slow = 0, lenti = 0, last = performance.now(), time = 0, ticks = 0, veil = 0;
 function resize() {
   const c = view == 'cave'; R.setPixelRatio(scale); R.setSize(innerWidth, innerHeight, false); post.size(Math.round(innerWidth * scale), Math.round(innerHeight * scale));
   post.fin.ex.value = c ? 1.5 : 1; post.fin.vg.value = c ? 1.35 : .9; post.fin.bl.value = c ? .4 : .3; U.uVein.value = c ? 1 : 0; cam.aspect = innerWidth / innerHeight; cam.fov = c ? (cam.aspect < 1 ? 74 : 62) : 40; cam.updateProjectionMatrix();
@@ -28,8 +28,9 @@ const X = window.__x = { H, C, crew, foes, sites, bugs, corpses, hero, orbs, man
 function frame(now) {
   requestAnimationFrame(frame); const raw = now - last; last = now; if (X.manual) return;
   const n = clamp(Math.ceil(raw / 34), 1, 3), dt = Math.min(raw, 100) / n / 1000; for (let i = 0; i < n; i++) step(dt); draw();
-  /* se il dispositivo fatica, abbassa la risoluzione */
-  if (raw < 400 && time > 2) { slow = lerp(slow, raw, .04); if (slow > 30 && scale > .75) { scale = Math.max(.7, scale * .82); slow = 16; resize(); } }
+  /* se il dispositivo fatica, abbassa la risoluzione. Un fotogramma lunghissimo da solo è una pausa, tre di fila un computer lento; sotto le 11 immagini al secondo può scendere di più */
+  lenti = raw > 90 ? lenti + 1 : 0;
+  if (time > 2 && (raw < 400 || lenti > 2)) { const min = lenti > 6 ? .45 : .7; slow = lerp(slow, raw, .04); if (slow > 30 && scale > min + .05) { scale = Math.max(min, scale * .82); slow = 16; resize(); } }
 }
 function start(s = {}) {
   if (s.relic) { H.relic = true; relic.visible = false; } if (s.way) { C.era = 2; C.way = s.way; place(s.way, 2, -13, false); } if (s.open) H.open = 1; if (s.won) Q.won = true;

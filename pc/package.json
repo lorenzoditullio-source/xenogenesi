@@ -1,0 +1,17 @@
+{
+  "name": "xenogenesi",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Xenogenesi",
+  "author": "Xenogenesi",
+  "main": "main.js",
+  "scripts": {
+    "start": "node prepara.js && electron .",
+    "prova": "node prova.js",
+    "installatore": "node costruisci.js"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  }
+}

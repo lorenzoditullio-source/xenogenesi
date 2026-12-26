@@ -126,6 +126,15 @@ module.exports = prova => [
     assert.ok(cm < .5, `oscilla di ${cm.toFixed(1)} cm`);
   }),
 
+  prova('se il computer fatica la risoluzione scende, anche quando è lentissimo, e una pausa non conta', async p => {
+    const r = await p.evaluate(() => {
+      window.requestAnimationFrame = () => 0; draw = () => {}; __x.manual = false;   // il ciclo vero, con il tempo deciso dalla prova
+      const conta = (...tratti) => { scale = 1.5; slow = 0; time = 10; let t = last = 1e6; for (const [ms, secondi] of tratti) for (let s = 0; s < secondi * 1000; s += ms) frame(t += ms); return scale; };
+      return { fluido: conta([16.7, 8]), fatica: conta([45, 8]), lento: conta([200, 8]), lentissimo: conta([800, 8]), pausa: conta([16.7, 3], [60000, 1], [16.7, 3], [5000, 1], [16.7, 3]) };
+    });
+    assert.equal(r.fluido, 1.5); assert.equal(r.pausa, 1.5); assert.ok(r.fatica <= .7, `fatica: ${r.fatica}`); assert.ok(r.lento <= .5, `lento: ${r.lento}`); assert.ok(r.lentissimo <= .5, `lentissimo: ${r.lentissimo}`);
+  }),
+
   prova('un ragno nuovo si aggiunge con un solo blocco in specie.js', async p => {
     const r = await p.evaluate(() => {
       only(() => false); SPECIE.prova = { nome: 'Prova', vita: 2, velocita: 3, vista: 10, danno: 1, morso: 1, scala: .8, premio: 1, balzo: true, pozza: { raggio: 3, durata: 4 }, figli: { specie: 'piccolo', dopo: 2, quanti: 2, massimo: 2 }, forma: { zampe: 6, armi: 'falci', testa: 'ragno', addome: 'uova', spessore: 1 }, colori: { pelle: 0x334455, piastra: 0x112233, osso: 0xccccaa, luce: 0x33aaff, bordo: 0x2255aa, crepe: 0x0a2a55 } };
