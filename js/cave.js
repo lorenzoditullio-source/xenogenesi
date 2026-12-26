@@ -273,12 +273,16 @@ function stepBug(b, dt, t) {
     }
     if (b.act == 'colpo' && b.at > BITE.up + .05 && !b.done) { b.done = true; noise(.16, .35 * near01(b), 1800, 300, 1.5); if (d < reach + .35 && off < .95 && Math.abs(H.p.y - b.y) < 1.5 + b.S * .5) hurt(s.danno, b.x, b.z); }
     if (b.act == 'carica' && b.at > CROUCH) { const vy = s.leggero ? 3.9 : 4.7, T1 = 2 * vy / 17, v = Math.min(11, (d + .2) / T1); act(b, ''); Object.assign(b, { st: 'balzo', air: true, vy, vx: ux * v, vz: uz * v, leap: 2.4 + Math.random() * 1.8 }); shriek(.4 * near01(b), s.leggero ? 2.8 : 1.35); }
-    if (s.figli && same && d < 26) stepBrood(b, dt, kids(b), 14 - bugs.length, (k, x, y, z, a) => { const q = hatch(k, x, y, z, a, 'nascita'); q.rage = 1; return q; });
+    if (s.figli && same && d < 26) stepBrood(b, dt, kids(b), 14 - bugs.length, (k, x, y, z, a) => { const q = hatch(k, x, y, z, a, 'nascita'); q.q = b.q; contieni(q); q.rage = 1; return q; });
   }
   /* confini: riva del lago, pareti, piedistallo, esploratrice, altri ragni */
-  if (b.q) { const q = b.q, u = clamp(b.x * q.s - q.x0, q.riva, q.L - 3.4), l = q.w(u) * .7; b.x = q.s * (q.x0 + u); b.z = clamp(b.z, q.z0 - l, q.z0 + l); } else { const lim = cR(b.z) * .8, k = BANKS[bank(b.hz)]; b.x = clamp(b.x, -lim, lim); b.z = clamp(b.z, k[0], k[1]); }
+  contieni(b);
   if (!b.air && b.st != 'soffitto') { push(b, altar.x, altar.z, 2.1 + b.S * .5, 1); push(b, H.p.x, H.p.z, b.S * 1.35 + .35, 1); for (const o of bugs) if (o != b && !o.air && o.roll == 0) push(b, o.x, o.z, (b.S + o.S) * .95); if (queen && queen.roll == 0) push(b, queen.x, queen.z, 3.2); }
   animSpider(b, dt, t);
+}
+/* dentro la sua stanza, o dalla sua parte della grotta */
+function contieni(b) {
+  if (b.q) { const q = b.q, u = clamp(b.x * q.s - q.x0, q.riva, q.L - 3.4), l = q.w(u) * .7; b.x = q.s * (q.x0 + u); b.z = clamp(b.z, q.z0 - l, q.z0 + l); } else { const lim = cR(b.z) * .8, k = BANKS[bank(b.hz)]; b.x = clamp(b.x, -lim, lim); b.z = clamp(b.z, k[0], k[1]); }
 }
 function push(a, x, z, r, k = .3) { const dx = a.x - x, dz = a.z - z, d = Math.hypot(dx, dz); if (d < r && d > .001) { a.x += dx / d * (r - d) * k; a.z += dz / d * (r - d) * k; } }
 
