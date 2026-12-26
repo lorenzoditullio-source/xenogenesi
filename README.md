@@ -65,17 +65,18 @@ Chi cade riparte dalla membrana e ritrova la Matriarca all'inizio della fase in 
 
 Funziona senza Internet. **F11** passa a schermo intero e torna indietro. Per toglierlo: Impostazioni, App, App installate.
 
-## Provarlo senza installarlo
+## Giocare dal browser e installarlo sul telefono
 
-Scarica la cartella e apri `index.html` con un doppio clic. Serve la connessione a Internet, perché la libreria grafica viene caricata dalla rete.
+Indirizzo del gioco: https://lorenzoditullio-source.github.io/xenogenesi/
 
-## Pubblicarlo con GitHub Pages
+- **Android, e Chrome o Edge su PC**: premi **Installa il gioco** nella prima schermata, oppure usa la voce del menu del browser.
+- **iPhone e iPad**: in Safari tocca **Condividi**, poi **Aggiungi alla schermata Home**.
 
-1. Su GitHub apri il repository, poi **Settings** e **Pages**.
-2. In **Source** scegli **Deploy from a branch**.
-3. In **Branch** scegli `main` e la cartella `/ (root)`, poi **Save**.
+Il gioco installato ha la sua icona, si apre a schermo intero e, dopo la prima apertura, funziona anche senza Internet. Le versioni nuove arrivano da sole.
 
-Dopo qualche minuto GitHub mostra in quella pagina l'indirizzo del gioco. Da quel momento ogni modifica unita a `main` aggiorna il sito da sola. Con un account gratuito il repository deve essere pubblico.
+L'indirizzo è gestito da GitHub Pages: **Settings**, **Pages**, **Deploy from a branch**, ramo `main`, cartella `/ (root)`. Ogni modifica unita a `main` aggiorna il sito.
+
+Per provare i sorgenti basta aprire `index.html` con un doppio clic. Serve Internet, perché la libreria grafica viene caricata dalla rete.
 
 ## Aggiungere un ragno
 
@@ -101,6 +102,7 @@ Per farlo comparire:
 | `js/ui.js`, `js/main.js` | comandi, messaggi, mappa, ciclo del gioco |
 | `js/storia.js` | la storia prima della partita: testi e inquadrature |
 | `js/avvio.js` | se la grafica o la connessione falliscono all'avvio, riprova da solo e poi lo dice |
+| `manifest.json`, `sw.js`, `js/installa.js`, `icone/` | l'installazione dal browser e la copia per giocare senza rete |
 | `pc/` | il programma per Windows: finestra, installatore, icona e la sua prova |
 
 Non ci sono modelli o suoni scaricati: forme, superfici e rumori sono generati dal codice.

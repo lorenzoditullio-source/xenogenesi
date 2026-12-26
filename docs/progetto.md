@@ -25,3 +25,5 @@
 **Aggiunto il 26/12/2026.** Introduzione alla storia: una colonia senza carburante per tornare, lo sciame risvegliato dalle estrazioni, un pozzo scavato da altri, una reliquia di chi per sopravvivere aveva imparato a cambiare, cioè la xenogenesi. Quattro pagine brevi, da saltare quando si vuole, solo all'apertura del gioco e non a ogni nuova partita.
 
 **Aggiunto il 26/12/2026.** Costruire si capisce da solo: guida in tre passi, anteprima con la zona difesa, punto consigliato, pulsanti che dicono a che cosa servono e quanti cristalli mancano. Il clic semplice sul terreno muove la squadra, come il tocco sul telefono; il clic destro continua a funzionare.
+
+**Aggiunto il 26/12/2026.** Installazione dal browser su Android, iPhone e PC, con icona, schermo intero, uso senza rete e aggiornamenti automatici. Evita gli store, che chiedono costi e revisioni.
