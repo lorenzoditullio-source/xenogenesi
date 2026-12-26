@@ -64,5 +64,5 @@ function scriviDiario() {
 }
 $('apriDiario').onclick = () => { const d = $('diario'); d.hidden = !d.hidden; $('apriDiario').setAttribute('aria-expanded', !d.hidden); };
 function mostraMeta() {   // l'obiettivo sta dove compaiono i messaggi e lascia loro il posto
-  const c = view == 'colony', q = c && missione(), t = tappa(), s = q ? `${q.testo} (${premioDi(q)})` : t; $('obiettivo').textContent = (q ? `Missione della colonia: ${q.testo}. ` : '') + (t ? `Obiettivo: ${t}.` : ''); $('meta').hidden = !s || !$('msg').hidden || !$('alarm').hidden || !$('boss').hidden || c && (!!C.plan || !!scelto && innerHeight < 480 || passo < PASSI.length); if ($('meta').textContent != s) $('meta').textContent = s;
+  const c = view == 'colony', q = c && missione(), t = tappa(), s = q ? `${q.testo} (${premioDi(q)})` : t; $('obiettivo').textContent = (q ? `Missione della colonia: ${q.testo}. ` : '') + (t ? `Obiettivo: ${t}.` : ''); $('meta').hidden = !s || insegna() || !$('msg').hidden || !$('alarm').hidden || !$('boss').hidden || c && (!!C.plan || !!scelto && innerHeight < 480 || passo < PASSI.length); if ($('meta').textContent != s) $('meta').textContent = s;
 }

@@ -118,7 +118,7 @@ const jump = () => { H.buf = .13; H.held = true; };
 /* n celle perse; x, z da dove arriva il colpo */
 function hurt(n, x, z) {
   if (H.hurt > 0 || H.down > 0) return false; n *= liv().danni;
-  H.quiete = 0; H.hp = Math.max(0, H.hp - n); H.hurt = n < 1 ? .8 : 1.1; shake = Math.max(shake, .3 + n * .35); noise(.3, .5 + n * .4, 500, 60, 1, 'lowpass'); hero.A.hurt = 1; hero.A.hurtX = 0;
+  H.quiete = 0; H.hp = Math.max(ultimaCella(), H.hp - n); H.hurt = n < 1 ? .8 : 1.1; shake = Math.max(shake, .3 + n * .35); noise(.3, .5 + n * .4, 500, 60, 1, 'lowpass'); hero.A.hurt = 1; hero.A.hurtX = 0;
   if (x !== undefined) { const dx = H.p.x - x, dz = H.p.z - z, d = Math.hypot(dx, dz) || 1; H.v.x += dx / d * 5 * n; H.v.z += dz / d * 5 * n; hero.A.hurtX = clamp((dx * Math.cos(H.yaw) - dz * Math.sin(H.yaw)) / d, -1, 1); }
   if (H.hp <= 0) { H.down = 1.7; firing = false; tone(1.4, .25, 300, 40); }
   tanks(); return true;
@@ -264,7 +264,7 @@ function notice(b, scream = true) {
 function strike(b, n, dx, dz) {
   if (b.dead) return; if (b.s.corazza && !(b.sciolto > 0)) { n *= b.s.corazza; tell('ghiaccio', 'La corazza di ghiaccio assorbe quasi tutto. Attira il Guardiano vicino a un braciere acceso.', 7); } b.hp -= n / liv().resistenza; flinch(b, dx, dz, b.s.leggero ? 2 : 1); if (!b.air) { b.vx += dx * 1.6 / b.S; b.vz += dz * 1.6 / b.S; }
   if (b.hp > 0) { if (b.st == 'terra') notice(b); else if (b.st == 'soffitto') drop(b); return; }
-  bugs.splice(bugs.indexOf(b), 1); stats.kills++; premiale(b, 2); if (b.s.corazza) caduto(b); if (b.st == 'soffitto') { b.air = true; b.vy = 0; } b.vx = b.vz = 0; killSpider(b, .4 + near01(b)); burst(cave, mid(b, bC), { n: b.s.leggero ? 10 : 22, c: b.s.pozza ? 0x8fc41a : 0x7a1018, sp: 4, up: 5, size: .09, life: .7 }); if (b.s.premio) dropOrb(b.x, Math.max(b.y, floorH(b.x, b.z)) + .8, b.z, b.s.premio);
+  bugs.splice(bugs.indexOf(b), 1); stats.kills++; GU.prede++; premiale(b, 2); if (b.s.corazza) caduto(b); if (b.st == 'soffitto') { b.air = true; b.vy = 0; } b.vx = b.vz = 0; killSpider(b, .4 + near01(b)); burst(cave, mid(b, bC), { n: b.s.leggero ? 10 : 22, c: b.s.pozza ? 0x8fc41a : 0x7a1018, sp: 4, up: 5, size: .09, life: .7 }); if (b.s.premio) dropOrb(b.x, Math.max(b.y, floorH(b.x, b.z)) + .8, b.z, b.s.premio);
 }
 const desti = () => { let n = 0; for (const b of bugs) if (b.m.visible) n++; return n; };   // quelli che si vedono e si muovono
 const bank = z => mondo > 1 ? NIV.settore(z) : z > -21 ? 0 : z > DOOR ? 1 : 2, BANKS = [[-19.7, 6], [-61, -36.4], [-101, DOOR - 2.5]], kids = m => { let n = 0; for (const b of bugs) if (b.mother == m) n++; return n; };
@@ -280,7 +280,7 @@ function stepBug(b, dt, t) {
     const g = floorH(b.x, b.z); if (b.vy < 0 && b.y <= g) { const hard = b.st == 'caduta'; b.y = g; b.air = false; b.roll = 0; b.vx *= .3; b.vz *= .3; b.act = ''; thud(b); if (hard) { shake = Math.max(shake, .5); notice(b); } else { b.st = 'caccia'; b.t = -.25; } }
   } else if (b.st == 'terra') {                        // vaga vicino al nido
     if ((b.wt -= dt) < 0) { b.wt = 1.5 + Math.random() * 3.5; const a = Math.random() * TAU, r = Math.random() * 2.6; b.gx = b.hx + Math.cos(a) * r; b.gz = b.hz + Math.sin(a) * r; }
-    const gx = b.gx - b.x, gz = b.gz - b.z, g = Math.hypot(gx, gz), k = g > .5 ? 1.1 / g : 0; steer(b, dt, gx * k, gz * k, k ? Math.atan2(-gx, -gz) : b.yaw, 2.2); if (d < s.vista && same) notice(b);
+    const gx = b.gx - b.x, gz = b.gz - b.z, g = Math.hypot(gx, gz), k = g > .5 ? 1.1 / g : 0; steer(b, dt, gx * k, gz * k, k ? Math.atan2(-gx, -gz) : b.yaw, 2.2); if (d < s.vista * cautela() && same) notice(b);
   } else if (b.st == 'soffitto') {
     if (Math.abs(b.x - b.hx) > 2.4) b.orbit = Math.sign(b.hx - b.x); const f = b.orbit > 0 ? -Math.PI / 2 : Math.PI / 2, k = Math.sin(t * .7 + b.seed) > -.35 ? 1.3 : 0; steer(b, dt, b.orbit * k * (Math.abs(wrap(f - b.yaw)) < .5 ? 1 : .1), 0, f, 2.4); b.y = roofH(b.x, b.z) - 2 * b.h; if (d < 6.5 && same) drop(b);
   } else {                                             // caccia

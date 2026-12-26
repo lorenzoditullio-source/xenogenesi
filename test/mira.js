@@ -1,13 +1,7 @@
 // Prove della mira: indipendente dal movimento, anche con due sole dita sul telefono
 
-const assert = require('node:assert/strict');
+const assert = require('node:assert/strict'), { dita, centro } = require('./aiuti.js');
 
-/* più dita insieme: ogni dito ha un numero e una posizione */
-const dita = async p => {
-  const cdp = await p.context().newCDPSession(p), su = new Map(), punti = () => [...su].map(([id, [x, y]]) => ({ x, y, id })), manda = (type, touchPoints = punti()) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
-  return { giu: (id, x, y) => { su.set(id, [x, y]); return manda('touchStart'); }, sposta: (id, x, y) => { su.set(id, [x, y]); return manda('touchMove'); }, alza: id => { const [x, y] = su.get(id); su.delete(id); return manda('touchEnd', su.size ? [{ x, y, id }] : []); } };   // con altre dita giù si indica quello che si alza
-};
-const centro = async (p, s) => { const q = await p.locator(s).boundingBox(); return [q.x + q.width / 2, q.y + q.height / 2]; };
 /* il browser consegna i movimenti delle dita al fotogramma dopo: prima di guardare se ne aspettano due */
 const stato = p => p.evaluate(async () => { for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame); run(.1); return { spara: firing, yaw: H.yaw, pitch: H.pitch, vz: H.v.z, vx: H.v.x, leva: Math.hypot(stick.x, stick.y) }; });
 

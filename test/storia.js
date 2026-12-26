@@ -13,7 +13,7 @@ module.exports = prova => [
     for (let i = 0; i < pagine; i++) { const s = await stato(), q = await p.locator('#avanti').boundingBox(); posto ??= q.x + q.width; assert.equal(q.x + q.width, posto, 'Avanti si sposta'); assert.ok(s.visibile); assert.ok(!s.hud, 'i comandi si vedono durante la storia'); assert.equal(s.errore, 0); titoli.push(s.titolo);
       const [oraC, primaC] = await p.evaluate(() => [[C.ore, C.wave, H.p.toArray(), foes.map(b => [b.x, b.z]), stats.t], JSON.parse(scattata)]), [a, b] = [oraC, primaC].map(x => x.flat(2)); assert.equal(a.length, b.length); assert.ok(a.every((x, i) => Math.abs(x - b[i]) < .5), 'il mondo va avanti mentre si legge'); await p.click('#avanti'); }
     assert.equal(new Set(titoli).size, pagine); 
-    const s = await stato(); assert.ok(!s.visibile && s.hud); assert.equal(s.view, 'cave'); assert.ok(await p.evaluate(() => stats.t > .4 && !$('msg').hidden));
+    const s = await stato(); assert.ok(!s.visibile && s.hud); assert.equal(s.view, 'cave'); assert.ok(await p.evaluate(() => stats.t > .4 && !$('lezione').hidden && $('msg').hidden), 'dopo la storia manca la guida');
   }, false, true),
 
   prova('storia: tastiera avanti, indietro e salta, senza comandare il gioco', async p => {
