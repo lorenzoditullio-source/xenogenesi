@@ -22,6 +22,14 @@ Un gioco 3D che si apre nel browser oppure si installa su Windows. Unisce tre id
 | Spostare la vista | WASD, o clic sulla mappa | trascina il dito, o tocca la mappa |
 | Avvicinare e allontanare | rotella | due dita |
 
+## I primi passi
+
+Chi comincia trova una guida in sei passi: guardarsi intorno, correre, sparare al primo ragno, attraversare l'acido, seguire la mappa fino alla reliquia, salire alla colonia. Dice un comando alla volta, lo fa pulsare sullo schermo e va avanti quando l'hai usato. Una freccia indica il ragno, la colonna o la reliquia, e se sono alle spalle dice da che parte girarsi. Chi sa già giocare non viene trattenuto: i passi superati si saltano da soli.
+
+Finché la guida è aperta i ragni ti notano più da vicino e l'ultima cella di energia non si perde. Dopo la reliquia valgono le regole di sempre.
+
+Si chiude con il pulsante Chiudi (al computer anche con G) e si riapre da Pausa, «Ripeti la guida», senza perdere la partita. Finita o chiusa, nelle partite nuove non torna.
+
 ## La storia
 
 La partita si apre con quattro brevi pagine sopra scene vere del gioco: l'arrivo, lo sciame, il pozzo, la reliquia. Si sfogliano con i pulsanti, toccando la scena, con Invio o con le frecce; Esc le salta. Finché leggi il mondo resta fermo. Titoli e testi sono in cima a `js/storia.js`.
@@ -231,6 +239,7 @@ Per farlo comparire:
 | `js/storia.js` | la storia prima della partita: testi e inquadrature |
 | `js/salva.js` | il salvataggio della partita e la schermata per riprenderla |
 | `js/caduta.js` | che cosa succede quando la colonia cade: il ricordo dell'ultima ondata, il consiglio, la ripartenza |
+| `js/guida.js` | la guida delle caverne: i sei passi, i disegni, la freccia nella scena |
 | `js/avvio.js` | se la grafica o la connessione falliscono all'avvio, riprova da solo e poi lo dice |
 | `manifest.json`, `sw.js`, `js/installa.js`, `icone/` | l'installazione dal browser e la copia per giocare senza rete |
 | `pc/` | il programma per Windows: finestra, installatore, icona e la sua prova |

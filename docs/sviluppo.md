@@ -40,7 +40,7 @@ In superficie: una seconda risorsa ricavata dai ragni abbattuti, tecnologie da s
 
 - Musica che cresce quando il pericolo si avvicina.
 - Pausa, volume, velocità della visuale, difficoltà (costruite, in `js/impostazioni.js`); la qualità grafica si regola da sola.
-- Una guida iniziale anche per la grotta, come quella della colonia: un comando alla volta.
+- Guida ai primi passi nella grotta, un comando alla volta (costruita, in `js/guida.js`).
 
 ## Tappa 5. Prova con altre persone e versione 1.0
 

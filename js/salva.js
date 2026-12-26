@@ -14,7 +14,7 @@ function riparo() {
 function fotografa() {
   const { ore, hp, era, way, wave, n, v, tx, tz, d } = C, [x, z] = riparo();
   return {
-    v: FORMATO, view, passo, C: { ore, hp, era, way, wave: Number.isFinite(wave) ? wave : 0, n, v, tx, tz, d }, H: { x, z, yaw: H.yaw, hp: H.hp || massimo(), rampino: H.rampino, tuta: H.tuta, celle: H.celle, stivali: H.stivali, spore: H.spore, stanze: STANZE.map(q => [q.aperta, q.piena]), relic: H.relic, open: H.open > 0, seen: [...H.seen] }, Q: { won: Q.won, fine: Q.end > 0, fase: queen?.phase || 1 }, stats: { ...stats }, met: [...met], arsenale: { ...AR }, note: [...AV.note], letta: true, casse: [...PA.casse], luoghi: [...PA.luoghi], mondo, nivalis: fotoNivalis(),
+    v: FORMATO, view, passo, C: { ore, hp, era, way, wave: Number.isFinite(wave) ? wave : 0, n, v, tx, tz, d }, H: { x, z, yaw: H.yaw, hp: H.hp || massimo(), rampino: H.rampino, tuta: H.tuta, celle: H.celle, stivali: H.stivali, spore: H.spore, stanze: STANZE.map(q => [q.aperta, q.piena]), relic: H.relic, open: H.open > 0, seen: [...H.seen] }, Q: { won: Q.won, fine: Q.end > 0, fase: queen?.phase || 1 }, stats: { ...stats }, met: [...met], arsenale: { ...AR }, note: [...AV.note], letta: true, guida: GU.passo, casse: [...PA.casse], luoghi: [...PA.luoghi], mondo, nivalis: fotoNivalis(),
     sites: sites.slice(4).map(s => [s.kind, s.x, s.z, s.liv]), livelli: sites.slice(0, 4).map(s => s.liv), poteri: { ...PO }, missioni: { fatte: [...MI.fatte], usati: [...usati] }, spedizioni: fotoSpedizioni(), tempesta: fotoTempesta(), frammenti: FRAMMENTI.flatMap((f, i) => f.preso ? [i] : []), covi: fotoCovi(), crew: crew.map(u => [u.x, u.z, u.hp, u.big, u.arma, u.tipo]), foes: foes.filter(f => !f.mother).map(f => [f.kind, f.x, f.z, f.hp]), bugs: bugs.filter(b => !b.mother && !b.s.corazza).map(b => [b.kind, b.hx, b.hz, b.hp, b.st == 'agguato' || b.st == 'soffitto' ? b.st : 'terra'])
   };
 }
@@ -45,7 +45,7 @@ function ripristina(s) {
   H.hp = h.hp; H.yaw = h.yaw; H.relic = !!h.relic; relic.visible = !h.relic; for (const i of h.seen) H.seen.add(i);
   if (h.open) { H.open = gate = 1; membrane.visible = false; } Q.won = !!q.won; if (q.fine) Q.end = .5;
   if (h.open && !q.won) { summon(); if (q.fase > 1) { queen.phase = Math.min(3, q.fase); Q.on = true; restQueen(); cracks(); } }
-  H.p.set(h.x, standH(h.x, h.z, 9), h.z); H.q = stanza(h.x, h.z); tanks(); evo(); if (s.caduta) schiera(); setView(s.view == 'colony' ? 'colony' : 'cave'); hud();
+  H.p.set(h.x, standH(h.x, h.z, 9), h.z); H.q = stanza(h.x, h.z); tanks(); evo(); if (s.caduta) schiera(); resetGuida(s.guida ?? LEZIONI.length); setView(s.view == 'colony' ? 'colony' : 'cave'); hud();
 }
 
 /* ---------- alla riapertura ---------- */

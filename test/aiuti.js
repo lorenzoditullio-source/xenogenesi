@@ -83,9 +83,16 @@ async function apri(browser, t, telefono = false, storia = false) {
   await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   await p.addInitScript(() => { window.__manual = true; });
   await p.goto(pathToFileURL(path.join(root, 'index.html')).href); await p.waitForFunction(() => window.__x && document.getElementById('load').hidden);
-  if (!storia) await p.evaluate(() => chiudiStoria());   // le altre prove cominciano dalla partita
+  if (!storia) await p.evaluate(() => { chiudiStoria(); finisciGuida(); });   // le altre prove cominciano dalla partita, senza lezioni
   await p.evaluate(aiuti);
   return { p, fine: () => assert.deepEqual(errori, []) };
 }
 
-module.exports = { apri };
+/* più dita insieme: ogni dito ha un numero e una posizione */
+const dita = async p => {
+  const cdp = await p.context().newCDPSession(p), su = new Map(), punti = () => [...su].map(([id, [x, y]]) => ({ x, y, id })), manda = (type, touchPoints = punti()) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  return { giu: (id, x, y) => { su.set(id, [x, y]); return manda('touchStart'); }, sposta: (id, x, y) => { su.set(id, [x, y]); return manda('touchMove'); }, alza: id => { const [x, y] = su.get(id); su.delete(id); return manda('touchEnd', su.size ? [{ x, y, id }] : []); } };   // con altre dita giù si indica quello che si alza
+};
+const centro = async (p, s) => { const q = await p.locator(s).boundingBox(); return [q.x + q.width / 2, q.y + q.height / 2]; };
+
+module.exports = { apri, dita, centro };

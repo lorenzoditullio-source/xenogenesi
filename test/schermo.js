@@ -1,6 +1,6 @@
 // Prove sullo schermo del telefono: niente ingrandimenti involontari, comandi raggiungibili in orizzontale
 
-const assert = require('node:assert/strict');
+const assert = require('node:assert/strict'), { centro } = require('./aiuti.js');
 
 /* due dita che si allontanano, partendo dai due punti dati */
 const allarga = async (cdp, a, b) => {
@@ -8,7 +8,6 @@ const allarga = async (cdp, a, b) => {
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: dita(0) }); for (let k = 1; k < 7; k++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: dita(k) });
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 };
-const centro = async (p, s) => { const q = await p.locator(s).boundingBox(); return [q.x + q.width / 2, q.y + q.height / 2]; };
 /* elementi visibili fra quelli dati: fuori dall'area sicura, o sovrapposti */
 const disposti = (p, elenco, m) => p.evaluate(([elenco, m]) => {
   const v = elenco.map(s => [s, document.querySelector(s)]).filter(([, e]) => e && e.getClientRects().length).map(([s, e]) => [s, e.getBoundingClientRect()]), no = [];
@@ -52,6 +51,18 @@ module.exports = prova => [
     const tutti = ['#top .plate', '#btns', '#map', '#msg', '#stick', '#acts', '#cmd'];
     for (const [width, height] of [[390, 780], [320, 568]]) for (const v of ['cave', 'colony']) {
       await p.setViewportSize({ width, height }); await p.evaluate(v => { AR.punti = 128; mostraPunti(); C.ore = 1234; if (view != v) { swap(); run(3); } say('Lo sciame esce dal nido.'); hud(); }, v); assert.deepEqual(await disposti(p, tutti, { sx: 0, dx: 0, giu: 0 }), [], `${v} ${width}x${height}`); assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#btns button')].filter(b => b.scrollWidth > b.clientWidth).map(b => b.id)), [], `scritte tagliate ${width}`);
+    }
+  }, true),
+
+  prova('schermo: la guida delle caverne non copre i comandi né il mirino, e si legge tutta', async p => {
+    const cdp = await p.context().newCDPSession(p), intorno = ['#lezione', '#top .plate', '#btns', '#map', '#gira', '#stick', '#acts', '#aim']; await p.evaluate(() => { only(b => b.z > -12); clearFoes(); sayT = 0; run(.1); });
+    for (const [width, height, lato] of [[852, 393, 59], [734, 343, 0], [667, 375, 0], [568, 320, 0], [390, 780, 0], [320, 568, 0]]) {
+      const largo = width > height, m = { sx: lato, dx: lato, giu: lato ? 21 : 0 }; await p.setViewportSize({ width, height }); await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { left: lato, right: lato, bottom: m.giu, top: 0 } });
+      for (let i = 0; i < 6; i++) {
+        const r = await p.evaluate(i => { H.relic = i > 4; stand(0, i == 3 ? -18 : 0); run(.1); resetGuida(i); hud(); const e = $('lezione'), t = $('cosaFare'), b = $('basta').getBoundingClientRect(); return { vede: !e.hidden, tagliato: e.scrollWidth > e.clientWidth + 1 || t.scrollWidth > t.clientWidth + 1, chiudi: b.height >= 43.5 && b.width >= 43.5, numero: $('quale').textContent }; }, i);
+        assert.deepEqual(r, { vede: true, tagliato: false, chiudi: true, numero: `${i + 1} di 6.` }, `${width}x${height}, passo ${i + 1}`);
+        assert.deepEqual((await disposti(p, intorno, m)).filter(s => s.includes('#lezione')), [], `${width}x${height}, passo ${i + 1}`); if (largo) assert.ok(await p.evaluate(() => $('figura').getClientRects().length), 'manca il disegno');
+      }
     }
   }, true),
 
