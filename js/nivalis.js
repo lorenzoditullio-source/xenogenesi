@@ -44,9 +44,10 @@ const grotta = new T.Group(), nivalis = new T.Group();
   for (const o of [...cave.children]) if (!vivi.has(o) && !o.isLight) grotta.add(o);
   cave.add(grotta, nivalis); nivalis.visible = false;
 }
+const ariaC = cave.environment; let ariaN = null;                                           // i riflessi di Nivalis si calcolano al primo arrivo: l'avvio resta veloce
 const ARIA = {
-  1: { sfondo: 0x04100f, nebbia: 0x082322, fitta: .036, polvere: 0x5f8a80, cielo: 0x63b5ac, suolo: 0x4a2838, luce: 1.25, riflessi: cave.environment },
-  2: { sfondo: 0x0a1a30, nebbia: 0x16324f, fitta: .0135, polvere: 0xdcecff, cielo: 0x86b0e8, suolo: 0x2c4468, luce: 1.15, riflessi: envMap(0x24507a, 0x0a1626, [[0x6affc0, 3, -8, 12, -10, 3], [0xb48cff, 3, 10, 11, 4, 3], [0xe8f4ff, 9, 5, 15, 8, 1.5]]) },
+  1: { sfondo: 0x04100f, nebbia: 0x082322, fitta: .036, polvere: 0x5f8a80, cielo: 0x63b5ac, suolo: 0x4a2838, luce: 1.25, riflessi: () => ariaC },
+  2: { sfondo: 0x0a1a30, nebbia: 0x16324f, fitta: .0135, polvere: 0xdcecff, cielo: 0x86b0e8, suolo: 0x2c4468, luce: 1.15, riflessi: () => ariaN ??= envMap(0x24507a, 0x0a1626, [[0x6affc0, 3, -8, 12, -10, 3], [0xb48cff, 3, 10, 11, 4, 3], [0xe8f4ff, 9, 5, 15, 8, 1.5]]) },
 };
 const volta = cave.children.find(o => o.isHemisphereLight), luna = new T.DirectionalLight(0xbcd8ff, 1.5); luna.position.set(30, 46, 22); luna.visible = false; cave.add(luna);
 
@@ -119,7 +120,7 @@ function cambiaMondo(m) {
   if (m == mondo) return; if (m == 1) PN.restano = bugs.filter(b => !b.scorta && !b.s.corazza && !b.mother).map(b => [b.kind, b.hx, b.hz]);
   bugs.forEach(releaseSpider); bugs.length = 0; PN.capo = null; for (let i = corpses.length; i--;) if (corpses[i].sc == cave) { releaseSpider(corpses[i]); corpses.splice(i, 1); }
   for (const l of [bolts, marks, waves, spits, reti]) for (const o of l) o.o.visible = false; for (const o of orbs) o.g.visible = false; for (const q of cave.pools) { q.m.visible = false; q.now = 0; } H.tiro = false; H.gancio = null; H.lento = 0; H.q = null;
-  mondo = m; const a = ARIA[m]; grotta.visible = m == 1; nivalis.visible = luna.visible = m > 1; cave.background.set(a.sfondo); cave.fog.color.set(a.nebbia); cave.fog.density = a.fitta; cave.dustC = a.polvere; cave.environment = a.riflessi; volta.color.set(a.cielo); volta.groundColor.set(a.suolo); volta.intensity = a.luce;
+  mondo = m; const a = ARIA[m]; grotta.visible = m == 1; nivalis.visible = luna.visible = m > 1; cave.background.set(a.sfondo); cave.fog.color.set(a.nebbia); cave.fog.density = a.fitta; cave.dustC = a.polvere; cave.environment = a.riflessi(); volta.color.set(a.cielo); volta.groundColor.set(a.suolo); volta.intensity = a.luce;
   if (m == 1) { LAMPS.forEach(([c, i, x, y, z], k) => { const l = lampsC[k]; l.color.set(c); l.position.set(x, y, z); l.i0 = i * .8; }); cave.hall = null; } resize();
 }
 const ARRIVO = [

@@ -35,8 +35,11 @@ module.exports = prova => [
     assert.ok(await p.locator('#storia').isVisible()); await p.click('#salta'); assert.equal(await p.evaluate(() => C.n), 0);
   }),
 
-  prova('salvataggi: un salvataggio rovinato o la memoria spenta non bloccano il gioco', async p => {
-    for (const s of ['{"v":1', '{"v":1,"C":null}', '{"v":999}', '{"v":1,"view":"cave","C":{"ore":"x"},"H":{},"crew":[["a"]]}']) { await p.evaluate(s => { fermo = 'ripresa'; localStorage.setItem('xenogenesi-partita', s); }, s); await riapri(p); assert.ok(await p.locator('#storia').isVisible(), s); }
+  ...[['tagliato o vuoto', ['{"v":1', '{"v":1,"C":null}']], ['di un’altra versione o con valori sbagliati', ['{"v":999}', '{"v":1,"view":"cave","C":{"ore":"x"},"H":{},"crew":[["a"]]}']]].map(([nome, rovinati]) => prova(`salvataggi: un salvataggio ${nome} non blocca il gioco`, async p => {
+    for (const s of rovinati) { await p.evaluate(s => { fermo = 'ripresa'; localStorage.setItem('xenogenesi-partita', s); }, s); await riapri(p); assert.ok(await p.locator('#storia').isVisible(), s); }
+  })),
+
+  prova('salvataggi: con la memoria spenta si gioca lo stesso', async p => {
     await p.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('vietato'); } }); }); await riapri(p); await p.click('#salta'); await passa(p, 12); assert.ok(await p.evaluate(() => stats.t > 10));
   })
 ];
