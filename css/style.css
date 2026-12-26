@@ -27,6 +27,7 @@ kbd{font:inherit;border:1.5px solid currentColor;border-radius:4px;padding:0 5px
 #posa{display:flex;gap:6px}#cmd #qui{flex:1;background:var(--coral)}#cmd #qui:hover:enabled{background:#cf3f2f}
 #cmd small{display:block;font-weight:500;font-size:13px}#cmd #evo{grid-column:1/-1}#cmd #evo:enabled{background:var(--coral);color:#fff}
 #msg{position:absolute;top:96px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(600px,calc(100vw - 32px));text-align:center;background:var(--ink);color:var(--bone);border-radius:8px;padding:9px 16px;font-size:16px}
+#meta{position:absolute;top:96px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(600px,calc(100vw - 32px));text-align:center;background:#12302f99;color:var(--bone);border-radius:8px;padding:5px 12px;font-size:14px}
 #aim{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:2px solid var(--bone);border-radius:50%}#aim::after{content:"";position:absolute;inset:9px;background:var(--coral);border-radius:50%}
 #aim{transition:transform .09s,border-color .09s}#aim.hit{transform:scale(1.5);border-color:var(--coral)}
 #boss{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:min(560px,calc(100vw - 376px));text-align:center;color:var(--bone);text-shadow:0 1px 4px #000}
@@ -78,6 +79,7 @@ kbd{font:inherit;border:1.5px solid currentColor;border-radius:4px;padding:0 5px
 .due button[aria-pressed=true]{background:var(--cobalt);color:#fff}.due button[aria-pressed=true] em{color:#fff}.due .manca em,.due .fatto em{color:#46554f}.due [data-arma=granate],.due [data-arma=razzi]{margin-bottom:12px}
 .due i{display:inline-flex;gap:3px;margin-left:9px;vertical-align:1px}.due u{width:15px;height:9px;border-radius:2px;background:#aca088}.due u.si{background:var(--cobalt)}
 @media(max-width:600px){.due{grid-template-columns:1fr;gap:12px}#arsenale h2{font-size:24px}#spendi{font-size:17px}}
+#menu #obiettivo{margin:-6px 0 10px}#menu #apriDiario{width:100%;background:var(--dim);margin-bottom:14px}#diario{margin:-4px 0 16px;padding:0;list-style:none}#diario li{padding:8px 0;border-top:1px solid #12302f33}#diario b{display:block!important}
 /* invito a girare il telefono: sparisce da solo in orizzontale */
 #gira{display:none;position:fixed;top:calc(256px + var(--su));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);text-align:center;background:var(--ink);color:var(--bone);border-radius:8px;padding:9px 16px;font-size:16px;font-weight:600;pointer-events:none}
 .racconto #gira{top:calc(110px + var(--su))}
@@ -90,13 +92,13 @@ kbd{font:inherit;border:1.5px solid currentColor;border-radius:4px;padding:0 5px
 [hidden]{display:none!important}
 .coarse #touch{display:block}.coarse #keys,.coarse kbd{display:none}
 .coarse.cave #map{bottom:auto;top:calc(122px + var(--su))}.coarse #map canvas{width:96px;height:96px}
-@media(max-width:700px) and (min-height:481px){#map canvas{width:96px;height:96px}#cmd{left:calc(12px + var(--sx));width:auto}.colony #map{bottom:auto;top:calc(138px + var(--su))}#epoch section{grid-template-columns:1fr}#epoch button::before{height:14px}#keys{left:134px;font-size:14px}#msg{top:calc(122px + var(--su));left:130px;right:12px;transform:none;width:auto;max-width:none;font-size:15px;padding:8px 12px}.colony #msg{top:calc(138px + var(--su));left:140px}#boss{top:calc(122px + var(--su));bottom:auto;left:130px;right:12px;width:auto;transform:none;text-align:left}#boss b{font-size:15px}.fight #msg{top:calc(168px + var(--su))}#alarm{top:auto;bottom:calc(178px + var(--giu))}.plate{padding:8px 10px}#top h1{font-size:17px}}
+@media(max-width:700px) and (min-height:481px){#map canvas{width:96px;height:96px}#cmd{left:calc(12px + var(--sx));width:auto}.colony #map{bottom:auto;top:calc(138px + var(--su))}#epoch section{grid-template-columns:1fr}#epoch button::before{height:14px}#keys{left:134px;font-size:14px}:is(#msg,#meta){top:calc(122px + var(--su));left:130px;right:12px;transform:none;width:auto;max-width:none;font-size:15px;padding:8px 12px}.colony :is(#msg,#meta){top:calc(138px + var(--su));left:140px}#boss{top:calc(122px + var(--su));bottom:auto;left:130px;right:12px;width:auto;transform:none;text-align:left}#boss b{font-size:15px}.fight #msg{top:calc(168px + var(--su))}#alarm{top:auto;bottom:calc(178px + var(--giu))}.plate{padding:8px 10px}#top h1{font-size:17px}}
 /* telefono in orizzontale: poca altezza, tutto più basso e ai lati */
 @media(max-height:480px){
  .plate{padding:7px 11px}#top h1{font-size:16px;margin-bottom:5px}#map canvas,.coarse #map canvas{width:88px;height:88px}.coarse.cave #map{top:calc(108px + var(--su))}
  .colony #top .plate{width:212px;flex:none}.res{gap:2px 12px}.res b{font-size:16px}#btns{flex-wrap:nowrap}
- .colony #msg,.colony #alarm{left:calc(236px + var(--sx))}#epoch,#win{padding-left:calc(16px + var(--sx));padding-right:calc(16px + var(--dx))}#epoch h2{font-size:26px;margin-bottom:10px}#epoch button{padding:14px}#epoch button::before{height:26px;margin-bottom:10px}
- #msg{top:calc(64px + var(--su));left:calc(200px + var(--sx));right:calc(12px + var(--dx));transform:none;width:fit-content;max-width:none;margin-inline:auto;font-size:15px;padding:6px 12px}
+ .colony :is(#msg,#meta),.colony #alarm{left:calc(236px + var(--sx))}#epoch,#win{padding-left:calc(16px + var(--sx));padding-right:calc(16px + var(--dx))}#epoch h2{font-size:26px;margin-bottom:10px}#epoch button{padding:14px}#epoch button::before{height:26px;margin-bottom:10px}
+ :is(#msg,#meta){top:calc(64px + var(--su));left:calc(200px + var(--sx));right:calc(12px + var(--dx));transform:none;width:fit-content;max-width:none;margin-inline:auto;font-size:15px;padding:6px 12px}
  #alarm{top:calc(108px + var(--su));left:calc(200px + var(--sx));right:calc(12px + var(--dx));transform:none;width:fit-content;max-width:none;margin-inline:auto}
  .coarse #boss{left:calc(34px + 124px*var(--g,1) + var(--sx));right:calc(42px + 156px*var(--g,1) + var(--dx));bottom:calc(16px + var(--giu));width:auto;transform:none}
  #cmd{grid-template-columns:repeat(4,minmax(0,1fr));width:min(500px,calc(100vw - 140px - var(--sx) - var(--dx)))}#cmd em{display:none}#cmd button{padding:5px 8px;font-size:14px}#cmd #evo{grid-column:auto;font-size:13px}#sel{font-size:14px}

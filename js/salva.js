@@ -12,7 +12,7 @@ function riparo() {
 function fotografa() {
   const { ore, hp, era, way, wave, n, tx, tz, d } = C, [x, z] = riparo();
   return {
-    v: FORMATO, view, passo, C: { ore, hp, era, way, wave: Number.isFinite(wave) ? wave : 0, n, tx, tz, d }, H: { x, z, yaw: H.yaw, hp: H.hp || massimo(), rampino: H.rampino, tuta: H.tuta, celle: H.celle, stanze: STANZE.map(q => [q.aperta, q.piena]), relic: H.relic, open: H.open > 0, seen: [...H.seen] }, Q: { won: Q.won, fine: Q.end > 0, fase: queen?.phase || 1 }, stats: { ...stats }, met: [...met], arsenale: { ...AR },
+    v: FORMATO, view, passo, C: { ore, hp, era, way, wave: Number.isFinite(wave) ? wave : 0, n, tx, tz, d }, H: { x, z, yaw: H.yaw, hp: H.hp || massimo(), rampino: H.rampino, tuta: H.tuta, celle: H.celle, stanze: STANZE.map(q => [q.aperta, q.piena]), relic: H.relic, open: H.open > 0, seen: [...H.seen] }, Q: { won: Q.won, fine: Q.end > 0, fase: queen?.phase || 1 }, stats: { ...stats }, met: [...met], arsenale: { ...AR }, note: [...AV.note],
     sites: sites.slice(4).map(s => [s.kind, s.x, s.z]), crew: crew.map(u => [u.x, u.z, u.hp, u.big, u.arma]), foes: foes.filter(f => !f.mother).map(f => [f.kind, f.x, f.z, f.hp]), bugs: bugs.filter(b => !b.mother).map(b => [b.kind, b.hx, b.hz, b.hp, b.st == 'agguato' || b.st == 'soffitto' ? b.st : 'terra'])
   };
 }
@@ -29,7 +29,7 @@ function leggi() {
 
 /* rimette tutto al suo posto partendo da una partita nuova */
 function ripristina(s) {
-  newGame(); const { C: c, H: h, Q: q } = s; resetArsenale(s.arsenale);
+  newGame(); const { C: c, H: h, Q: q } = s; resetArsenale(s.arsenale); resetAvventura(s.note);
   Object.assign(C, c, { hp: Math.max(40, c.hp), wave: Math.max(12, c.wave) }); passo = s.passo; Object.assign(stats, s.stats); for (const k of s.met) met.add(k);   // un po' di respiro a chi torna
   for (const [k, x, z] of s.sites) place(k, x, z, false);
   for (const u of crew.splice(0)) { land.remove(u.g); u.g.skeleton.dispose(); u.g.material.dispose(); } for (const [x, z, hp, big, a] of s.crew) { const u = recruit(x, z, big); if (!big) arma(u, AR.loro.includes(a) ? a : 'fucile'); u.hp = hp; u.sel = true; }

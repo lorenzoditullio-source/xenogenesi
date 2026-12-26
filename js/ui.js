@@ -2,7 +2,7 @@
 
 let view = 'cave', trans = 0, swapped = false, sayT = 0;
 const tanks = () => { $('tanks').innerHTML = Array.from({ length: massimo() }, (_, i) => `<i style="--f:${clamp(H.hp - i, 0, 1) * 100}%"></i>`).join(''); $('tanks').setAttribute('aria-label', `Energia ${H.hp} su ${massimo()}`); };
-function say(s, t = 4.5) { $('msg').textContent = s; $('msg').hidden = false; sayT = t; }
+function say(s, t = 4.5) { $('meta').hidden = true; $('msg').textContent = s; $('msg').hidden = false; sayT = t; }
 function evo() { const b = $('evo'); b.disabled = !H.relic || C.era > 1; b.textContent = C.era > 1 ? `Epoca 2, via ${C.way}` : H.relic ? 'Scegli la nuova epoca' : 'Nuova epoca: serve una reliquia'; }
 function setView(v) {
   view = v; const c = v == 'cave'; cave.hidden = !c; land.hidden = c;
@@ -104,7 +104,7 @@ function mini() {
   if (view == 'cave') {   // la grotta dall'alto, larga quanto è davvero: 9 metri per tratto
     const Y = z => 292 - (8 - z) * 2.5; for (let i = 0; i < 13; i++) { c.fillStyle = H.seen.has(i) ? '#2546c7' : '#2c5452'; const w = cR(3.5 - i * 9) * 6.4; c.fillRect(150 - w / 2, Y(-1 - i * 9), w, 20); }
     for (const q of STANZE) if (q.piena) { c.fillStyle = H.q == q ? '#2546c7' : '#2c5452'; const a = cR(q.z0) * 3.2 - 2, b = (q.x0 + q.L - 2) * 4; c.fillRect(150 + (q.s > 0 ? a : -b), Y(q.z0) - q.W * 2.2, b - a, q.W * 4.4); }
-    const dot = (x, z, r, k) => { c.fillStyle = k; c.beginPath(); c.arc(150 + x * 4, Y(z), r, 0, 7); c.fill(); }; c.fillStyle = '#d4f03c'; c.fillRect(112, Y(-30), 76, 9); if (!H.relic) dot(0, -47, 9, '#bdf6ff'); const meta = !H.relic ? null : !H.rampino ? STANZE[0] : !H.tuta ? STANZE[1] : !H.celle ? STANZE[2] : null; if (meta) dot(meta.s * (H.q == meta ? meta.x0 + meta.L - 6 : meta.x0), meta.z0, 9, '#bdf6ff'); if (gate < .5) { c.fillStyle = '#ff5f4a'; c.fillRect(118, Y(-63), 64, 6); } if (queen && H.open >= 1) dot(queen.x, queen.z, 15, '#ff5f4a');
+    const dot = (x, z, r, k) => { c.fillStyle = k; c.beginPath(); c.arc(150 + x * 4, Y(z), r, 0, 7); c.fill(); }; c.fillStyle = '#d4f03c'; c.fillRect(112, Y(-30), 76, 9); MESSAGGI.forEach((m, i) => { if (nota(m, i) && (m.stanza === undefined || STANZE[m.stanza].piena)) dot(m.x, m.z, 5, '#f1eadb'); }); if (!H.relic) dot(0, -47, 9, '#bdf6ff'); const meta = !H.relic ? null : !H.rampino ? STANZE[0] : !H.tuta ? STANZE[1] : !H.celle ? STANZE[2] : null; if (meta) dot(meta.s * (H.q == meta ? meta.x0 + meta.L - 6 : meta.x0), meta.z0, 9, '#bdf6ff'); if (gate < .5) { c.fillStyle = '#ff5f4a'; c.fillRect(118, Y(-63), 64, 6); } if (queen && H.open >= 1) dot(queen.x, queen.z, 15, '#ff5f4a');
     const y = Y(H.p.z), x = 150 + H.p.x * 4; c.fillStyle = '#f1eadb'; c.save(); c.translate(x, y); c.rotate(-H.yaw); c.beginPath(); c.moveTo(0, -14); c.lineTo(10, 10); c.lineTo(-10, 10); c.fill(); c.restore(); return;
   }
   const P = v => 150 + v * 3.7, d = (l, k, s) => { c.fillStyle = k; for (const o of l) c.fillRect(P(o.x) - s / 2, P(o.z) - s / 2, s, s); };
@@ -115,11 +115,11 @@ $('mm').onpointerdown = e => { if (view == 'cave') return; const r = $('mm').get
 function hud() {
   const at = C.alarm > 0; $('alarm').hidden = view != 'cave' || !at; if (at && view == 'cave' && !C.rang) { tone(.5, .2, 620, 410, 'square'); setTimeout(() => tone(.5, .2, 620, 410, 'square'), 600); } C.rang = at; $('col').innerHTML = `Colonia <b>${Math.ceil(C.hp)}%</b>` + (AR.mie.length > 1 && !coarse ? `<br>Arma <b>${ARMI[AR.arma].nome}</b>` : '');
   const boss = view == 'cave' && Q.on && queen; $('boss').hidden = !boss; document.body.classList.toggle('fight', !!boss); if (boss) { const k = clamp(queen.hp / queen.s.vita, 0, 1); $('vita').style.width = k * 100 + '%'; $('boss').setAttribute('aria-valuenow', Math.round(k * 100)); }
-  $('hook').hidden = !H.rampino; $('hook').classList.toggle('pronto', !!H.gancio); if (view == 'cave') return; const n = crew.filter(u => u.sel);
+  if (view == 'cave') mostraMeta(); $('hook').hidden = !H.rampino; $('hook').classList.toggle('pronto', !!H.gancio); if (view == 'cave') return; const n = crew.filter(u => u.sel);
   $('res').innerHTML = [['Cristalli', Math.floor(C.ore)], ['Truppe', crew.length], ['Epoca', C.era], ['Colonia', Math.round(C.hp) + '%']].map(([a, b]) => `<span>${a} <b>${b}</b></span>`).join('');
   const k = C.plan?.k, g = !k && !Q.won && PASSI[passo]; $('guida').hidden = !g; if (g) { const t = `${passo + 1} di ${PASSI.length}. ${g[1]}`; if ($('passo').textContent != t) $('passo').textContent = t; } $('sel').hidden = !!g;
   for (const i in PREZZI) { const b = $(i), c = PREZZI[i], no = C.ore < c, t = no ? `mancano ${manca(c)}` : `${c} cristalli`; b.classList.toggle('manca', no); b.classList.toggle('indica', !!g && g[0] == i); if (b.lastElementChild.textContent != t) b.lastElementChild.textContent = t; }
-  $('evo').hidden = !!k; $('posa').hidden = !k;
+  $('evo').hidden = !!k; $('posa').hidden = !k; mostraMeta();
   $('sel').textContent = k ? ghost.ok ? `${k == 'turret' ? 'Torretta: il cerchio è la zona che difende' : 'Estrattore: va dentro un cerchio azzurro'}. ${coarse ? 'Tocca' : 'Clicca'} il terreno per ${k == 'turret' ? 'metterla' : 'metterlo'} dove vuoi.` : ghost.perche : n.length ? `Squadra: ${n.filter(u => !u.big).length} fanti, ${n.filter(u => u.big).length} camminatori` : 'Nessuna unità scelta: vanno tutte dove indichi';
   $('bEx').classList.toggle('on', k == 'extractor'); $('bTu').classList.toggle('on', k == 'turret');
 }

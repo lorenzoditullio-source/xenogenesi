@@ -14,7 +14,7 @@
  <div id="top"><div class="plate"><h1>Xenogenesi</h1><div class="tanks" id="tanks" aria-label="Energia"></div><div id="col" style="margin-top:5px"></div><div class="res" id="res" hidden></div></div>
  <div id="btns"><button id="pausa">Pausa</button><button id="apriArs">Arsenale <b id="punti" aria-label="punti">0</b></button><button id="swap"></button></div></div>
  <div id="alarm" hidden><span>La colonia è sotto attacco</span><button id="def">Torna a difenderla</button></div>
- <div id="msg" role="status"></div>
+ <div id="msg" role="status"></div><div id="meta" hidden></div>
  <div id="boss" role="meter" aria-label="Vita della Matriarca" aria-valuemin="0" aria-valuemax="100" hidden><b>Matriarca</b><div><i id="vita"></i></div></div>
  <div id="map" class="plate"><canvas id="mm" width="300" height="300"></canvas></div>
  <div id="keys" class="plate">Clicca per prendere la mira, poi muovi il mouse. WASD per correre, spazio per saltare (tienilo premuto per andare più in alto), clic per sparare. R apre l’arsenale, Q cambia arma. Esc o P per la pausa. Con V sali alla colonia: lì costruisci torrette e addestri soldati.</div>
@@ -28,6 +28,7 @@
 <div id="over" hidden><div><h2>La colonia è caduta</h2><p>Lo sciame ha sfondato il nucleo mentre le difese erano troppo deboli. Se riprovi tieni edifici, soldati rimasti e cristalli, e le ondate ripartono dalla prima.</p><button id="again">Riprova</button></div></div>
 <div id="win" hidden><div><h2>La Matriarca è caduta</h2><p id="fine"></p><dl id="conti"></dl><button id="again2">Nuova partita</button><button id="stay">Resta sul pianeta</button></div></div>
 <div id="menu" role="dialog" aria-labelledby="fermo" hidden><div><h2 id="fermo">Partita in pausa</h2>
+ <p id="obiettivo"></p><button id="apriDiario" aria-expanded="false" aria-controls="diario"></button><ul id="diario" hidden></ul>
  <label for="volume">Volume <output id="volumeV"></output></label><input id="volume" type="range" min="0" max="100" step="5">
  <label for="vista">Velocità della visuale <output id="vistaV"></output></label><input id="vista" type="range" min="40" max="200" step="10">
  <div class="dito"><b id="lTasti">Pulsanti sullo schermo</b><div id="tasti" class="gruppo" role="group" aria-labelledby="lTasti"><button data-v="0.85">Piccoli</button><button data-v="1">Medi</button><button data-v="1.2">Grandi</button></div></div>
@@ -61,6 +62,7 @@
 <script src="js/stanze.js"></script>
 <script src="js/colony.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/avventura.js"></script>
 <script src="js/impostazioni.js"></script>
 <script src="js/storia.js"></script>
 <script src="js/salva.js"></script>
