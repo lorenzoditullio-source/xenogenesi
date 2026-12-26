@@ -120,3 +120,6 @@ function hud() {
   $('sel').textContent = k ? ghost.ok ? `${k == 'turret' ? 'Torretta: il cerchio è la zona che difende' : 'Estrattore: va dentro un cerchio azzurro'}. ${coarse ? 'Tocca' : 'Clicca'} il terreno per ${k == 'turret' ? 'metterla' : 'metterlo'} dove vuoi.` : ghost.perche : n.length ? `Squadra: ${n.filter(u => !u.big).length} fanti, ${n.filter(u => u.big).length} camminatori` : 'Nessuna unità scelta: vanno tutte dove indichi';
   $('bEx').classList.toggle('on', k == 'extractor'); $('bTu').classList.toggle('on', k == 'turret');
 }
+/* iPhone: il gesto per ingrandire va fermato anche qui, perché il telefono può ignorare quanto scritto nella pagina */
+for (const e of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(e, x => x.preventDefault(), { passive: false });
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
