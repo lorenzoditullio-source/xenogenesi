@@ -3,7 +3,7 @@
 Gioco 3D da browser, senza compilazione: script classici caricati in ordine da `index.html`, Three.js r159 dalla rete. Descrizione dei file in `README.md`, tappe in `docs/sviluppo.md`.
 
 - **Lingua**: testi del gioco, commenti, documenti e messaggi in italiano semplice.
-- **Prove**: `npm test` (circa un minuto), `SOLO="parte del nome" npm test` per una sola. Ogni nuova meccanica aggiunge una prova in `test/base.js` o `test/matriarca.js`; `test/avvio.test.js` controlla l'avvio e la copia per il programma.
+- **Prove**: `npm test` (circa un minuto), `SOLO="parte del nome" npm test` per una sola. Ogni nuova meccanica aggiunge una prova in `test/base.js` o `test/matriarca.js`; Su GitHub le prove sono divise su quattro macchine: un file `*.test.js` nuovo va aggiunto anche in `.github/workflows/prove.yml`. `test/avvio.test.js` controlla l'avvio e la copia per il programma.
 - **Simulare**: con `window.__manual = true` il ciclo automatico è fermo e `__x.step(1/60)` fa avanzare il gioco di un fotogramma, `__x.draw()` lo disegna. Così minuti di partita si provano in pochi secondi.
 - **Convenzioni**: metri e secondi; il davanti di ogni corpo è -Z; `yaw` cresce in senso antiorario; per i ragni `y` è l'altezza dei piedi.
 - **Animazione**: nessun movimento a frequenza fissa. Il passo avanza con la distanza percorsa e il piede a terra resta fermo nel mondo. Dopo uno spostamento improvviso usare `replant` (ragni) o `A.q.fresh = true` (bipedi).
