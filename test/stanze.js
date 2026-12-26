@@ -79,5 +79,17 @@ module.exports = prova => [
       esplora([P(g, 9), P(g, 1), P(g, -3)], 60); esplora([[0, -38], [0, f.z0], P(f, 1), P(f, 10), P(f, 14)], 90); esplora([P(f, f.L - 8.2)], 60); for (let t = 0; t < 4 && !H.celle; t += .5) { mira(f.dono); keys.KeyW = true; jump(); run(.5); } keys.KeyW = false; tappa('celle', H.celle == 3); return o;
     });
     if (process.env.LIVELLI) console.log(JSON.stringify(r)); for (const [n, ok] of r) assert.ok(ok, `${n}: ${JSON.stringify(r)}`);
+  }),
+
+  prova('stanze: i piccoli restano nella stanza della madre anche se nascono contro la parete', async p => {
+    const r = await p.evaluate(() => {
+      let oltre = 0; const q = STANZE[0], o = []; q.aperta = q.porta = 1; q.piena = true; H.relic = true;
+      for (const v of [-1, 1]) for (const yaw of [0, 1.5, 3, 4.5]) {
+        only(() => false); stand(q.s * (q.x0 + 4), q.z0); H.hurt = 1e9; const u = 13, z = q.z0 + v * q.w(u) * .99, b = hatch('covatrice', q.s * (q.x0 + u), 0, q.z0, yaw, 'terra'); b.y = floorH(b.x, b.z); replant(b); notice(b, false); run(.1);
+        for (let t = 0; t < 7; t += 1 / 60) { b.z = z; __x.step(1 / 60); for (const k of bugs) if (k.mother && Math.abs(k.z - q.z0) > q.w(k.x * q.s - q.x0)) oltre++; } o.push([bugs.filter(k => k.mother).length, bugs.filter(k => k.mother && k.q != q).length + oltre]);
+      }
+      return o;
+    });
+    assert.ok(r.every(([n]) => n > 0), JSON.stringify(r)); assert.ok(r.every(([, fuori]) => fuori == 0), JSON.stringify(r));
   })
 ];
