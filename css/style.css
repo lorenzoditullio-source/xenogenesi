@@ -1,6 +1,6 @@
 :root{--su:env(safe-area-inset-top,0px);--giu:env(safe-area-inset-bottom,0px);--sx:env(safe-area-inset-left,0px);--dx:env(safe-area-inset-right,0px);color-scheme:light;--bone:#f1eadb;--ink:#12302f;--coral:#e8503f;--cobalt:#2546c7;--dim:#d8cfbb}
 /* nessun gesto del browser: con un dito sulla leva e uno su un pannello il telefono ingrandirebbe la pagina. Scorrono solo le schermate lunghe */
-*{box-sizing:border-box;min-width:0;touch-action:none}#epoch,#epoch *,#win,#win *,#load,#load *{touch-action:pan-y}
+*{box-sizing:border-box;min-width:0;touch-action:none}#epoch,#epoch *,#win,#win *,#load,#load *,#menu,#menu *{touch-action:pan-y}#menu input{touch-action:none}
 html,body{height:100%;margin:0;overflow:hidden;background:#0d2a2c;color:var(--ink);font:500 15px/1.35 Saira,"Segoe UI",sans-serif}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 button{font:600 15px/1.15 Saira,"Segoe UI",sans-serif;color:var(--ink);background:var(--bone);border:0;border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer;user-select:none;-webkit-user-select:none}
@@ -59,11 +59,25 @@ kbd{font:inherit;border:1.5px solid currentColor;border-radius:4px;padding:0 5px
 #installa{position:absolute;top:calc(clamp(12px,3vw,32px) + var(--su));left:calc(clamp(12px,3vw,32px) + var(--sx))}
 #storia #istruzioni{position:absolute;top:calc(clamp(12px,3vw,32px) + 54px + var(--su));left:calc(clamp(12px,3vw,32px) + var(--sx));right:clamp(12px,3vw,32px);max-width:360px;margin:0;padding:12px 16px;border-radius:8px;background:var(--bone);color:var(--ink);font-size:16px}
 @media(max-height:420px){:is(#storia,#ripresa) p{font-size:16px;margin-bottom:12px}:is(#storia,#ripresa) h2{font-size:26px;margin-bottom:6px}:is(#storia,#ripresa)>div{width:min(620px,100%)}}
+/* pausa: un pannello chiaro a destra, la scena resta visibile */
+#menu{position:fixed;inset:0;overflow:auto;background:#0d2a2c99}
+#menu>div{margin-left:auto;width:min(420px,100%);min-height:100%;display:flex;flex-direction:column;justify-content:center;background:var(--bone);padding:calc(18px + var(--su)) calc(22px + var(--dx)) calc(18px + max(var(--giu),12px)) 22px}
+#menu>div>*{flex:none}#menu h2{font-size:30px;line-height:1.05;margin:0 0 14px}#menu label,#menu b{display:flex;justify-content:space-between;font-weight:600;font-size:16px}#menu output{font-variant-numeric:tabular-nums;font-weight:500}#menu p{margin:8px 0 0}
+#menu input{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0 0 8px;background:none;cursor:pointer}
+#menu input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--cobalt) calc(var(--p)*100%),#b9ae96 0)}#menu input::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--cobalt) calc(var(--p)*100%),#b9ae96 0)}
+#menu input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:var(--cobalt)}#menu input::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:var(--cobalt)}#menu input:focus-visible{outline:3px solid var(--coral);outline-offset:-4px;border-radius:8px}
+.dito{display:none;margin-bottom:16px}.coarse .dito{display:block}.gruppo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.gruppo button{background:var(--dim);padding-inline:6px}.gruppo button[aria-pressed=true]{background:var(--cobalt);color:#fff}
+#menu #continua,#menu #ricomincia{width:100%}#continua,#davvero{background:var(--coral);color:#fff}:is(#continua,#davvero):hover{background:#cf3f2f}#continua{position:sticky;bottom:12px;flex:none;box-shadow:0 0 0 12px var(--bone);margin-top:22px;min-height:48px;font-size:16px}#ricomincia{margin-top:8px;background:none;text-decoration:underline;text-underline-offset:3px}
+#uscita{margin-top:12px}#uscita p{margin:0 0 8px}#uscita button{margin-right:8px}#lascia{background:var(--dim)}
+/* invito a girare il telefono: sparisce da solo in orizzontale */
+#gira{display:none;position:fixed;top:calc(256px + var(--su));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);text-align:center;background:var(--ink);color:var(--bone);border-radius:8px;padding:9px 16px;font-size:16px;font-weight:600;pointer-events:none}
+.racconto #gira{top:calc(110px + var(--su))}
+@media(orientation:portrait) and (max-width:700px){.coarse #gira{display:block}.coarse:has(#istruzioni:not([hidden]),#epoch:not([hidden]),#over:not([hidden]),#win:not([hidden]),#menu:not([hidden])) #gira{display:none}}
 #iris{position:fixed;inset:0;background:#0d2a2c;opacity:0;pointer-events:none}
 #load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#0d2a2c;color:var(--bone);padding:20px}#load b{font-size:44px;line-height:1.1}#load span{max-width:34ch;margin-inline:auto}#load button{justify-self:center;margin-top:18px}
-#touch{display:none}#stick{position:absolute;left:calc(18px + var(--sx));bottom:calc(22px + var(--giu));width:124px;height:124px;border-radius:50%;background:#f1eadb55;pointer-events:auto;touch-action:none}
-#stick i{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:var(--bone)}
-#acts{position:absolute;right:calc(16px + var(--dx));bottom:calc(26px + var(--giu));display:flex;gap:10px}#acts button{width:78px;height:78px;border-radius:50%;padding:0}#fire{background:var(--coral);color:#fff}
+#touch{display:none}#stick{position:absolute;left:calc(18px + var(--sx));bottom:calc(22px + var(--giu));width:min(124px*var(--g,1),38vw);aspect-ratio:1;border-radius:50%;background:#f1eadb55;pointer-events:auto;touch-action:none}
+#stick i{position:absolute;left:30%;top:30%;width:40%;height:40%;border-radius:50%;background:var(--bone)}
+#acts{position:absolute;right:calc(16px + var(--dx));bottom:calc(26px + var(--giu));display:flex;gap:10px}#acts button{width:min(78px*var(--g,1),24vw);height:auto;aspect-ratio:1;border-radius:50%;padding:0}#fire{background:var(--coral);color:#fff}
 [hidden]{display:none!important}
 .coarse #touch{display:block}.coarse #keys,.coarse kbd{display:none}
 .coarse.cave #map{bottom:auto;top:calc(122px + var(--su))}.coarse #map canvas{width:96px;height:96px}
@@ -75,6 +89,6 @@ kbd{font:inherit;border:1.5px solid currentColor;border-radius:4px;padding:0 5px
  .colony #msg,.colony #alarm{left:calc(236px + var(--sx))}#epoch,#win{padding-left:calc(16px + var(--sx));padding-right:calc(16px + var(--dx))}#epoch h2{font-size:26px;margin-bottom:10px}#epoch button{padding:14px}#epoch button::before{height:26px;margin-bottom:10px}
  #msg{top:calc(64px + var(--su));left:calc(200px + var(--sx));right:calc(12px + var(--dx));transform:none;width:fit-content;max-width:none;margin-inline:auto;font-size:15px;padding:6px 12px}
  #alarm{top:calc(108px + var(--su));left:calc(200px + var(--sx));right:calc(12px + var(--dx));transform:none;width:fit-content;max-width:none;margin-inline:auto}
- .coarse #boss{left:calc(158px + var(--sx));right:calc(198px + var(--dx));bottom:calc(16px + var(--giu));width:auto;transform:none}
+ .coarse #boss{left:calc(34px + 124px*var(--g,1) + var(--sx));right:calc(42px + 156px*var(--g,1) + var(--dx));bottom:calc(16px + var(--giu));width:auto;transform:none}
  #cmd{grid-template-columns:repeat(4,minmax(0,1fr));width:min(500px,calc(100vw - 140px - var(--sx) - var(--dx)))}#cmd em{display:none}#cmd button{padding:5px 8px;font-size:14px}#cmd #evo{grid-column:auto;font-size:13px}#sel{font-size:14px}
 }

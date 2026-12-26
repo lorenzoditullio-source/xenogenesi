@@ -118,7 +118,7 @@ function hitQueen(a, d, l2, p, n) {
   woundQueen(n, part, d.x / L, d.z / L); return true;
 }
 function woundQueen(n, part, dx, dz) {
-  const q = queen; if (!q || !Q.on || q.st == 'attesa') return; flinch(q, dx, dz, part == 'occhio' ? 1 : .3); const soglia = q.s.vita * (3 - q.phase) / 3; q.hp = Math.max(soglia, q.hp - n * PASSA[part]); if (q.hp > soglia) return;
+  const q = queen; if (!q || !Q.on || q.st == 'attesa') return; flinch(q, dx, dz, part == 'occhio' ? 1 : .3); const soglia = q.s.vita * (3 - q.phase) / 3; q.hp = Math.max(soglia, q.hp - n * PASSA[part] / liv().resistenza); if (q.hp > soglia) return;
   if (q.phase == 3) return dieQueen();
   /* nuova fase: barcolla, lascia energia, poi urla */
   q.phase++; sweep(); cracks(); Object.assign(Q, { list: ['urlo'], mossa: '', wait: .2, busy: false, covata: false }); shake = 1.2; shriek(1.2, .5); say(FASI[q.phase - 1], 6);

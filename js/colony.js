@@ -92,11 +92,11 @@ function stepUnit(u, dt, t) {
 /* ---------- sciame in superficie ---------- */
 const TOUGH = 1.8, CROWD = 44, kidsL = m => { let n = 0; for (const f of foes) if (f.mother == m) n++; return n; };
 /* composizione dell'ondata n */
-const swarm = n => { const l = [], tot = 4 + Math.min(20, n + Math.max(0, n - 6)); if (n % 3 == 0) for (let i = 0; i < 1 + n / 8 | 0; i++) l.push('colosso'); if (n > 1) for (let i = 0; i < Math.min(3, 1 + (n >> 2)); i++) l.push('covatrice'); for (let i = 0; i < Math.min(5, 1 + (n >> 1)); i++) l.push('corrosivo'); while (l.length < tot) l.push('straziatore'); return C.way == 'simbiosi' ? l.filter((_, i) => i % 4 != 3) : l; };
+const swarm = n => { const l = [], tot = 4 + Math.min(20, n + Math.max(0, n - 6)); if (n % 3 == 0) for (let i = 0; i < 1 + n / 8 | 0; i++) l.push('colosso'); if (n > 1) for (let i = 0; i < Math.min(3, 1 + (n >> 2)); i++) l.push('covatrice'); for (let i = 0; i < Math.min(5, 1 + (n >> 1)); i++) l.push('corrosivo'); while (l.length < tot) l.push('straziatore'); const quanti = Math.round(l.length * liv().ragni); while (l.length < quanti) l.push('straziatore'); l.length = quanti; return C.way == 'simbiosi' ? l.filter((_, i) => i % 4 != 3) : l; };
 function rise(kind, x, z, y, yaw) { const f = spawnSpider(land, kind, x, y ?? floorL(x, z), z, yaw ?? Math.random() * 6, floorL); f.hp *= TOUGH; f.eye = V(0, 0, 0); f.orbit = Math.random() < .5 ? -1 : 1; foes.push(f); return f; }
 function wave(list, x = nest.x, z = nest.z) { for (const k of list) if (foes.length < 28) rise(k, x + Math.random() * 7 - 3.5, z + Math.random() * 7 - 3.5); }
 function damage(f, n, dx = 0, dz = 0) {
-  if (f.dead) return; f.hp -= n; const d = Math.hypot(dx, dz) || 1; flinch(f, dx / d, dz / d, .5 / Math.sqrt(f.S)); if (f.hp > 0) return;
+  if (f.dead) return; f.hp -= n / liv().resistenza; const d = Math.hypot(dx, dz) || 1; flinch(f, dx / d, dz / d, .5 / Math.sqrt(f.S)); if (f.hp > 0) return;
   foes.splice(foes.indexOf(f), 1); stats.kills++; f.surf0 = floorL; killSpider(f, view == 'colony' ? .3 * (.3 + near01(f)) : 0); burst(land, { x: f.x, y: f.y + f.h, z: f.z }, { n: f.s.leggero ? 6 : 14, c: f.s.pozza ? 0x8fc41a : 0x7a1018, sp: 4 * Math.sqrt(f.S), up: 5, size: .1 * Math.sqrt(f.S), life: .7 });
 }
 function stepFoe(f, dt, t) {
@@ -109,7 +109,7 @@ function stepFoe(f, dt, t) {
     if (!f.act) { if (s.distanza) { const far = s.distanza + 1 + R, k = d > far ? 1 : d < far - 3 ? -.7 : 0; wx = ux * k * v - uz * f.orbit * (k ? 0 : .6); wz = uz * k * v + ux * f.orbit * (k ? 0 : .6); } else if (d > reach * .85) { const w = Math.sin(t * 1.7 + f.seed) * (d > 6 ? .35 : .1); wx = (ux - uz * w) * v; wz = (uz + ux * w) * v; } }
     steer(f, dt, wx, wz, f.act == 'colpo' && f.at > BITE.up ? f.yaw : to, s.leggero ? 9 : 5 / Math.sqrt(f.S)); f.y = floorL(f.x, f.z);
     if (!f.act && !s.distanza && d < reach && off < .7 && f.cd < 0) { act(f, 'colpo'); f.cd = 1.15 + Math.random() * .3; }
-    if (f.act == 'colpo' && f.at > BITE.up + .05 && !f.done) { f.done = true; if (d < reach + .4) { if (g.g?.ring) wound(g, s.morso); else { C.hp -= s.morso * .35; C.alarm = 4; if (!land.hidden) burst(land, { x: f.x + ux * f.S * 1.8, y: 1.2, z: f.z + uz * f.S * 1.8 }, { n: 5, c: 0xffc070, k: 2, sp: 3, up: 3, size: .05, life: .4 }); if (C.hp <= 0) fall(); } } }
+    if (f.act == 'colpo' && f.at > BITE.up + .05 && !f.done) { f.done = true; if (d < reach + .4) { if (g.g?.ring) wound(g, s.morso); else { C.hp -= s.morso * .35 * liv().danni; C.alarm = 4; if (!land.hidden) burst(land, { x: f.x + ux * f.S * 1.8, y: 1.2, z: f.z + uz * f.S * 1.8 }, { n: 5, c: 0xffc070, k: 2, sp: 3, up: 3, size: .05, life: .4 }); if (C.hp <= 0) fall(); } } }
     for (const o of foes) if (o != f && !o.air) push(f, o.x, o.z, (f.S + o.S) * .95); for (const b of sites) push(f, b.x, b.z, b.r + f.S * .7); push(f, shaft.x, shaft.z, 2.6);
   }
   if (s.figli) stepBrood(f, dt, kidsL(f), CROWD - foes.length, (k, x, y, z, a) => rise(k, x, z, y, a)); animSpider(f, dt, t);
@@ -119,7 +119,7 @@ function stepFoe(f, dt, t) {
 function stepLand(dt, t) {
   C.ore += sites.filter(s => s.kind == 'extractor' && s.k >= 1).length * (C.way == 'scientifica' ? 3.3 : 2.2) * dt; C.wave -= dt; C.alarm = Math.max(0, C.alarm - dt);
   if (Q.won) { C.wave = Infinity; if (foes.length && Math.random() < dt * 9) damage(foes[0], 1e9); nest.maw.material.emissiveIntensity = Math.max(.02, nest.maw.material.emissiveIntensity - dt * .5); }   // morta la Matriarca lo sciame si spegne
-  if (C.wave < 0) { C.wave = 30; C.n++; stats.waves++; const l = swarm(C.n).filter((_, i) => !Q.on || i % 2 == 0);   /* mentre combatte, la Matriarca tiene con sé metà dello sciame */ if (view == 'colony') { say(C.n % 3 ? 'Lo sciame esce dal nido.' : C.n < 8 ? 'Un Colosso esce dal nido.' : 'I Colossi escono dal nido.'); shriek(.7, C.n % 3 ? 1 : .5); } wave(l); }
+  if (C.wave < 0) { C.wave = 30 * liv().attesa; C.n++; stats.waves++; const l = swarm(C.n).filter((_, i) => !Q.on || i % 2 == 0);   /* mentre combatte, la Matriarca tiene con sé metà dello sciame */ if (view == 'colony') { say(C.n % 3 ? 'Lo sciame esce dal nido.' : C.n < 8 ? 'Un Colosso esce dal nido.' : 'I Colossi escono dal nido.'); shriek(.7, C.n % 3 ? 1 : .5); } wave(l); }
   if (view == 'colony') { const pan = 24 * dt; C.tx = clamp(C.tx + ((keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0)) * pan, -32, 32); C.tz = clamp(C.tz + ((keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0)) * pan, -32, 32); land.ear.x = C.tx; land.ear.z = C.tz; }
   for (const s of sites) {
     if (s.k < 1) { s.k = Math.min(1, s.k + dt / 1.6); s.g.scale.set(s.s, s.s * Math.max(.02, s.k), s.s); } if (s.g.spin) s.g.spin.rotation.y = t * 4;

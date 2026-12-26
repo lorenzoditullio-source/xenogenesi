@@ -31,7 +31,7 @@ function newGame() {
   resetCave(); resetLand(); $('win').hidden = $('over').hidden = $('epoch').hidden = true; trans = 0; swapped = false; tanks(); evo(); setView('cave');
 }
 $('again2').onclick = () => { cancella(); newGame(); }; $('stay').onclick = () => { $('win').hidden = true; say('Lo sciame si è spento. Puoi tornare in superficie e far crescere la colonia.', 7); };
-$('evo').onclick = () => $('epoch').hidden = false; $('def').onclick = swap; $('mute').onclick = e => { audio(); muted = !muted; if (master) master.gain.value = muted ? 0 : VOLUME; e.currentTarget.textContent = muted ? 'Audio spento' : 'Audio acceso'; e.currentTarget.blur(); };
+$('evo').onclick = () => $('epoch').hidden = false; $('def').onclick = swap;
 for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, audio, true);   // su telefono vale solo il momento in cui il dito si stacca
 $('swap').onclick = e => { e.currentTarget.blur(); swap(); };
 /* ---------- costruire e guida ---------- */
@@ -71,7 +71,7 @@ cv.addEventListener('pointerdown', e => {
   drag = { x: e.clientX, y: e.clientY, touch: e.pointerType != 'mouse', moved: false };
 });
 addEventListener('pointermove', e => {
-  if (view == 'cave') { const q = ptr.get(e.pointerId), l = locked(); if (l || q) { const dx = l ? e.movementX : e.clientX - q[0], dy = l ? e.movementY : e.clientY - q[1], k = e.pointerType == 'mouse' ? .0024 : .006; H.yaw -= dx * k; H.pitch = clamp(H.pitch - dy * k, -.9, .7); if (q) ptr.set(e.pointerId, [e.clientX, e.clientY]); } return; }
+  if (view == 'cave') { const q = ptr.get(e.pointerId), l = locked(); if (l || q) { const dx = l ? e.movementX : e.clientX - q[0], dy = l ? e.movementY : e.clientY - q[1], k = (e.pointerType == 'mouse' ? .0024 : .006) * imp.vista / 100; H.yaw -= dx * k; H.pitch = clamp(H.pitch - dy * k, -.9, .7); if (q) ptr.set(e.pointerId, [e.clientX, e.clientY]); } return; }
   if (C.plan && e.target == cv && e.pointerType == 'mouse') { const p = at(e.clientX, e.clientY); if (p) mostraGhost(p.x, p.z); }
   if (!drag) return; const q = ptr.get(e.pointerId); if (!q) return; ptr.set(e.pointerId, [e.clientX, e.clientY]);
   if (ptr.size == 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) C.d = clamp(C.d * pinch / d, 20, 70); pinch = d; drag.moved = true; return; }
@@ -88,10 +88,10 @@ function up(e) {
 }
 addEventListener('pointerup', up); addEventListener('pointercancel', up);
 cv.addEventListener('wheel', e => { e.preventDefault(); if (view == 'colony') C.d = clamp(C.d * (1 + e.deltaY * .001), 20, 70); }, { passive: false });
-addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey) return; const onBtn = document.activeElement?.tagName == 'BUTTON'; if (e.code == 'KeyV' && !e.repeat) return swap(); if (e.code == 'Escape') { $('epoch').hidden = true; if (C.plan) annulla(); else if (view == 'colony') crew.forEach(u => u.sel = false); } keys[e.code] = true; if (e.code == 'Space' && !onBtn) { e.preventDefault(); if (view == 'cave' && !e.repeat) jump(); } if (e.code == 'KeyF' && view == 'cave') shoot(); if (e.code.startsWith('Arrow')) e.preventDefault(); });
+addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey) return; const onBtn = document.activeElement?.tagName == 'BUTTON'; if (e.code == 'KeyV' && !e.repeat) return swap(); if (e.code == 'Escape') { const chiusa = !$('epoch').hidden; $('epoch').hidden = true; if (C.plan) annulla(); else if (view == 'colony' && crew.some(u => u.sel)) crew.forEach(u => u.sel = false); else if (!chiusa) pausa(); if (fermo) return; } keys[e.code] = true; if (e.code == 'Space' && !onBtn) { e.preventDefault(); if (view == 'cave' && !e.repeat) jump(); } if (e.code == 'KeyF' && view == 'cave') shoot(); if (e.code.startsWith('Arrow')) e.preventDefault(); });
 addEventListener('keyup', e => { keys[e.code] = false; if (e.code == 'Space') H.held = false; }); addEventListener('blur', () => { for (const k in keys) keys[k] = false; firing = false; });
 const st = $('stick'), nub = st.firstElementChild; let sid = null;
-const mv = e => { const r = st.getBoundingClientRect(); let x = (e.clientX - r.left - 62) / 50, y = (e.clientY - r.top - 62) / 50; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } stick.x = x; stick.y = y; nub.style.transform = `translate(${x * 36}px,${y * 36}px)`; };
+const mv = e => { const r = st.getBoundingClientRect(); const c = r.width / 2; let x = (e.clientX - r.left - c) / (c * .8), y = (e.clientY - r.top - c) / (c * .8); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } stick.x = x; stick.y = y; nub.style.transform = `translate(${x * c * .58}px,${y * c * .58}px)`; };
 st.onpointerdown = e => { sid = e.pointerId; st.setPointerCapture(sid); mv(e); }; st.onpointermove = e => { if (e.pointerId == sid) mv(e); }; st.onpointerup = st.onpointercancel = () => { sid = null; stick.x = stick.y = 0; nub.style.transform = ''; };
 $('jump').onpointerdown = jump; $('fire').onpointerdown = e => { e.stopPropagation(); firing = true; }; $('fire').oncontextmenu = $('jump').oncontextmenu = e => e.preventDefault();
 

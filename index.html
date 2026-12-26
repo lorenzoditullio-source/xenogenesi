@@ -12,12 +12,12 @@
 <div id="hud">
  <div id="tags"></div><div id="box" hidden></div><div id="aim"></div>
  <div id="top"><div class="plate"><h1>Xenogenesi</h1><div class="tanks" id="tanks" aria-label="Energia"></div><div id="col" style="margin-top:5px"></div><div class="res" id="res" hidden></div></div>
- <div id="btns"><button id="mute">Audio acceso</button><button id="swap"></button></div></div>
+ <div id="btns"><button id="pausa">Pausa</button><button id="swap"></button></div></div>
  <div id="alarm" hidden><span>La colonia è sotto attacco</span><button id="def">Torna a difenderla</button></div>
  <div id="msg" role="status"></div>
  <div id="boss" role="meter" aria-label="Vita della Matriarca" aria-valuemin="0" aria-valuemax="100" hidden><b>Matriarca</b><div><i id="vita"></i></div></div>
  <div id="map" class="plate"><canvas id="mm" width="300" height="300"></canvas></div>
- <div id="keys" class="plate">Clicca per prendere la mira, poi muovi il mouse. WASD per correre, spazio per saltare (tienilo premuto per andare più in alto), clic per sparare. Con V sali alla colonia: lì costruisci torrette e addestri soldati.</div>
+ <div id="keys" class="plate">Clicca per prendere la mira, poi muovi il mouse. WASD per correre, spazio per saltare (tienilo premuto per andare più in alto), clic per sparare. Esc o P per la pausa. Con V sali alla colonia: lì costruisci torrette e addestri soldati.</div>
  <div id="cmd" class="plate" hidden><div id="guida" hidden><span id="passo" role="status"></span><button id="chiudi">Salta</button></div><p id="sel"></p>
   <button id="bEx">Estrattore<em>rende cristalli</em><small>75 cristalli</small></button><button id="bTu">Torretta<em>difende la base</em><small>100 cristalli</small></button><button id="bSo">Soldato<em>combatte per te</em><small>50 cristalli</small></button>
   <div id="posa" hidden><button id="qui">Costruisci nel punto consigliato</button><button id="no">Annulla</button></div>
@@ -25,8 +25,16 @@
  <div id="touch"><div id="stick"><i></i></div><div id="acts"><button id="jump">Salta</button><button id="fire">Spara</button></div></div>
  <div id="epoch" hidden><div><h2>La reliquia apre tre strade alla colonia</h2><section id="ways"></section></div></div>
 </div>
-<div id="over" hidden><div><h2>La colonia è caduta</h2><p>Lo sciame ha sfondato il nucleo mentre le difese erano troppo deboli.</p><button id="again">Riprova dall’ultima ondata</button></div></div>
+<div id="over" hidden><div><h2>La colonia è caduta</h2><p>Lo sciame ha sfondato il nucleo mentre le difese erano troppo deboli. Se riprovi tieni edifici, soldati rimasti e cristalli, e le ondate ripartono dalla prima.</p><button id="again">Riprova</button></div></div>
 <div id="win" hidden><div><h2>La Matriarca è caduta</h2><p id="fine"></p><dl id="conti"></dl><button id="again2">Nuova partita</button><button id="stay">Resta sul pianeta</button></div></div>
+<div id="menu" role="dialog" aria-labelledby="fermo" hidden><div><h2 id="fermo">Partita in pausa</h2>
+ <label for="volume">Volume <output id="volumeV"></output></label><input id="volume" type="range" min="0" max="100" step="5">
+ <label for="vista">Velocità della visuale <output id="vistaV"></output></label><input id="vista" type="range" min="40" max="200" step="10">
+ <div class="dito"><b id="lTasti">Pulsanti sullo schermo</b><div id="tasti" class="gruppo" role="group" aria-labelledby="lTasti"><button data-v="0.85">Piccoli</button><button data-v="1">Medi</button><button data-v="1.2">Grandi</button></div></div>
+ <b id="lLivello">Difficoltà</b><div id="livello" class="gruppo" role="group" aria-labelledby="lLivello"><button data-v="facile">Facile</button><button data-v="normale">Normale</button><button data-v="difficile">Difficile</button></div><p id="dice" role="status"></p>
+ <button id="continua">Continua</button><button id="ricomincia">Ricomincia da capo</button>
+ <div id="uscita" hidden><p>La partita in corso andrà persa.</p><button id="lascia">Annulla</button><button id="davvero">Sì, ricomincia</button></div></div></div>
+<div id="gira">Metti il telefono in orizzontale</div>
 <div id="iris"></div>
 <div id="storia" role="dialog" tabindex="-1" aria-labelledby="titolo" hidden><button id="installa" hidden>Installa il gioco</button><p id="istruzioni" hidden>In Safari tocca <b>Condividi</b>, poi <b>Aggiungi alla schermata Home</b>. Il gioco avrà la sua icona e si aprirà a schermo intero.</p><button id="salta">Salta la storia</button><div><div aria-live="polite"><h2 id="titolo"></h2><p id="testo"></p></div><nav><button id="indietro">Indietro</button><span id="conta"></span><button id="avanti">Avanti</button></nav></div></div>
 <div id="ripresa" role="dialog" aria-labelledby="bentornata" hidden><div><h2 id="bentornata">La colonia ti aspettava</h2>
@@ -48,6 +56,7 @@
 <script src="js/queen.js"></script>
 <script src="js/colony.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/impostazioni.js"></script>
 <script src="js/storia.js"></script>
 <script src="js/salva.js"></script>
 <script src="js/main.js"></script>

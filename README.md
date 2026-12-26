@@ -22,6 +22,8 @@ Un gioco 3D che si apre nel browser oppure si installa su Windows. Unisce tre id
 
 La partita si apre con quattro brevi pagine sopra scene vere del gioco: l'arrivo, lo sciame, il pozzo, la reliquia. Si sfogliano con i pulsanti, toccando la scena, con Invio o con le frecce; Esc le salta. Finché leggi il mondo resta fermo. Titoli e testi sono in cima a `js/storia.js`.
 
+Il pulsante Pausa (o Esc, o P) ferma tutto e apre le impostazioni: volume, velocità della visuale, grandezza dei pulsanti sul telefono, difficoltà. La pausa arriva da sola se esci dal gioco.
+
 La partita si salva da sola ogni pochi secondi e quando esci. Riaprendo il gioco scegli se riprenderla o ricominciare. Il salvataggio resta su quel dispositivo e in quel browser: cancellando i dati del sito si perde.
 
 ## La colonia
@@ -104,6 +106,7 @@ Per farlo comparire:
 | `js/rig.js` | la base dell'animazione: passo agganciato al terreno, ginocchia, molle |
 | `js/gfx.js`, `js/shapes.js`, `js/audio.js` | materiali, luci, particelle, forme e suoni |
 | `js/ui.js`, `js/main.js` | comandi, messaggi, mappa, ciclo del gioco |
+| `js/impostazioni.js` | pausa, volume, visuale, pulsanti e livelli di difficoltà |
 | `js/storia.js` | la storia prima della partita: testi e inquadrature |
 | `js/salva.js` | il salvataggio della partita e la schermata per riprenderla |
 | `js/avvio.js` | se la grafica o la connessione falliscono all'avvio, riprova da solo e poi lo dice |

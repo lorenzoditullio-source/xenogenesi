@@ -150,7 +150,7 @@ module.exports = prova => [
   prova('telefono: barra della Matriarca e vittoria entrano nello schermo', async p => {
     const r = await p.evaluate(() => {
       sala(0, -76, 2); say('Prova di un messaggio abbastanza lungo da andare su più righe, come quelli dello scontro.', 9); C.alarm = 4; hud(); const box = s => { const b = document.querySelector(s).getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }, tocca = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], barra = box('#boss');
-      const sopra = ['#msg', '#map', '#top .plate', '#swap', '#mute', '#alarm', '#stick', '#jump', '#fire'].filter(s => tocca(barra, box(s))); Q.wait = 1e9; for (let i = 0; i < 9 && !Q.won; i++) { woundQueen(1e4, 'occhio', 0, -1); run(.2); } run(12); hud();
+      const sopra = ['#msg', '#map', '#top .plate', '#swap', '#pausa', '#alarm', '#stick', '#jump', '#fire'].filter(s => tocca(barra, box(s))); Q.wait = 1e9; for (let i = 0; i < 9 && !Q.won; i++) { woundQueen(1e4, 'occhio', 0, -1); run(.2); } run(12); hud();
       const w = [...document.querySelectorAll('#win button')].map(b => b.getBoundingClientRect()); return { dentro: barra[0] >= 0 && barra[2] <= innerWidth, sopra, bottoni: w.length, visibili: w.every(b => b.height >= 44 && b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight) };
     });
     assert.deepEqual(r, { dentro: true, sopra: [], bottoni: 2, visibili: true });
