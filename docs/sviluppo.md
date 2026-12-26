@@ -37,7 +37,7 @@ In superficie: una seconda risorsa ricavata dai ragni abbattuti, tecnologie da s
 
 - Musica che cresce quando il pericolo si avvicina.
 - Pausa, volume, sensibilità del mouse, qualità grafica.
-- Una guida iniziale dentro il gioco, un comando alla volta.
+- Una guida iniziale anche per la grotta, come quella della colonia: un comando alla volta.
 
 ## Tappa 5. Prova con altre persone e versione 1.0
 
