@@ -4,7 +4,7 @@ Il gioco cresce a tappe. Ogni tappa finisce con qualcosa che si può giocare, co
 
 ## Dove siamo
 
-Funzionano: l'introduzione alla storia, una partita completa dal pozzo alla vittoria, le due visuali, la colonia che vive mentre esplori, cinque specie di ragni, la Matriarca, una reliquia, la seconda epoca con tre vie, le ondate sempre più grandi, computer e telefono, il programma da installare su Windows. La partita si salva da sola nel browser. La grotta ha tre zone laterali con rampino, tuta e celle di energia. Manca la musica. La prossima è la tappa 2.
+Funzionano: l'introduzione alla storia, una partita completa dal pozzo alla vittoria, le due visuali, la colonia che vive mentre esplori, otto specie di ragni, la Matriarca, un secondo pianeta con il Guardiano e due finali, una reliquia, la seconda epoca con tre vie, le ondate sempre più grandi, computer e telefono, il programma da installare su Windows. La partita si salva da sola nel browser. La grotta ha tre zone laterali con rampino, tuta e celle di energia. Manca la musica. La prossima è la tappa 2.
 
 ## Tappa 1. Una partita che si può vincere (costruita)
 
@@ -26,7 +26,7 @@ Fatta quando una partita dura 20-30 minuti e le tre vie si giocano in modo diver
 
 Nuovi ragni, uno alla volta, ognuno con un modo diverso di mettere in difficoltà:
 
-- **Tessitrice**: lancia ragnatele che rallentano, spinge a muoversi prima di sparare.
+- **Tessitrice**: lancia ragnatele che rallentano, spinge a muoversi prima di sparare (costruita, vive su Nivalis).
 - **Scavatore**: sparisce sotto terra ed esce alle spalle, si riconosce dalla polvere.
 - **Mimetico**: quasi invisibile finché resta fermo, lo tradiscono gli occhi.
 - **Portascudo**: protegge gli altri, si colpisce solo di fianco.
