@@ -17,6 +17,7 @@ Resta una verifica che nessuna prova automatica può fare: guardare una persona 
 
 - Rampino, nella cripta: raggiunge la galleria alta (costruito, in `js/stanze.js`).
 - Tuta sigillata, nella galleria alta: permette di camminare nell'acido e raggiungere il fondo del lago (costruita, in `js/stanze.js`).
+- Zone enormi da esplorare e luoghi da scoprire nel deserto (costruiti, in `js/paesaggi.js`).
 - Terza epoca, con un edificio e una truppa diversi per ogni via.
 - Salvataggio nel browser: si riprende da dove si era rimasti (costruito, in `js/salva.js`).
 

@@ -2,17 +2,27 @@
 
 /* ---------- il deserto ---------- */
 const land = new T.Scene(); land.background = new T.Color(0x6a444a); land.fog = new T.Fog(0x6a444a, 50, 125); land.environment = envMap(0x7a6a78, 0x2b1a20, [[0xffb070, 14, -14, 9, 6, 3]]); land.dustC = 0xb08070;
-const hill = (x, z) => { const r = Math.hypot(x, z), k = smooth(r, 36, 50); return k * (4 + nz(x * .017, .5, z * .017) * 15) + (nz(x * .03, .1, z * .03) - .5) * .35; };
+const CAMPO = 60;                                                                                 // metri dal centro in cui si cammina, si costruisce e si sposta la vista
+const vene = [[13, 11], [-17, -9], [-40, 12], [41, 26]];                                          // i cristalli
+/* rocce che sbarrano il passo: x, z, raggio. Il corridoio fra il nido e la base resta libero */
+const ROCCE = [[-27, -24, 3.4], [-31, -20, 2.4], [6, -37, 3.8], [11, -40, 2.6], [47, 6, 3.2], [44, 10, 2.2], [27, 21, 2.6], [20, 41, 3.8], [15, 44, 2.4], [-14, 35, 3], [-24, 27, 2.2], [-50, -8, 3.6], [-47, -3, 2.3], [52, -36, 4], [-22, -50, 3.4], [-33, 50, 3]].map(([x, z, r]) => ({ x, z, r }));
+/* i luoghi da scoprire con la squadra: dentro paesaggi.js c'è che cosa si trova */
+const LUOGHI = [{ x: -44, z: -34, r: 6 }, { x: 45, z: 42, r: 6 }, { x: -44, z: 34, r: 6 }, { x: 28, z: -50, r: 4 }, { x: 1, z: 54, r: 4 }];
+const hill = (x, z) => { const r = Math.hypot(x, z), k = smooth(r, 62, 82); return k * (4 + nz(x * .017, .5, z * .017) * 15) + (nz(x * .03, .1, z * .03) - .5) * .35; };
 const floorL = (x, z) => hill(x, z) - .15;
 {
-  const g = new T.PlaneGeometry(190, 190, coarse ? 130 : 220, coarse ? 130 : 220).rotateX(-Math.PI / 2), p = g.attributes.position, c = [], a = new T.Color(0x9a7468), b = new T.Color(0x43303c), t = new T.Color();
+  const g = new T.PlaneGeometry(270, 270, coarse ? 170 : 290, coarse ? 170 : 290).rotateX(-Math.PI / 2), p = g.attributes.position, c = [], a = new T.Color(0x9a7468), b = new T.Color(0x43303c), t = new T.Color();
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = hill(x, z); p.setY(i, y - .15); t.copy(a).lerp(b, clamp(y / 7, 0, 1)); c.push(t.r, t.g, t.b); }
   g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); add(land, g, mat(0xffffff, { vertexColors: true, kind: 'sand' })).castShadow = false;
-  const rocks = [], fang = []; for (let i = 0; i < 150; i++) { const a = rnd() * 6.28, r = 21 + rnd() * 28, x = Math.cos(a) * r, z = Math.sin(a) * r, s = .2 + rnd() ** 2 * 1.9; if (Math.hypot(x - 28, z + 20) < 8) continue; i % 5 ? rocks.push([x, hill(x, z), z, s, s * .75, 0, rnd() * 6]) : fang.push([x, hill(x, z) + 1.2 + s, z, .5 + s * .4, 3 + s * 2, .15, rnd() * 6]); }
-  const rg = G.ball(1, 2), rp = rg.attributes.position; for (let i = 0; i < rp.count; i++) { const v = V(rp.getX(i), rp.getY(i), rp.getZ(i)); v.multiplyScalar(.65 + nz(v.x * .22 + .5, v.y * .22 + .5, v.z * .22 + .5) * .75); rp.setXYZ(i, v.x, v.y, v.z); } rg.computeVertexNormals();
-  const rm = mat(0x75565a, { kind: 'rock', flatShading: true }); scatter(land, rg, rm, rocks); scatter(land, loft([[0, -.5, 0, 1], [.2, -.1, 0, .6], [.7, .3, 0, .25], [1.4, .5, 0, .01]], 14, 8), rm, fang);
+  let q2 = 23; const r2 = () => (q2 = q2 * 16807 % 2147483647) / 2147483647, sgombro = (x, z, m) => !LUOGHI.some(l => Math.hypot(l.x - x, l.z - z) < l.r + m) && !vene.some(v => Math.hypot(v[0] - x, v[1] - z) < 4 + m); r2();
+  const rocks = [], fang = [], lontane = []; for (let i = 0; i < 150; i++) { const a = rnd() * 6.28, r = 21 + rnd() * 28, x = Math.cos(a) * r, z = Math.sin(a) * r, s = .2 + rnd() ** 2 * 1.9; if (Math.hypot(x - 28, z + 20) < 8) continue; const l = i % 5 ? [x, hill(x, z), z, s, s * .75, 0, rnd() * 6] : [x, hill(x, z) + 1.2 + s, z, .5 + s * .4, 3 + s * 2, .15, rnd() * 6]; if (sgombro(x, z, 2)) (i % 5 ? rocks : fang).push(l); }
+  /* oltre le prime rocce il deserto continua: numeri a caso propri, così il resto non cambia */
+  for (let i = 0; i < 260; i++) { const a = r2() * 6.28, r = 46 + r2() * 46, x = Math.cos(a) * r, z = Math.sin(a) * r, s = .25 + r2() ** 2 * (r > 64 ? 4 : 1.7), g = r2() * 6; if (sgombro(x, z, 3)) i % 6 ? (s > 1.6 ? rocks : lontane).push([x, hill(x, z), z, s, s * .75, 0, g]) : fang.push([x, hill(x, z) + 1.2 + s, z, .5 + s * .4, 3 + s * 2, .15, g]); }
+  for (const q of ROCCE) for (let i = 0; i < 5; i++) { const a = i * 1.26 + q.x, k = i ? .5 : 1, d = i ? q.r * .62 : 0; rocks.push([q.x + Math.cos(a) * d, q.r * .1, q.z + Math.sin(a) * d, q.r * k, q.r * (i ? .7 : 1.25), 0, a]); }
+  const sasso = d => { const rg = G.ball(1, d), rp = rg.attributes.position; for (let i = 0; i < rp.count; i++) { const v = V(rp.getX(i), rp.getY(i), rp.getZ(i)); v.multiplyScalar(.65 + nz(v.x * .22 + .5, v.y * .22 + .5, v.z * .22 + .5) * .75); rp.setXYZ(i, v.x, v.y, v.z); } rg.computeVertexNormals(); return rg; };
+  const rm = mat(0x75565a, { kind: 'rock', flatShading: true }); scatter(land, sasso(2), rm, rocks); scatter(land, sasso(1), rm, lontane).castShadow = false; scatter(land, loft([[0, -.5, 0, 1], [.2, -.1, 0, .6], [.7, .3, 0, .25], [1.4, .5, 0, .01]], 14, 8), rm, fang);
 }
-land.add(new T.HemisphereLight(0xb0a4c0, 0x3a2430, 1)); const sun = new T.DirectionalLight(0xffd2a6, 3.6); sun.position.set(-40, 27, 16); sun.castShadow = true; sun.shadow.mapSize.setScalar(coarse ? 1536 : 3072); sun.shadow.bias = -.0008; sun.shadow.normalBias = .06; Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 42, bottom: -42, near: 1, far: 120 }); land.add(sun);
+land.add(new T.HemisphereLight(0xb0a4c0, 0x3a2430, 1)); const sun = new T.DirectionalLight(0xffd2a6, 3.6); sun.position.set(-40, 27, 16); sun.castShadow = true; sun.shadow.mapSize.setScalar(coarse ? 1536 : 3072); sun.shadow.bias = -.0008; sun.shadow.normalBias = .06; Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 42, bottom: -42, near: 1, far: 120 }); land.add(sun, sun.target);
 for (const [c, i, x, y, z] of [[COL.ice, 90, 0, 3, 7], [COL.coral, 60, -12, 2.5, 9], [0xff2a10, 110, 28, 5, -18], [COL.acid, 60, -4, 2.5, 13]]) { const l = new T.PointLight(c, i, 26); l.position.set(x, y, z); land.add(l); }
 const wind = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(Array.from({ length: 2100 }, (_, i) => i % 3 == 1 ? rnd() * 16 : rnd() * 100 - 50), 3)), new T.PointsMaterial({ color: 0xffb890, size: .12, transparent: true, opacity: .55 })); wind.frustumCulled = false; land.add(wind);
 const haze = Array.from({ length: 12 }, () => { const o = new T.Sprite(new T.SpriteMaterial({ map: puff, color: 0xc77a64, transparent: true, opacity: .12, depthWrite: false })); o.position.set(rnd() * 90 - 45, 2.5, rnd() * 80 - 40); o.scale.set(26, 11, 1); land.add(o); return o; });
@@ -23,7 +33,7 @@ const sites = [], ore = [], crew = [], foes = [], lost = [];
 const SIZE = { hub: 5.8, barracks: 3.6, extractor: 1.8, turret: 1.5 };
 function place(kind, x, z, grow = true) { const g = build[kind](); g.position.set(x, 0, z); land.add(g); const b = { kind, g, x, z, r: SIZE[kind] || 3, k: grow ? 0 : 1, cd: 0, rec: 0, s: g.scale.x }; sites.push(b); return b; }
 place('hub', 0, 0, false); place('barracks', -11, 5, false); place('extractor', 9.5, 8.5, false); place('turret', 9, -7, false);
-for (const [cx, cz] of [[13, 11], [-17, -9]]) for (let i = 0; i < 9; i++) { const a = i * .7 + cx, r = 1.4 + (i % 3) * .9, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r; add(land, G.cone(.45, 1.6 + (i % 4) * .7, 5), M.crystal, x, .7, z, .2 * Math.sin(a), a, .25 * Math.cos(a)); ore.push([cx, cz]); }
+for (const [cx, cz] of vene) for (let i = 0; i < 9; i++) { const a = i * .7 + cx, r = 1.4 + (i % 3) * .9, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r; add(land, G.cone(.45, 1.6 + (i % 4) * .7, 5), M.crystal, x, .7, z, .2 * Math.sin(a), a, .25 * Math.cos(a)); ore.push([cx, cz]); }
 const shaft = { x: -4, z: 13 }; add(land, G.cyl(2.7, 3, .6, 12), M.bone, shaft.x, .2, shaft.z); add(land, G.cyl(2.1, 2.1, .1, 12), M.acid, shaft.x, .53, shaft.z); for (let i = 0; i < 4; i++) add(land, G.box(.4, 1.8, .4), M.cobalt, shaft.x + Math.cos(i * 1.57 + .78) * 2.7, .9, shaft.z + Math.sin(i * 1.57 + .78) * 2.7);
 const nest = { x: 28, z: -20, maw: null };
 {
@@ -37,10 +47,10 @@ land.ear = { x: C.tx, z: C.tz }; land.earR = 46; land.earV = .4;
 const near = (a, list, r) => { let m = null, d = r; for (const f of list) { const k = Math.hypot(f.x - a.x, f.z - a.z); if (k < d) { d = k; m = f; } } return m; };
 
 /* ---------- dove costruire: regole, punto consigliato, anteprima ---------- */
-const vene = [[13, 11], [-17, -9]], PORTATA = { turret: 13, extractor: 7 };
+const PORTATA = { turret: 13, extractor: 7 };
 /* perché lì non si può costruire, oppure niente se si può */
 function vieta(k, x, z) {
-  if (Math.hypot(x, z) > 34) return 'Troppo lontano dalla colonia.'; if (sites.some(s => Math.hypot(s.x - x, s.z - z) < s.r + 2) || Math.hypot(x - shaft.x, z - shaft.z) < 5) return 'Qui non c’è spazio.';
+  if (Math.hypot(x, z) > CAMPO - 3) return 'Troppo lontano dalla colonia.'; if (sites.some(s => Math.hypot(s.x - x, s.z - z) < s.r + 2) || Math.hypot(x - shaft.x, z - shaft.z) < 5 || ROCCE.some(q => Math.hypot(q.x - x, q.z - z) < q.r + 1.5) || LUOGHI.some(q => Math.hypot(q.x - x, q.z - z) < q.r)) return 'Qui non c’è spazio.';
   return k == 'extractor' && !vene.some(([a, b]) => Math.hypot(a - x, b - z) < PORTATA.extractor) ? 'L’estrattore va messo accanto ai cristalli azzurri.' : '';
 }
 /* le torrette fra la base e il nido, distanziate; gli estrattori intorno ai cristalli */
@@ -89,14 +99,16 @@ function spara(u, f, W) {
   }
   damage(f, n, fx - u.x, fz - u.z); if (vede) noise(W.ogni > 1 ? .22 : .08, W.ogni > 1 ? .14 : .06, W.ogni > 1 ? 4200 : 2600, W.ogni > 1 ? 300 : 500);
 }
+/* gira intorno a una roccia: oltre a spingere fuori fa scivolare di lato, così nessuno ci resta fermo contro */
+function scansa(a, s, m) { const dx = a.x - s.x, dz = a.z - s.z, d = Math.hypot(dx, dz) || 1, R = s.r + m; if (d > R) return; const k = (R - d) * .3, l = Math.sign(dx * a.vz - dz * a.vx) || 1, v = Math.max(0, -(dx * a.vx + dz * a.vz) / d) / 60; a.x += dx / d * k - dz / d * l * v; a.z += dz / d * k + dx / d * l * v; }
 function stepUnit(u, dt, t) {
   let dx = u.tx - u.x, dz = u.tz - u.z, d = Math.hypot(dx, dz); const q = inPool(land, u.x, u.z, .15), W = DOTAZIONI[u.arma], f = near(u, foes, u.big ? 11 : W.portata), max = u.big ? 4.2 : 6;
   if (q) {   // l'acido corrode: chi è fermo si sposta da solo sul bordo
     wound(u, (u.big ? 1.6 : 2.2) * dt); u.hit = Math.max(u.hit, .5); if (u.dead) return; if (Math.random() < dt * 7) puffAt(land, u.x, .6, u.z, { c: 0xb8dc50, size: .8, grow: 2.2, life: .7, o: .35, vy: 1.4 });
-    if (d < .7) { const ex = u.x - q.x, ez = u.z - q.z, e = Math.hypot(ex, ez) || 1; u.tx = clamp(q.x + ex / e * (q.r + 1.5), -36, 36); u.tz = clamp(q.z + ez / e * (q.r + 1.5), -36, 36); dx = u.tx - u.x; dz = u.tz - u.z; d = Math.hypot(dx, dz); }
+    if (d < .7) { const ex = u.x - q.x, ez = u.z - q.z, e = Math.hypot(ex, ez) || 1; u.tx = clamp(q.x + ex / e * (q.r + 1.5), -CAMPO, CAMPO); u.tz = clamp(q.z + ez / e * (q.r + 1.5), -CAMPO, CAMPO); dx = u.tx - u.x; dz = u.tz - u.z; d = Math.hypot(dx, dz); }
   }
   const v = d > .22 ? Math.min(max, d * 4) / d : 0, k = damp(u.big ? 5 : 9, dt); u.vx += (dx * v - u.vx) * k; u.vz += (dz * v - u.vz) * k; u.x += u.vx * dt; u.z += u.vz * dt;
-  for (const o of crew) if (o != u) push(u, o.x, o.z, u.big || o.big ? 2.1 : 1.3); for (const s of sites) push(u, s.x, s.z, s.r + (u.big ? 1.2 : .5));
+  for (const o of crew) if (o != u) push(u, o.x, o.z, u.big || o.big ? 2.1 : 1.3); for (const s of sites) push(u, s.x, s.z, s.r + (u.big ? 1.2 : .5)); for (const s of ROCCE) scansa(u, s, u.big ? 1.2 : .5);
   u.cd -= dt; u.face = f ? Math.atan2(u.x - f.x, u.z - f.z) : null; const A = u.g.A;
   if (f && u.cd < 0 && (land.hidden || Math.abs(wrap(u.face - A.hip - A.tw)) < .3 && A.aim > .7)) { u.cd = u.big ? .8 : W.ogni; A.rec = 1; if (u.big) { beam(u.out, f, true); damage(f, 3 * forza('mira'), f.x - u.x, f.z - u.z); if (!land.hidden) noise(.08, .12, 2600, 500); } else spara(u, f, W); }
   u.g.ring.visible = u.sel; if (!land.hidden) animUnit(u, dt, t, floorL);
@@ -123,17 +135,19 @@ function stepFoe(f, dt, t) {
     steer(f, dt, wx, wz, f.act == 'colpo' && f.at > BITE.up ? f.yaw : to, s.leggero ? 9 : 5 / Math.sqrt(f.S)); f.y = floorL(f.x, f.z);
     if (!f.act && !s.distanza && d < reach && off < .7 && f.cd < 0) { act(f, 'colpo'); f.cd = 1.15 + Math.random() * .3; }
     if (f.act == 'colpo' && f.at > BITE.up + .05 && !f.done) { f.done = true; if (d < reach + .4) { if (g.g?.ring) wound(g, s.morso); else { C.hp -= s.morso * .35 * liv().danni; C.alarm = 4; if (!land.hidden) burst(land, { x: f.x + ux * f.S * 1.8, y: 1.2, z: f.z + uz * f.S * 1.8 }, { n: 5, c: 0xffc070, k: 2, sp: 3, up: 3, size: .05, life: .4 }); if (C.hp <= 0) fall(); } } }
-    for (const o of foes) if (o != f && !o.air) push(f, o.x, o.z, (f.S + o.S) * .95); for (const b of sites) push(f, b.x, b.z, b.r + f.S * .7); push(f, shaft.x, shaft.z, 2.6);
+    for (const o of foes) if (o != f && !o.air) push(f, o.x, o.z, (f.S + o.S) * .95); for (const b of sites) push(f, b.x, b.z, b.r + f.S * .7); push(f, shaft.x, shaft.z, 2.6); for (const b of ROCCE) scansa(f, b, f.S * .7);
   }
   if (s.figli) stepBrood(f, dt, kidsL(f), CROWD - foes.length, (k, x, y, z, a) => rise(k, x, z, y, a)); animSpider(f, dt, t);
 }
 
 /* ---------- un passo della superficie: gira anche mentre sei nella grotta ---------- */
+const SOTTO = .55;                                                                                // mentre esplori sotto terra le ondate arrivano più lentamente
 function stepLand(dt, t) {
-  C.ore += sites.filter(s => s.kind == 'extractor' && s.k >= 1).length * (C.way == 'scientifica' ? 3.3 : 2.2) * dt; C.wave -= dt; C.alarm = Math.max(0, C.alarm - dt);
+  C.ore += sites.filter(s => s.kind == 'extractor' && s.k >= 1).length * (C.way == 'scientifica' ? 3.3 : 2.2) * dt; C.wave -= dt * (view == 'cave' ? SOTTO : 1); C.alarm = Math.max(0, C.alarm - dt);
   if (Q.won) { C.wave = Infinity; if (foes.length && Math.random() < dt * 9) damage(foes[0], 1e9); nest.maw.material.emissiveIntensity = Math.max(.02, nest.maw.material.emissiveIntensity - dt * .5); }   // morta la Matriarca lo sciame si spegne
   if (C.wave < 0) { C.wave = 30 * liv().attesa; C.n++; stats.waves++; const l = swarm(C.n).filter((_, i) => !Q.on || i % 2 == 0);   /* mentre combatte, la Matriarca tiene con sé metà dello sciame */ if (view == 'colony') { say(C.n % 3 ? 'Lo sciame esce dal nido.' : C.n < 8 ? 'Un Colosso esce dal nido.' : 'I Colossi escono dal nido.'); shriek(.7, C.n % 3 ? 1 : .5); } wave(l); }
-  if (view == 'colony') { const pan = 24 * dt; C.tx = clamp(C.tx + ((keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0)) * pan, -32, 32); C.tz = clamp(C.tz + ((keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0)) * pan, -32, 32); land.ear.x = C.tx; land.ear.z = C.tz; }
+  if (view == 'colony') { const pan = 24 * dt; C.tx = clamp(C.tx + ((keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0)) * pan, 4 - CAMPO, CAMPO - 4); C.tz = clamp(C.tz + ((keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0)) * pan, 4 - CAMPO, CAMPO - 4); land.ear.x = C.tx; land.ear.z = C.tz; }
+  { const x = Math.round((C.tx - 8) / 8) * 8, z = Math.round((C.tz + 5) / 8) * 8; if (sun.target.position.x != x || sun.target.position.z != z) { sun.target.position.set(x, 0, z); sun.position.set(x - 40, 27, z + 16); } }   // le ombre seguono la vista
   for (const s of sites) {
     if (s.k < 1) { s.k = Math.min(1, s.k + dt / 1.6); s.g.scale.set(s.s, s.s * Math.max(.02, s.k), s.s); } if (s.g.spin) s.g.spin.rotation.y = t * 4;
     if (s.g.head && s.k >= 1) {   // torretta: gira, punta, rincula
@@ -141,9 +155,9 @@ function stepLand(dt, t) {
       if (f) { const a = Math.atan2(s.x - f.x, s.z - f.z); h.rotation.y = turnTo(h.rotation.y, a, 5.5 * dt); if (s.cd < 0 && Math.abs(wrap(a - h.rotation.y)) < .12) { s.cd = .55; s.rec = 1; const e = 1.8 * s.s; beam(eA.set(s.x - Math.sin(a) * e, e, s.z - Math.cos(a) * e), f, true); damage(f, (big ? 5 : 2) * (1 + AR.liv.torrette / 3), f.x - s.x, f.z - s.z); if (!land.hidden) noise(.12, .1, 1500, 200); } } else h.rotation.y += Math.sin(t * .4 + s.x) * dt * .4;
     }
   }
-  for (const u of [...crew]) stepUnit(u, dt, t); for (const f of [...foes]) if (!f.dead) stepFoe(f, dt, t);
+  stepLuoghi(dt, t); for (const u of [...crew]) stepUnit(u, dt, t); for (const f of [...foes]) if (!f.dead) stepFoe(f, dt, t);
   for (let i = lost.length; i--;) { const u = lost[i]; u.dead += dt; u.vx = u.vz = 0; if (!land.hidden) animUnit(u, dt, t, floorL); if (u.dead > 3.4) { land.remove(u.g); u.g.skeleton.dispose(); u.g.material.dispose(); lost.splice(i, 1); } }
-  for (const b of beams) if (b.o.visible && (b.t -= dt) < 0) b.o.visible = false; wind.position.x = (t * 5) % 30 - 15; haze.forEach((o, i) => { o.position.x += dt * (1.2 + i % 3 * .5); if (o.position.x > 55) o.position.x = -55; });
+  for (const b of beams) if (b.o.visible && (b.t -= dt) < 0) b.o.visible = false; wind.position.set(C.tx + (t * 5) % 30 - 15, 0, C.tz); haze.forEach((o, i) => { const p = o.position; p.x += dt * (1.2 + i % 3 * .5); if (p.x > C.tx + 55) p.x -= 110; else if (p.x < C.tx - 56) p.x += 110; if (p.z > C.tz + 45) p.z -= 90; else if (p.z < C.tz - 46) p.z += 90; });
   if (view == 'colony') { cam.position.set(C.tx, C.d * .74, C.tz + C.d * .7); cam.lookAt(C.tx, 0, C.tz); }
 }
 function fall() { if (C.over) return; C.hp = 0; C.over = true; if (document.pointerLockElement) document.exitPointerLock(); firing = false; $('over').hidden = false; shriek(1, .4); }
@@ -153,5 +167,5 @@ const FIRST = ['straziatore', 'straziatore', 'corrosivo', 'straziatore', 'strazi
 function resetLand() {
   foes.forEach(releaseSpider); foes.length = 0; for (const q of land.pools) { q.m.visible = false; q.now = 0; } for (const u of [...crew, ...lost]) { land.remove(u.g); u.g.skeleton.dispose(); u.g.material.dispose(); } crew.length = lost.length = 0;
   for (const s of sites.splice(4)) land.remove(s.g); for (const s of sites) { s.cd = 0; s.rec = 0; } beams.forEach(b => b.o.visible = false); nest.maw.material.emissiveIntensity = 1.5;
-  Object.assign(C, { ore: 220, hp: 100, era: 1, way: '', wave: 26, n: 0, alarm: 0, tx: innerWidth < 700 ? 5 : 8, tz: -5, d: innerWidth < 700 ? 58 : 48, plan: null, over: false }); firstCrew(); wave(FIRST, 21, -15);
+  Object.assign(C, { ore: 220, hp: 100, era: 1, way: '', wave: 26, n: 0, alarm: 0, tx: innerWidth < 700 ? 5 : 8, tz: -5, d: innerWidth < 700 ? 58 : 48, plan: null, over: false }); firstCrew(); wave(FIRST, 21, -15); resetLuoghi();
 }

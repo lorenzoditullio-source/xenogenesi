@@ -27,6 +27,8 @@ const MESSAGGI = [
   { mondo: 2, x: -7, z: -66, titolo: 'Giorno 9', testo: 'Alcuni Primi rimasero qui e costruirono tre fari, per richiamare chi era partito dentro un corpo nuovo. Nessuno è mai tornato.' },
   { mondo: 2, x: 9, z: -106, titolo: 'Giorno 12', testo: 'Ho trovato Renzi. Lo sciame lo ha cambiato, ma mi ha riconosciuta. Dentro quelle creature c’è ancora qualcuno.' },
   { mondo: 2, x: 6, z: -143, titolo: 'Giorno 15', testo: 'Il Guardiano protegge il Cuore, la macchina che trasforma. Il suo ghiaccio cede solo quando atterra vicino a un braciere acceso.' },
+  { stanza: 3, u: 31, d: 3, titolo: 'Renzi, giorno 2', testo: 'Questi funghi sono piantati in file. Era un campo. I Primi coltivavano, mangiavano, avevano paura come noi.' },
+  { stanza: 4, u: 28, d: -3, titolo: 'Renzi, giorno 3', testo: 'Ogni tomba è vuota e porta lo stesso segno: una figura in piedi, poi una con otto zampe. Non li hanno sepolti. Sono usciti.' },
 ];
 const TAPPE2 = [
   ['Il freddo ti consuma: raggiungi il primo braciere', () => PN.fuochi[0]],
