@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icone/icona-192.png"><link rel="apple-touch-icon" href="icone/icona-iphone.png">
+<meta name="theme-color" content="#0d2a2c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Xenogenesi">
 </head><body class="cave">
 <canvas id="c" aria-label="Scena di gioco 3D"></canvas>
 <div id="hud">
@@ -26,8 +28,9 @@
 <div id="over" hidden><div><h2>La colonia è caduta</h2><p>Lo sciame ha sfondato il nucleo mentre le difese erano troppo deboli.</p><button id="again">Riprova dall’ultima ondata</button></div></div>
 <div id="win" hidden><div><h2>La Matriarca è caduta</h2><p id="fine"></p><dl id="conti"></dl><button id="again2">Nuova partita</button><button id="stay">Resta sul pianeta</button></div></div>
 <div id="iris"></div>
-<div id="storia" role="dialog" tabindex="-1" aria-labelledby="titolo" hidden><button id="salta">Salta la storia</button><div><div aria-live="polite"><h2 id="titolo"></h2><p id="testo"></p></div><nav><button id="avanti">Avanti</button><button id="indietro">Indietro</button><span id="conta"></span></nav></div></div>
+<div id="storia" role="dialog" tabindex="-1" aria-labelledby="titolo" hidden><button id="installa" hidden>Installa il gioco</button><p id="istruzioni" hidden>In Safari tocca <b>Condividi</b>, poi <b>Aggiungi alla schermata Home</b>. Il gioco avrà la sua icona e si aprirà a schermo intero.</p><button id="salta">Salta la storia</button><div><div aria-live="polite"><h2 id="titolo"></h2><p id="testo"></p></div><nav><button id="avanti">Avanti</button><button id="indietro">Indietro</button><span id="conta"></span></nav></div></div>
 <div id="load"><b>Xenogenesi</b><span id="lt" role="status">Preparo il pianeta…</span></div>
+<script src="js/installa.js"></script>
 <script src="js/avvio.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
 <script src="js/gfx.js"></script>

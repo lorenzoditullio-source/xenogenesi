@@ -54,6 +54,8 @@ kbd{font:inherit;border:1.5px solid currentColor;border-radius:4px;padding:0 5px
 #storia nav{display:flex;align-items:center;gap:8px}#avanti{background:var(--coral);color:#fff;padding-inline:22px}#avanti:hover{background:#cf3f2f}#avanti:focus-visible{outline-color:var(--bone)}
 #indietro:disabled{display:none}#conta{margin-left:8px;font-variant-numeric:tabular-nums}
 #salta{position:absolute;top:clamp(12px,3vw,32px);right:clamp(12px,3vw,32px);background:#0d2a2ccc;color:var(--bone)}#salta:hover{background:var(--ink)}
+#installa{position:absolute;top:clamp(12px,3vw,32px);left:clamp(12px,3vw,32px)}
+#storia #istruzioni{position:absolute;top:calc(clamp(12px,3vw,32px) + 54px);left:clamp(12px,3vw,32px);right:clamp(12px,3vw,32px);max-width:360px;margin:0;padding:12px 16px;border-radius:8px;background:var(--bone);color:var(--ink);font-size:16px}
 @media(max-height:420px){#storia p{font-size:16px;margin-bottom:12px}#storia h2{font-size:26px;margin-bottom:6px}#storia>div{width:min(620px,100%)}}
 #iris{position:fixed;inset:0;background:#0d2a2c;opacity:0;pointer-events:none}
 #load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#0d2a2c;color:var(--bone);padding:20px}#load b{font-size:44px;line-height:1.1}#load span{max-width:34ch;margin-inline:auto}#load button{justify-self:center;margin-top:18px}

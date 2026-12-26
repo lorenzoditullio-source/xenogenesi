@@ -9,6 +9,7 @@ module.exports = function prepara(dove = path.join(__dirname, 'gioco')) {
 
   let html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'); const three = /https:\/\/cdn\.jsdelivr\.net\/npm\/three@([\d.]+)\/build\/three\.min\.js/, chiesta = html.match(three)?.[1], presente = require(path.join(MOD, 'three/package.json')).version;
   if (chiesta != presente) throw new Error(`Il sito usa Three.js ${chiesta}, qui c'è la ${presente}`);
+  html = cambia(html, /<link rel="manifest".*\n/, '');   // icona e installazione dal browser qui non servono
   html = cambia(html, three, lib('three/build/three.min.js'));
 
   const pesi = html.match(/family=Saira:wght@([\d;]+)/)?.[1].split(';') || []; lib('three/LICENSE', 'three-LICENSE.txt'); lib('@fontsource/saira/LICENSE', 'saira-LICENSE.txt');

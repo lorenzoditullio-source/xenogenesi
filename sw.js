@@ -1,0 +1,17 @@
+// La copia del gioco che resta sul dispositivo: si apre subito e anche senza rete. Se cambia un file, npm run impronta aggiorna la riga qui sotto
+
+const IMPRONTA = '3980e54d4ca4';
+const FILE = ['./', 'css/style.css', 'manifest.json', 'icone/icona-192.png', 'icone/icona-iphone.png', 'js/installa.js', 'js/avvio.js', 'js/gfx.js', 'js/audio.js', 'js/shapes.js', 'js/rig.js', 'js/hero.js', 'js/specie.js', 'js/creatures.js', 'js/units.js', 'js/cave.js', 'js/queen.js', 'js/colony.js', 'js/ui.js', 'js/storia.js', 'js/main.js'];
+const NOME = `xenogenesi-${IMPRONTA}`, GRAFICA = 'https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js', CARATTERE = 'https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700&display=swap';
+
+/* tutto o niente: se manca un file del gioco resta valida la copia precedente. Il carattere è facoltativo */
+async function salva() {
+  const c = await caches.open(NOME); await Promise.all([c.addAll(FILE.map(f => new Request(f, { cache: 'reload' }))), c.add(GRAFICA)]);
+  try { const r = await fetch(CARATTERE), css = await r.clone().text(); await c.put(CARATTERE, r); await c.addAll([...new Set(css.match(/https:\/\/fonts\.gstatic\.com\/[^)]+/g))]); } catch { }
+}
+addEventListener('install', e => e.waitUntil(salva().then(() => skipWaiting())));
+addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('xenogenesi-') && n != NOME).map(n => caches.delete(n)))).then(() => clients.claim())));
+addEventListener('fetch', e => {
+  if (e.request.method != 'GET') return; const pagina = e.request.mode == 'navigate', inizio = new URL('./', location).pathname, via = new URL(e.request.url).pathname; if (pagina && via != inizio && via != inizio + 'index.html') return;
+  e.respondWith(caches.open(NOME).then(c => c.match(pagina ? './' : e.request)).then(r => r || fetch(e.request)));
+});
