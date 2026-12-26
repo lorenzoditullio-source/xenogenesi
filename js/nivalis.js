@@ -13,7 +13,7 @@ const GELO = { tempo: 45, caldo: 7, scalda: .45, ogni: 3, danno: .5 };          
 const VARGA = { x: 3.2, z: -168.5 }, SETTORI = [[-38.5, 5], [-121, -60], [-168, -128]];
 const NIV = {
   MURO: -124,
-  largo: z => lerp(15 + Math.sin(z * .11) * 1.4 + Math.sin(z * .27 + 1) * .6, 28, smooth(-z, 126, 138) * (1 - smooth(-z, 166, 182))),
+  largo: z => lerp(24 + Math.sin(z * .07) * 3 + Math.sin(z * .19 + 1) * 1.6, 31, smooth(-z, 126, 138) * (1 - smooth(-z, 166, 182))),
   terra(x, z) {
     const a = Math.abs(x) / NIV.largo(z), o = (nz(x * .09, .7, .1) - .5) * 1.6, buca = smooth(z + o, CREPA[1] - .7, CREPA[1] + .7) * (1 - smooth(z + o, CREPA[0] - .7, CREPA[0] + .7)) * (1 - smooth(a, .86, 1));
     return (nz(x * .03, .2, z * .03) - .5) * 2 * (1 - smooth(-z, 126, 134)) + (nz(x * .13, .4, z * .13) - .5) * .35 + Math.min(1, a) ** 6 * 1.4 + smooth(a, .82, 1.25) * (9 + nz(x * .045, .5, z * .045) * 15) - buca * 17;
@@ -54,7 +54,7 @@ const volta = cave.children.find(o => o.isHemisphereLight), luna = new T.Directi
 /* ---------- il canyon ---------- */
 const FIN = -200, ghiaccio = mat(0x9cd0ea, { emissive: 0x0c4468, emissiveIntensity: .45, roughness: .14, metalness: .15, flatShading: true }), pietra = mat(0x3a4c62, { kind: 'metal', metalness: .5 });
 {
-  const p = [], idx = [], A = coarse ? 60 : 90, N = coarse ? 170 : 260, st = (20 - FIN) / N;
+  const p = [], idx = [], A = coarse ? 76 : 120, N = coarse ? 170 : 260, st = (20 - FIN) / N;
   for (let j = 0; j <= N; j++) for (let i = 0; i <= A; i++) { const z = 20 - j * st, u = i / A * 2 - 1, x = u * NIV.largo(z) * 1.55; p.push(x, NIV.terra(x, z) + (z > 9 ? smooth(z, 10, 17) * 13 : 0) + smooth(-z, 178, 190) * 16, z); if (i < A && j < N) { const q = j * (A + 1) + i; idx.push(q, q + 1, q + A + 1, q + 1, q + A + 2, q + A + 1); } }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(idx); g.computeVertexNormals(); add(nivalis, g, mat(0xffffff, { kind: 'neve', side: 2 })).castShadow = false;
 
@@ -64,12 +64,12 @@ const FIN = -200, ghiaccio = mat(0x9cd0ea, { emissive: 0x0c4468, emissiveIntensi
   scatter(nivalis, punta, ghiaccio, aghi); scatter(nivalis, punta, mat(0xffffff, { kind: 'neve' }), monti).castShadow = false;
   /* pilastri del crepaccio, archi e colonne dei Primi */
   for (const [i, c] of NIV.plats.slice(0, 4).entries()) add(nivalis, loft([[0, -17, 0, 2.6], [.3, -8, .1, 1.7], [-.1, -1.6, 0, 1.55], [0, -.35, 0, 1.95], [0, 0, 0, 1.85], [0, .01, 0, .01]], 26, 12), mat(0xffffff, { kind: 'neve' }), c.x, c.top, c.z, 0, i);
-  for (const z of [-7, -61, -128]) for (const s of [-1, 1]) { const x = s * NIV.largo(z) * .7, y = NIV.terra(x, z); pezzi.push([loft([[x, y - .6, z, 1], [x * 1.03, y + 4, z, .8], [x * .8, y + 8.4, z - .3, .62], [x * .38, y + 10.6, z, .5], [x * .1, y + 10.9, z, .34]], 30, 6), 0xffffff]); }
+  for (const z of [-7, -61, -128]) for (const s of [-1, 1]) { const x = s * Math.min(12, NIV.largo(z) * .7), y = NIV.terra(x, z); pezzi.push([loft([[x, y - .6, z, 1], [x * 1.03, y + 4, z, .8], [x * .8, y + 8.4, z - .3, .62], [x * .38, y + 10.6, z, .5], [x * .1, y + 10.9, z, .34]], 30, 6), 0xffffff]); }
   for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + .26, x = Math.sin(a) * 18.6, z = ARENA + Math.cos(a) * 19.5, h = 3.5 + (i * 7 % 5) * 1.5; if (Math.abs(x) < 7) continue; pezzi.push([G.cyl(.75, 1, h, 6), 0xffffff, x, NIV.terra(x, z) + h / 2 - .2, z], [G.box(2.2, .5, 2.2), 0xffffff, x, NIV.terra(x, z) + h, z, 0, a, i % 3 ? 0 : .3]); }
   add(nivalis, fuse(pezzi), pietra);
 }
 const muro = new T.Group(); nivalis.add(muro); muro.position.z = NIV.MURO;
-{ let q = 3; const r = () => (q = q * 16807 % 2147483647) / 2147483647; r(); for (let i = -7; i <= 7; i++) { const x = i * 2.35, h = 9 + r() * 5; add(muro, G.cyl(.6, 1.75, h, 6), ghiaccio, x, NIV.terra(x, NIV.MURO) + h / 2 - 1, r() * .8 - .4, (r() - .5) * .12, r() * 3, (r() - .5) * .16); } }
+{ let q = 3; const r = () => (q = q * 16807 % 2147483647) / 2147483647; r(); for (let i = -13; i <= 13; i++) { const x = i * 2.35, h = 9 + r() * 5; add(muro, G.cyl(.6, 1.75, h, 6), ghiaccio, x, NIV.terra(x, NIV.MURO) + h / 2 - 1, r() * .8 - .4, (r() - .5) * .12, r() * 3, (r() - .5) * .16); } }
 
 /* bracieri e fari */
 const fuoco = glow(0xff7a2c, 3.2), alone = (c, s) => { const o = new T.Sprite(new T.SpriteMaterial({ map: puff, color: new T.Color(c).multiplyScalar(1.7), transparent: true, opacity: .55, depthWrite: false, blending: 2 })); o.scale.set(s, s, 1); return o; };
@@ -113,7 +113,7 @@ const vortice = new T.ShaderMaterial({ uniforms: { uN: U.uN, uT: U.uT }, transpa
 const portali = [[grotta, -100.6], [nivalis, 9]].map(([s, z], i) => { const g = new T.Group(); g.position.set(0, (i ? NIV.terra(0, 8) : floorH(0, -100)) + 2.3, z); s.add(g); add(g, new T.CircleGeometry(2.2, 40), vortice).castShadow = false; add(g, G.tor(2.35, .24, 8, 40), pietra); g.giro = add(g, G.tor(2.72, .07, 5, 9), M.ice); g.giro.castShadow = false; return g; });
 portali[0].visible = false;
 /* un anello per il rampino sopra il crepaccio */
-{ const a = { x: 0, y: 6.4, z: -49, q: null, mondo: 2 }; a.g = new T.Group(); a.g.position.set(a.x, a.y, a.z); nivalis.add(a.g); a.o = add(a.g, G.tor(.42, .08, 8, 26), M.ice); a.o.castShadow = false; add(nivalis, loft([[-12.5, 8, -49, .9], [-6, 8.6, -49.3, .55], [0, 6.95, -49, .22], [6, 8.8, -48.7, .55], [12.5, 8, -49, .9]], 30, 7), ghiaccio); ANELLI.push(a); }
+{ const a = { x: 0, y: 6.4, z: -49, q: null, mondo: 2 }; a.g = new T.Group(); a.g.position.set(a.x, a.y, a.z); nivalis.add(a.g); a.o = add(a.g, G.tor(.42, .08, 8, 26), M.ice); a.o.castShadow = false; add(nivalis, loft([[-27, 4, -49, 2.4], [-14, 8.4, -49, 1.1], [-6, 8.6, -49.3, .55], [0, 6.95, -49, .22], [6, 8.8, -48.7, .55], [14, 8.4, -49, 1.1], [27, 4, -49, 2.4]], 36, 7), ghiaccio); ANELLI.push(a); }
 
 /* passa da un pianeta all'altro: luci, aria, abitanti */
 function cambiaMondo(m) {
@@ -248,7 +248,7 @@ function resetNivalis(s) {
 }
 resetNivalis();
 function miniNivalis(c) {
-  const Y = z => 292 - (8 - z) * 1.56, X = x => 150 + x * 4; c.fillStyle = '#17304c'; c.fillRect(0, 0, 300, 300); c.fillStyle = '#5f86a8'; for (let z = 6; z > NIV.fine(); z -= 4) { if (z < CREPA[0] && z > CREPA[1]) continue; const w = NIV.largo(z) * 6.2; c.fillRect(150 - w / 2, Y(z) - 7, w, 7); }
-  const dot = (x, z, r, k) => { c.fillStyle = k; c.beginPath(); c.arc(X(x), Y(z), r, 0, 7); c.fill(); }; for (const f of FUOCHI) if (f.z > NIV.fine()) dot(f.x, f.z, 6, acceso(f) ? '#ff8436' : '#2c4766'); FARI.forEach((f, i) => dot(f.x, f.z, 8, PN.fari[i] >= 1 ? '#5affd8' : '#f1eadb')); MESSAGGI.forEach((m, i) => { if (nota(m, i) && m.z > NIV.fine()) dot(m.x, m.z, 4, '#f1eadb'); }); if (PN.vinto && !PN.finita) dot(VARGA.x, VARGA.z, 8, '#e8503f');
+  const Y = z => 292 - (8 - z) * 1.56, X = x => 150 + x * 4; c.fillStyle = '#17304c'; c.fillRect(0, 0, 300, 300); c.fillStyle = '#5f86a8'; for (let z = 6; z > NIV.fine(); z -= 4) { if (z < CREPA[0] && z > CREPA[1]) continue; const w = NIV.largo(z) * 6; c.fillRect(150 - w / 2, Y(z) - 7, w, 7); }
+  const dot = (x, z, r, k) => { c.fillStyle = k; c.beginPath(); c.arc(X(x), Y(z), r, 0, 7); c.fill(); }; for (const f of FUOCHI) if (f.z > NIV.fine()) dot(f.x, f.z, 6, acceso(f) ? '#ff8436' : '#2c4766'); FARI.forEach((f, i) => dot(f.x, f.z, 8, PN.fari[i] >= 1 ? '#5affd8' : '#f1eadb')); casseIn().forEach(b => { if (b.z > NIV.fine()) dot(b.x, b.z, 5, '#ffc27a'); }); MESSAGGI.forEach((m, i) => { if (nota(m, i) && m.z > NIV.fine()) dot(m.x, m.z, 4, '#f1eadb'); }); if (PN.vinto && !PN.finita) dot(VARGA.x, VARGA.z, 8, '#e8503f');
   c.fillStyle = '#f1eadb'; c.save(); c.translate(X(H.p.x), Y(H.p.z)); c.rotate(-H.yaw); c.beginPath(); c.moveTo(0, -14); c.lineTo(10, 10); c.lineTo(-10, 10); c.fill(); c.restore();
 }

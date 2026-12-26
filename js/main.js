@@ -24,7 +24,7 @@ function step(dt) {
 }
 function draw() {
   post.render(view == 'cave' ? cave : land, cam);
-  if (view == 'colony') tags.forEach((p, i) => { const [x, y] = scr(...p); $('tags').children[i].style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`; });
+  if (view == 'colony') tags.forEach((p, i) => { const [x, y] = scr(...p); const e = $('tags').children[i], via = i > 2 && PA.luoghi.has(i - 3) || y < 100 || y > innerHeight || x < -80 || x > innerWidth + 80 || p[2] > C.tz + C.d * .7; e.hidden = via; if (!via) e.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`; });
   if (ticks++ % 6 == 0) { mini(); hud(); }
 }
 const X = window.__x = { H, C, crew, foes, sites, bugs, corpses, hero, orbs, manual: !!window.__manual, step, draw, get scale() { return scale; } };   // per le prove automatiche

@@ -51,7 +51,7 @@ module.exports = prova => [
   }),
 
   prova('stanze: la telecamera resta nella roccia vuota e l’esploratrice non esce dai muri', async p => {
-    for (const n of [0, 1, 2]) { await dentro(p, n, 2); const no = await p.evaluate(n => {
+    for (const n of [0, 1, 2, 3, 4]) { await dentro(p, n, 2); const no = await p.evaluate(n => {
       const q = STANZE[n], no = []; H.tuta = true;
       for (const u of [1, 4, 9, q.L - 3]) for (let a = 0; a < 8; a++) { stand(q.s * (q.x0 + u), q.z0); H.yaw = a * Math.PI / 4; H.pitch = 0; run(.6); const c = cam.position; let sasso = false; const m = new T.Matrix4(), v = V(0, 0, 0); for (let i = 0; i < q.massi.count; i++) { q.massi.getMatrixAt(i, m); if (v.copy(c).applyMatrix4(m.invert()).length() < 1.05) sasso = true; } if (sasso || !vuoto(c.x, c.y, c.z)) no.push(`telecamera ${u} ${a}: ${c.toArray().map(v => v.toFixed(1))}`); keys.KeyW = true; run(1.5); keys.KeyW = false; const U = H.p.x * q.s - q.x0; if (U > q.L || U > 0 && Math.abs(H.p.z - q.z0) > q.w(U) || !Number.isFinite(H.p.y)) no.push(`corpo ${u} ${a}: ${H.p.toArray().map(v => v.toFixed(1))}`); }
       return no; }, n); assert.deepEqual(no, [], `stanza ${n}`); }

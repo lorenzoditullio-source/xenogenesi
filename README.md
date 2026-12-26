@@ -46,7 +46,16 @@ L'anteprima è azzurra dove si può costruire e rossa dove non si può, con il m
 
 ## La storia
 
-La comandante Varga è scesa sei giorni prima di te e ha lasciato undici messaggi, sette nelle caverne e quattro sul secondo pianeta. Ogni messaggio dà 6 punti per l'Arsenale e finisce nel diario, che si apre dalla pausa. L'obiettivo del momento è sempre scritto sullo schermo. L'introduzione si può rivedere quando vuoi: pausa, poi «Rileggi la storia». La partita resta com'è.
+La comandante Varga è scesa sei giorni prima di te e ha lasciato tredici messaggi suoi e di Renzi, nove nelle caverne e quattro sul secondo pianeta. Ogni messaggio dà 6 punti per l'Arsenale e finisce nel diario, che si apre dalla pausa. L'obiettivo del momento è sempre scritto sullo schermo. L'introduzione si può rivedere quando vuoi: pausa, poi «Rileggi la storia». La partita resta com'è.
+
+### Mondi da esplorare
+
+- **La foresta di funghi**: una caverna enorme a destra dell'inizio, aperta da subito. In fondo ci sono le spore vive: dopo un po' di quiete l'energia torna da sola.
+- **La necropoli dei Primi**: a sinistra, dietro una membrana che cede al raggio termico. In fondo ci sono gli stivali del doppio salto.
+- **Il deserto**: cinque luoghi segnalati sulla mappa. Manda la squadra: dalla sabbia escono ragni, ma si trovano cristalli, punti e soldati. Lontano dalla base ci sono altri due giacimenti.
+- **Undici casse** della squadra di Varga, fra caverne e Nivalis: ognuna dà 12 punti e una cella di energia.
+
+Mentre sei sotto terra le ondate contro la colonia arrivano più lentamente.
 
 Battuta la Matriarca, in fondo alla sua sala si accende un portale per **Nivalis**, il mondo ghiacciato dei Primi:
 
@@ -145,6 +154,7 @@ Per farlo comparire:
 | `js/queen.js` | lo scontro con la Matriarca: mosse, fasi, segni a terra, morte. I numeri da regolare sono in cima |
 | `js/nivalis.js` | il secondo pianeta: canyon, freddo, bracieri, fari, Guardiano, finali |
 | `js/avventura.js` | obiettivi, messaggi di Varga, diario |
+| `js/paesaggi.js` | l'arredo delle zone grandi, le casse, i luoghi del deserto |
 | `js/arsenale.js` | punti, armi e potenziamenti |
 | `js/colony.js` | la superficie: edifici, truppe, ondate |
 | `js/creatures.js` | corpo, animazione, morte e pozze dei ragni |
