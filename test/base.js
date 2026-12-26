@@ -115,7 +115,7 @@ module.exports = prova => [
 
   prova('la reliquia apre la seconda epoca e ogni via ha il suo effetto', async p => {
     const r = await p.evaluate(() => {
-      swap(); run(2); clearFoes(); const chiuso = $('evo').disabled; H.relic = true; evo(); $('evo').click(); const aperta = !$('epoch').hidden, hp = crew[0].hp, ond = swarm(8).length; document.querySelector('[data-k=militare]').click(); const o = { chiuso, aperta, era: C.era, corazza: crew[0].hp / hp, bastione: sites.some(s => s.kind == 'militare') };
+      swap(); run(2); clearFoes(); $('evo').click(); const chiuso = $('epoch').hidden && $('evo').classList.contains('chiusa') && /reliquia/.test($('msg').textContent); H.relic = true; evo(); $('evo').click(); const aperta = !$('epoch').hidden, hp = crew[0].hp, ond = swarm(8).length; document.querySelector('[data-k=militare]').click(); const o = { chiuso, aperta, era: C.era, corazza: crew[0].hp / hp, bastione: sites.some(s => s.kind == 'militare') };
       C.way = 'simbiosi'; o.meno = swarm(8).length / ond; const rate = () => { const a = C.ore; run(2); return C.ore - a; }; const base = rate(); C.way = 'scientifica'; o.resa = rate() / base; return o;
     });
     assert.ok(r.chiuso && r.aperta && r.bastione); assert.equal(r.era, 2); assert.equal(r.corazza, 1.5); assert.ok(r.meno < .8 && r.meno > .7); assert.ok(Math.abs(r.resa - 1.5) < .05);
@@ -158,7 +158,7 @@ module.exports = prova => [
     const cdp = await p.context().newCDPSession(p), dito = (type, ...pt) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pt.map(([x, y]) => ({ x, y })) }), centro = async s => { const b = await p.locator(s).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
     await p.evaluate(() => { only(() => false); run(.5); }); const [x, y] = await centro('#stick'); await dito('touchStart', [x, y]); await dito('touchMove', [x, y - 50]); const corsa = await p.evaluate(() => { const z = H.p.z; run(1); return z - H.p.z; }); await dito('touchEnd'); assert.ok(corsa > 4, `corsa ${corsa}`);
     await dito('touchStart', await centro('#jump')); assert.ok(await p.evaluate(() => { run(.2); return H.p.y > .5; })); await dito('touchEnd'); await p.evaluate(() => run(1)); await dito('touchStart', await centro('#fire')); assert.ok(await p.evaluate(() => { run(.3); return bolts.some(b => b.o.visible); })); await dito('touchEnd');
-    const fuori = () => p.evaluate(() => [...document.querySelectorAll('#hud button, #hud .plate, #msg')].filter(e => e.offsetParent).filter(e => { const b = e.getBoundingClientRect(); return b.left < 0 || b.right > innerWidth + .5 || b.bottom > innerHeight + .5 || e.tagName == 'BUTTON' && b.height < 43.5; }).map(e => e.id || e.textContent));
+    const fuori = () => p.evaluate(() => [...document.querySelectorAll('#hud button, #hud .plate, #msg')].filter(e => e.offsetParent).filter(e => { const b = e.getBoundingClientRect(); return !e.closest('#lista') && (b.left < 0 || b.right > innerWidth + .5) || b.bottom > innerHeight + .5 || e.tagName == 'BUTTON' && b.height < 43.5; }).map(e => e.id || e.textContent));
     assert.deepEqual(await fuori(), []); await p.evaluate(() => { swap(); run(2); clearFoes(); run(.1); hud(); }); assert.deepEqual(await fuori(), []);
     const [tx, ty] = await p.evaluate(() => { __x.draw(); return scr(2, 0, -11); }); await dito('touchStart', [tx, ty]); await dito('touchEnd'); const d = await p.evaluate(() => { run(5); return Math.max(...crew.map(u => Math.hypot(u.x - 2, u.z + 11))); }); assert.ok(d < 5, `il più lontano è a ${d.toFixed(1)} m`);
   }, true)

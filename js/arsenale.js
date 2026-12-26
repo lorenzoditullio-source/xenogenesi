@@ -23,7 +23,7 @@ const MIGLIORIE = {
   armatura: { di: 'mie', nome: 'Armatura', dice: 'Ogni livello: una cella di energia in più.' },
   mira: { di: 'loro', nome: 'Addestramento', dice: 'Ogni livello: tutte le truppe colpiscono un quarto più forte.' },
   corazza: { di: 'loro', nome: 'Corazza', dice: 'Ogni livello: tutte le truppe resistono un quarto in più.' },
-  torrette: { di: 'loro', nome: 'Torrette', dice: 'Ogni livello: le torrette colpiscono un terzo più forte.' },
+  torrette: { di: 'loro', nome: 'Munizioni', dice: 'Ogni livello: torrette, mortai e bastione colpiscono un terzo più forte.' },
 };
 /* mie, loro: armi già sbloccate    arma: in mano    dota: quella dei prossimi soldati */
 const AR = {}, nuovoAR = () => ({ punti: 0, mie: ['raggio'], loro: ['fucile'], arma: 'raggio', dota: 'fucile', liv: Object.fromEntries(Object.keys(MIGLIORIE).map(k => [k, 0])) });
@@ -44,7 +44,7 @@ function arma(u, k) {
   const [f, y, z] = { fiamme: [G.cyl(.085, .05, .3, 10), 1.24, -.98], precisione: [G.cyl(.02, .028, .75, 8), 1.24, -1.25], razzi: [G.cyl(.11, .11, .95, 12), 1.55, -.2] }[k], x = k == 'razzi' ? .3 : .17, o = g.pezzo = new T.Mesh(f, k == 'razzi' ? M.cobalt : M.dark); o.rotation.x = -Math.PI / 2; o.position.set(x - u.g.A.u.arm[0], y - u.g.A.u.arm[1], z - u.g.A.u.arm[2]); o.castShadow = !coarse; g.B.arma.add(o);
 }
 /* la ricevono i fanti scelti, o tutti se non ce n'è uno scelto; i prossimi nascono già così */
-function assegna(k) { if (!AR.loro.includes(k)) return; AR.dota = k; const f = crew.filter(u => !u.big), s = f.filter(u => u.sel); for (const u of s.length ? s : f) arma(u, k); }
+function assegna(k) { if (!AR.loro.includes(k)) return; AR.dota = k; const f = crew.filter(u => u.tipo == 'fante'), s = f.filter(u => u.sel); for (const u of s.length ? s : f) arma(u, k); }
 
 /* compra ciò che manca, oppure usa ciò che c'è. Vero se è cambiato qualcosa */
 function scegliArma(di, k) {
@@ -52,8 +52,8 @@ function scegliArma(di, k) {
   di == 'mie' ? impugna(k) : assegna(k); return true;
 }
 function migliora(k) {
-  const l = AR.liv[k], c = COSTI[l]; if (c === undefined || AR.punti < c) return false; AR.punti -= c; const prima = forza(k); AR.liv[k]++; suonaAcquisto();
-  if (k == 'armatura') { H.hp++; tanks(); } if (k == 'corazza') for (const u of crew) u.hp *= forza(k) / prima; return true;
+  const l = AR.liv[k], c = COSTI[l]; if (c === undefined || AR.punti < c) return false; AR.punti -= c; rafforza(() => AR.liv[k]++); suonaAcquisto();
+  if (k == 'armatura') { H.hp++; tanks(); } return true;
 }
 const suonaAcquisto = () => [440, 660, 990].forEach((f, i) => setTimeout(() => tone(.4, .11, f, f, 'triangle'), i * 80));
 function resetArsenale(s) {
@@ -74,10 +74,10 @@ function disegnaArsenale() {
   $('spendi').textContent = `${AR.punti} ${AR.punti == 1 ? 'punto' : 'punti'}`; const stato = c => AR.punti < c ? `Mancano ${c - AR.punti} punti` : `Sblocca con ${c} punti`;
   for (const di of ['mie', 'loro']) {
     const usata = di == 'mie' ? AR.arma : AR.dota, m = di == 'mie' ? ARMI : DOTAZIONI;
-    $(di).innerHTML = Object.entries(m).map(([k, a]) => { const mia = AR[di].includes(k), in_uso = mia && usata == k; return `<button data-arma="${k}" aria-pressed="${in_uso}" class="${mia || AR.punti >= a.costo ? '' : 'manca'}"><b>${a.nome}</b><span>${a.dice}</span><em>${in_uso ? 'In uso' : mia ? di == 'mie' ? 'Usa' : 'Assegna' : stato(a.costo)}</em></button>`; }).join('')
-      + Object.entries(MIGLIORIE).filter(([, a]) => a.di == di).map(([k, a]) => { const l = AR.liv[k], c = COSTI[l]; return `<button data-migliora="${k}" class="${c === undefined ? 'fatto' : AR.punti < c ? 'manca' : ''}"><b>${a.nome}<i aria-label="livello ${l} di ${COSTI.length}">${COSTI.map((_, i) => `<u class="${i < l ? 'si' : ''}"></u>`).join('')}</i></b><span>${a.dice}</span><em>${c === undefined ? 'Al massimo' : AR.punti < c ? `Mancano ${c - AR.punti} punti` : `Migliora con ${c} punti`}</em></button>`; }).join('');
+    $(di).innerHTML = Object.entries(m).map(([k, a]) => { const mia = AR[di].includes(k), in_uso = mia && usata == k; return `<button data-arma="${k}" aria-pressed="${in_uso}" class="${mia || AR.punti >= a.costo ? '' : 'manca'}">${foto(k)}<b>${a.nome}</b><span>${a.dice}</span><em>${in_uso ? 'In uso' : mia ? di == 'mie' ? 'Usa' : 'Assegna' : stato(a.costo)}</em></button>`; }).join('')
+      + Object.entries(MIGLIORIE).filter(([, a]) => a.di == di).map(([k, a]) => { const l = AR.liv[k], c = COSTI[l]; return `<button data-migliora="${k}" class="${c === undefined ? 'fatto' : AR.punti < c ? 'manca' : ''}">${foto(k)}<b>${a.nome}<i aria-label="livello ${l} di ${COSTI.length}">${COSTI.map((_, i) => `<u class="${i < l ? 'si' : ''}"></u>`).join('')}</i></b><span>${a.dice}</span><em>${c === undefined ? 'Al massimo' : AR.punti < c ? `Mancano ${c - AR.punti} punti` : `Migliora con ${c} punti`}</em></button>`; }).join('');
   }
-  const n = crew.filter(u => !u.big && u.sel).length; $('achi').textContent = n ? `L’arma va ai ${n > 1 ? `${n} soldati scelti` : 'soldati scelti'} e ai prossimi che addestri.` : 'L’arma va a tutti i soldati e ai prossimi che addestri.';
+  const n = crew.filter(u => u.tipo == 'fante' && u.sel).length; $('achi').textContent = n ? `L’arma va ai ${n > 1 ? `${n} soldati scelti` : 'soldati scelti'} e ai prossimi che addestri.` : 'L’arma va a tutti i soldati e ai prossimi che addestri.';
 }
 function apriArsenale() {
   if (fermo || pagina >= 0 || C.over || trans > 0 || H.down > 0 || !$('win').hidden || !$('epoch').hidden) return; fermo = 'arsenale'; for (const k in keys) keys[k] = false; firing = H.held = false; stick.x = stick.y = 0; if (document.pointerLockElement) document.exitPointerLock();
