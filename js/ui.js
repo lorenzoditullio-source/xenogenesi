@@ -31,8 +31,8 @@ function newGame() {
   resetCave(); resetLand(); $('win').hidden = $('over').hidden = $('epoch').hidden = true; trans = 0; swapped = false; tanks(); evo(); setView('cave');
 }
 $('again2').onclick = newGame; $('stay').onclick = () => { $('win').hidden = true; say('Lo sciame si è spento. Puoi tornare in superficie e far crescere la colonia.', 7); };
-$('evo').onclick = () => $('epoch').hidden = false; $('def').onclick = swap; $('mute').onclick = e => { audio(); muted = !muted; if (master) master.gain.value = muted ? 0 : .5; e.currentTarget.textContent = muted ? 'Audio spento' : 'Audio acceso'; e.currentTarget.blur(); };
-addEventListener('pointerdown', audio); addEventListener('keydown', audio);
+$('evo').onclick = () => $('epoch').hidden = false; $('def').onclick = swap; $('mute').onclick = e => { audio(); muted = !muted; if (master) master.gain.value = muted ? 0 : VOLUME; e.currentTarget.textContent = muted ? 'Audio spento' : 'Audio acceso'; e.currentTarget.blur(); };
+for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, audio, true);   // su telefono vale solo il momento in cui il dito si stacca
 $('swap').onclick = e => { e.currentTarget.blur(); swap(); };
 const plan = (k, c) => () => { if (C.ore < c) return say('Cristalli insufficienti.'); C.plan = C.plan?.k == k ? null : { k, c }; if (C.plan) say('Scegli dove costruire.'); };
 $('bEx').onclick = plan('extractor', 75); $('bTu').onclick = plan('turret', 100);
