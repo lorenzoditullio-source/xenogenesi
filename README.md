@@ -12,6 +12,8 @@ Un gioco 3D che si apre nel browser oppure si installa su Windows. Unisce tre id
 | Guardare e mirare | clic nella scena, poi mouse | trascina il dito |
 | Saltare | spazio, tenuto premuto si sale di più | Salta |
 | Sparare | clic o F | Spara |
+| Cambiare arma | Q, rotella o 1-4 | pulsante blu con il nome dell'arma |
+| Arsenale | R | Arsenale, in alto |
 | Cambiare visuale | V | pulsante rosso in alto |
 | Selezionare le truppe | trascina un riquadro | tocca un'unità |
 | Mandarle in un punto | clic sul terreno | tocca il terreno |
@@ -41,6 +43,26 @@ La prima volta che sali, una guida in tre passi fa costruire una torretta, addes
 | Estrattore | 75 | aumenta i cristalli, va messo accanto a quelli azzurri |
 
 L'anteprima è azzurra dove si può costruire e rossa dove non si può, con il motivo.
+
+## L'arsenale
+
+Ogni ragno abbattuto dà punti, il doppio se cade nelle caverne. Si spendono nell'Arsenale, che ferma il mondo mentre scegli.
+
+| Esploratrice | Punti | A che cosa serve |
+|---|---|---|
+| Raggio | si parte con questo | veloce e preciso |
+| Ventaglio | 25 | sette colpi insieme, solo da vicino |
+| Lancia | 40 | un colpo potente che attraversa i ragni in fila |
+| Granate | 60 | scoppiano sul gruppo, volano ad arco |
+
+| Soldati | Punti | A che cosa serve |
+|---|---|---|
+| Fucile | si parte con questo | equilibrato |
+| Lanciafiamme | 30 | brucia tutti i ragni davanti, da vicino |
+| Precisione | 35 | pochi colpi pesanti, da lontano |
+| Razzi | 55 | lo scoppio colpisce i ragni vicini fra loro |
+
+L'arma dei soldati va a quelli scelti e ai prossimi che addestri, quindi puoi avere squadre miste. Sei potenziamenti, ognuno di tre livelli (15, 30 e 50 punti), rinforzano l'esploratrice (potenza, cadenza, armatura) e la colonia (addestramento, corazza, torrette). I numeri sono in cima a `js/arsenale.js`, i punti di ogni ragno in `js/specie.js`.
 
 ## I ragni
 
@@ -104,6 +126,7 @@ Per farlo comparire:
 | `js/specie.js` | i numeri di ogni ragno |
 | `js/cave.js` | la grotta: esploratrice, telecamera, colpi, comportamento dei ragni |
 | `js/queen.js` | lo scontro con la Matriarca: mosse, fasi, segni a terra, morte. I numeri da regolare sono in cima |
+| `js/arsenale.js` | punti, armi e potenziamenti |
 | `js/colony.js` | la superficie: edifici, truppe, ondate |
 | `js/creatures.js` | corpo, animazione, morte e pozze dei ragni |
 | `js/hero.js`, `js/units.js` | corpo e animazione dell'esploratrice, delle truppe e degli edifici |

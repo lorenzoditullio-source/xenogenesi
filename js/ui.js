@@ -61,7 +61,7 @@ function buildAt(p) {
   const { k, c } = C.plan, no = vieta(k, p.x, p.z); if (no) { mostraGhost(p.x, p.z); return say(no); } if (C.ore < c) { annulla(); return poveri(c); }
   C.ore -= c; place(k, p.x, p.z); annulla(); say(k == 'turret' ? 'Torretta in arrivo: sparerà da sola ai ragni vicini.' : 'Estrattore in arrivo: avrai più cristalli.'); if (k == 'turret') fatto(0);
 }
-const cv = $('c'), ptr = new Map(); let drag = null, pinch = 0, dito = null;   // dito: quello che tiene premuto Spara
+const cv = $('c'), ptr = new Map(); let drag = null, pinch = 0, dito = null, giro = 0;   // dito: quello che tiene premuto Spara    giro: ultimo scatto della rotella
 const locked = () => document.pointerLockElement == cv;
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('pointerdown', e => {
@@ -87,7 +87,7 @@ function up(e) {
   if (!p) return; if (Math.hypot(p.x - shaft.x, p.z - shaft.z) < 3) return swap(); const u = near(p, crew, 1.6); if (u) crew.forEach(o => o.sel = o == u || d.touch && o.sel); else { if (!crew.some(o => o.sel)) crew.forEach(o => o.sel = true); order(p); }
 }
 addEventListener('pointerup', up); addEventListener('pointercancel', up);
-cv.addEventListener('wheel', e => { e.preventDefault(); if (view == 'colony') C.d = clamp(C.d * (1 + e.deltaY * .001), 20, 70); }, { passive: false });
+cv.addEventListener('wheel', e => { e.preventDefault(); if (view == 'cave' && !fermo && e.deltaY && e.timeStamp - giro > 180) { giro = e.timeStamp; scorri(Math.sign(e.deltaY)); } if (view == 'colony') C.d = clamp(C.d * (1 + e.deltaY * .001), 20, 70); }, { passive: false });
 addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey) return; const onBtn = document.activeElement?.tagName == 'BUTTON'; if (e.code == 'KeyV' && !e.repeat) return swap(); if (e.code == 'Escape') { const chiusa = !$('epoch').hidden; $('epoch').hidden = true; if (C.plan) annulla(); else if (view == 'colony' && crew.some(u => u.sel)) crew.forEach(u => u.sel = false); else if (!chiusa) pausa(); if (fermo) return; } keys[e.code] = true; if (e.code == 'Space' && !onBtn) { e.preventDefault(); if (view == 'cave' && !e.repeat) jump(); } if (e.code == 'KeyF' && view == 'cave') shoot(); if (e.code == 'KeyE' && view == 'cave' && !e.repeat) lancia(); if (e.code.startsWith('Arrow')) e.preventDefault(); });
 addEventListener('keyup', e => { keys[e.code] = false; if (e.code == 'Space') H.held = false; }); addEventListener('blur', () => { for (const k in keys) keys[k] = false; firing = false; });
 const st = $('stick'), nub = st.firstElementChild; let sid = null;
@@ -113,7 +113,7 @@ function mini() {
 }
 $('mm').onpointerdown = e => { if (view == 'cave') return; const r = $('mm').getBoundingClientRect(); C.tx = ((e.clientX - r.left) / r.width * 300 - 150) / 3.7; C.tz = ((e.clientY - r.top) / r.height * 300 - 150) / 3.7; };
 function hud() {
-  const at = C.alarm > 0; $('alarm').hidden = view != 'cave' || !at; if (at && view == 'cave' && !C.rang) { tone(.5, .2, 620, 410, 'square'); setTimeout(() => tone(.5, .2, 620, 410, 'square'), 600); } C.rang = at; $('col').innerHTML = `Colonia <b>${Math.ceil(C.hp)}%</b>`;
+  const at = C.alarm > 0; $('alarm').hidden = view != 'cave' || !at; if (at && view == 'cave' && !C.rang) { tone(.5, .2, 620, 410, 'square'); setTimeout(() => tone(.5, .2, 620, 410, 'square'), 600); } C.rang = at; $('col').innerHTML = `Colonia <b>${Math.ceil(C.hp)}%</b>` + (AR.mie.length > 1 && !coarse ? `<br>Arma <b>${ARMI[AR.arma].nome}</b>` : '');
   const boss = view == 'cave' && Q.on && queen; $('boss').hidden = !boss; document.body.classList.toggle('fight', !!boss); if (boss) { const k = clamp(queen.hp / queen.s.vita, 0, 1); $('vita').style.width = k * 100 + '%'; $('boss').setAttribute('aria-valuenow', Math.round(k * 100)); }
   $('hook').hidden = !H.rampino; $('hook').classList.toggle('pronto', !!H.gancio); if (view == 'cave') return; const n = crew.filter(u => u.sel);
   $('res').innerHTML = [['Cristalli', Math.floor(C.ore)], ['Truppe', crew.length], ['Epoca', C.era], ['Colonia', Math.round(C.hp) + '%']].map(([a, b]) => `<span>${a} <b>${b}</b></span>`).join('');

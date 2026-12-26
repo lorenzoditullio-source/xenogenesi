@@ -72,12 +72,25 @@ function beam(from, f, big) {
 }
 
 /* ---------- truppe ---------- */
-function recruit(x, z, big = false) { const g = makeUnit(big ? 'camminatore' : 'fante'); land.add(g); const u = { g, x, z, vx: 0, vz: 0, tx: x, tz: z, hp: (big ? 22 : 9) * (C.way == 'militare' ? 1.5 : 1), big, sel: false, cd: Math.random() * .4, face: null, out: V(x, 1.4, z), dead: 0, hit: 0 }; g.A.hip = Math.PI; g.A.q.onStep = f => { if (big && !land.hidden) puffAt(land, f.a.x, .2, f.a.z, { c: land.dustC, size: .9, grow: 2, life: .6, o: .3, vy: .3 }); }; crew.push(u); return u; }
+function recruit(x, z, big = false) { const g = makeUnit(big ? 'camminatore' : 'fante'); land.add(g); const u = { g, x, z, vx: 0, vz: 0, tx: x, tz: z, hp: (big ? 22 : 9) * (C.way == 'militare' ? 1.5 : 1) * forza('corazza'), big, arma: 'fucile', sel: false, cd: Math.random() * .4, face: null, out: V(x, 1.4, z), dead: 0, hit: 0 }; g.A.hip = Math.PI; g.A.q.onStep = f => { if (big && !land.hidden) puffAt(land, f.a.x, .2, f.a.z, { c: land.dustC, size: .9, grow: 2, life: .6, o: .3, vy: .3 }); }; crew.push(u); if (!big && AR.dota != 'fucile') arma(u, AR.dota); return u; }
 function firstCrew() { [[8, -11], [10, -12.5], [12, -11], [13.5, -9], [15, -11]].forEach(a => recruit(...a)); recruit(12, -7, true); crew.forEach(u => u.sel = true); }
 firstCrew();
 function wound(u, n) { u.hp -= n; u.hit = 1; if (u.hp > 0 || u.dead) return; u.dead = .001; stats.lost++; C.alarm = 4; u.side = Math.random() < .5 ? -1 : 1; u.sel = false; u.face = null; u.g.ring.visible = false; crew.splice(crew.indexOf(u), 1); lost.push(u); burst(land, { x: u.x, y: 1, z: u.z }, { n: 14, c: COL.coral, k: 2, sp: 4, up: 4, size: .08, life: .6 }); if (!land.hidden) noise(.4, .3, 600, 80, 1, 'lowpass'); }
+/* un colpo di un fante, secondo l'arma che ha */
+function spara(u, f, W) {
+  const n = W.danno * forza('mira'), fx = f.x, fz = f.z, vede = !land.hidden;
+  if (W.cono) {   // fiamme: tutti quelli davanti
+    const a = Math.atan2(fx - u.x, fz - u.z); for (let i = foes.length; i--;) { const q = foes[i], dx = q.x - u.x, dz = q.z - u.z; if (Math.hypot(dx, dz) < W.portata + q.S * .5 && Math.abs(wrap(Math.atan2(dx, dz) - a)) < W.cono) damage(q, n, dx, dz); }
+    if (vede) { for (let i = 0; i < 3; i++) { const k = 5 + Math.random() * 5, b = a + (Math.random() - .5) * .7; puffAt(land, u.out.x, u.out.y, u.out.z, { c: i ? 0xff7a24 : 0xffd070, size: .6, grow: 3, life: .5, o: .75, vx: Math.sin(b) * k, vz: Math.cos(b) * k, vy: .3, add: true }); } noise(.25, .07, 700, 300, 1, 'lowpass'); } return;
+  }
+  beam(u.out, f, W.ogni > 1); if (W.scoppio) {
+    if (vede) { burst(land, { x: fx, y: f.y + f.h, z: fz }, { n: 16, c: 0xffb45a, k: 2, sp: 6, up: 5, size: .1, life: .5 }); puffAt(land, fx, 1, fz, { c: 0xff9a50, size: W.scoppio, grow: 1.6, life: .3, o: .85, vy: 0, add: true }); noise(.4, .2, 500, 60, 1, 'lowpass'); }
+    for (let i = foes.length; i--;) { const q = foes[i], dx = q.x - fx, dz = q.z - fz; if (Math.hypot(dx, dz) < W.scoppio + q.S * .5) damage(q, n, dx || fx - u.x, dz || fz - u.z); } return;
+  }
+  damage(f, n, fx - u.x, fz - u.z); if (vede) noise(W.ogni > 1 ? .22 : .08, W.ogni > 1 ? .14 : .06, W.ogni > 1 ? 4200 : 2600, W.ogni > 1 ? 300 : 500);
+}
 function stepUnit(u, dt, t) {
-  let dx = u.tx - u.x, dz = u.tz - u.z, d = Math.hypot(dx, dz); const q = inPool(land, u.x, u.z, .15), f = near(u, foes, u.big ? 11 : 9), max = u.big ? 4.2 : 6;
+  let dx = u.tx - u.x, dz = u.tz - u.z, d = Math.hypot(dx, dz); const q = inPool(land, u.x, u.z, .15), W = DOTAZIONI[u.arma], f = near(u, foes, u.big ? 11 : W.portata), max = u.big ? 4.2 : 6;
   if (q) {   // l'acido corrode: chi è fermo si sposta da solo sul bordo
     wound(u, (u.big ? 1.6 : 2.2) * dt); u.hit = Math.max(u.hit, .5); if (u.dead) return; if (Math.random() < dt * 7) puffAt(land, u.x, .6, u.z, { c: 0xb8dc50, size: .8, grow: 2.2, life: .7, o: .35, vy: 1.4 });
     if (d < .7) { const ex = u.x - q.x, ez = u.z - q.z, e = Math.hypot(ex, ez) || 1; u.tx = clamp(q.x + ex / e * (q.r + 1.5), -36, 36); u.tz = clamp(q.z + ez / e * (q.r + 1.5), -36, 36); dx = u.tx - u.x; dz = u.tz - u.z; d = Math.hypot(dx, dz); }
@@ -85,7 +98,7 @@ function stepUnit(u, dt, t) {
   const v = d > .22 ? Math.min(max, d * 4) / d : 0, k = damp(u.big ? 5 : 9, dt); u.vx += (dx * v - u.vx) * k; u.vz += (dz * v - u.vz) * k; u.x += u.vx * dt; u.z += u.vz * dt;
   for (const o of crew) if (o != u) push(u, o.x, o.z, u.big || o.big ? 2.1 : 1.3); for (const s of sites) push(u, s.x, s.z, s.r + (u.big ? 1.2 : .5));
   u.cd -= dt; u.face = f ? Math.atan2(u.x - f.x, u.z - f.z) : null; const A = u.g.A;
-  if (f && u.cd < 0 && (land.hidden || Math.abs(wrap(u.face - A.hip - A.tw)) < .3 && A.aim > .7)) { u.cd = u.big ? .8 : .5; A.rec = 1; beam(u.out, f, u.big); damage(f, u.big ? 3 : 1, f.x - u.x, f.z - u.z); if (!land.hidden) noise(.08, u.big ? .12 : .06, 2600, 500); }
+  if (f && u.cd < 0 && (land.hidden || Math.abs(wrap(u.face - A.hip - A.tw)) < .3 && A.aim > .7)) { u.cd = u.big ? .8 : W.ogni; A.rec = 1; if (u.big) { beam(u.out, f, true); damage(f, 3 * forza('mira'), f.x - u.x, f.z - u.z); if (!land.hidden) noise(.08, .12, 2600, 500); } else spara(u, f, W); }
   u.g.ring.visible = u.sel; if (!land.hidden) animUnit(u, dt, t, floorL);
 }
 
@@ -97,7 +110,7 @@ function rise(kind, x, z, y, yaw) { const f = spawnSpider(land, kind, x, y ?? fl
 function wave(list, x = nest.x, z = nest.z) { for (const k of list) if (foes.length < 28) rise(k, x + Math.random() * 7 - 3.5, z + Math.random() * 7 - 3.5); }
 function damage(f, n, dx = 0, dz = 0) {
   if (f.dead) return; f.hp -= n / liv().resistenza; const d = Math.hypot(dx, dz) || 1; flinch(f, dx / d, dz / d, .5 / Math.sqrt(f.S)); if (f.hp > 0) return;
-  foes.splice(foes.indexOf(f), 1); stats.kills++; f.surf0 = floorL; killSpider(f, view == 'colony' ? .3 * (.3 + near01(f)) : 0); burst(land, { x: f.x, y: f.y + f.h, z: f.z }, { n: f.s.leggero ? 6 : 14, c: f.s.pozza ? 0x8fc41a : 0x7a1018, sp: 4 * Math.sqrt(f.S), up: 5, size: .1 * Math.sqrt(f.S), life: .7 });
+  foes.splice(foes.indexOf(f), 1); stats.kills++; premiale(f); f.surf0 = floorL; killSpider(f, view == 'colony' ? .3 * (.3 + near01(f)) : 0); burst(land, { x: f.x, y: f.y + f.h, z: f.z }, { n: f.s.leggero ? 6 : 14, c: f.s.pozza ? 0x8fc41a : 0x7a1018, sp: 4 * Math.sqrt(f.S), up: 5, size: .1 * Math.sqrt(f.S), life: .7 });
 }
 function stepFoe(f, dt, t) {
   const s = f.s, g = near(f, crew, 10) || near(f, sites, 200), R = g.r || (g.big ? 1 : .45), dx = g.x - f.x, dz = g.z - f.z, d = Math.hypot(dx, dz) || 1, to = Math.atan2(-dx, -dz), off = Math.abs(wrap(to - f.yaw)), ux = dx / d, uz = dz / d, reach = f.S * (f.K.skull ? 2.1 : 1.65) + .3 + R; f.cd -= dt;
@@ -125,7 +138,7 @@ function stepLand(dt, t) {
     if (s.k < 1) { s.k = Math.min(1, s.k + dt / 1.6); s.g.scale.set(s.s, s.s * Math.max(.02, s.k), s.s); } if (s.g.spin) s.g.spin.rotation.y = t * 4;
     if (s.g.head && s.k >= 1) {   // torretta: gira, punta, rincula
       const big = s.kind == 'militare', f = near(s, foes, big ? 20 : PORTATA.turret), h = s.g.head; s.cd -= dt; s.rec *= Math.exp(-9 * dt); s.g.guns.position.z = s.rec * .28;
-      if (f) { const a = Math.atan2(s.x - f.x, s.z - f.z); h.rotation.y = turnTo(h.rotation.y, a, 5.5 * dt); if (s.cd < 0 && Math.abs(wrap(a - h.rotation.y)) < .12) { s.cd = .55; s.rec = 1; const e = 1.8 * s.s; beam(eA.set(s.x - Math.sin(a) * e, e, s.z - Math.cos(a) * e), f, true); damage(f, big ? 5 : 2, f.x - s.x, f.z - s.z); if (!land.hidden) noise(.12, .1, 1500, 200); } } else h.rotation.y += Math.sin(t * .4 + s.x) * dt * .4;
+      if (f) { const a = Math.atan2(s.x - f.x, s.z - f.z); h.rotation.y = turnTo(h.rotation.y, a, 5.5 * dt); if (s.cd < 0 && Math.abs(wrap(a - h.rotation.y)) < .12) { s.cd = .55; s.rec = 1; const e = 1.8 * s.s; beam(eA.set(s.x - Math.sin(a) * e, e, s.z - Math.cos(a) * e), f, true); damage(f, (big ? 5 : 2) * (1 + AR.liv.torrette / 3), f.x - s.x, f.z - s.z); if (!land.hidden) noise(.12, .1, 1500, 200); } } else h.rotation.y += Math.sin(t * .4 + s.x) * dt * .4;
     }
   }
   for (const u of [...crew]) stepUnit(u, dt, t); for (const f of [...foes]) if (!f.dead) stepFoe(f, dt, t);

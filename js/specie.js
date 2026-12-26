@@ -4,6 +4,7 @@
 // velocita   metri al secondo                      vista     a che distanza ti nota
 // danno      celle di energia tolte                morso     danno alle truppe e alla colonia
 // scala      grandezza                             premio    energia che lascia quando muore (1 = una cella)
+// punti      per l'arsenale, il doppio se cade nelle caverne
 // balzo      true se ti salta addosso              distanza  se c'è, resta lontano invece di attaccare
 // figli      dopo: secondi prima di partorire, quanti: piccoli ogni volta, massimo: vivi insieme
 // pozza      acido lasciato alla morte: raggio in metri, durata in secondi
@@ -12,34 +13,34 @@
 
 const SPECIE = {
   straziatore: {
-    nome: 'Straziatore', vita: 5, velocita: 4.3, vista: 9, danno: 1, morso: 1.2, scala: 1.05, premio: 1, balzo: true,
+    nome: 'Straziatore', vita: 5, velocita: 4.3, vista: 9, danno: 1, morso: 1.2, scala: 1.05, punti: 2, premio: 1, balzo: true,
     forma: { zampe: 6, armi: 'falci', testa: 'teschio', addome: 'coda', spessore: 1 },
     colori: { pelle: 0x4a3040, piastra: 0x241a28, osso: 0xb8a47e, luce: 0xff2a10, bordo: 0x1c6a78, crepe: 0x8c0a05 }
   },
   corrosivo: {
-    nome: 'Corrosivo', vita: 4, velocita: 3.7, vista: 9.5, danno: 1, morso: 1, scala: 1, premio: 1, balzo: true,
+    nome: 'Corrosivo', vita: 4, velocita: 3.7, vista: 9.5, danno: 1, morso: 1, scala: 1, punti: 2, premio: 1, balzo: true,
     pozza: { raggio: 2.1, durata: 8 }, avviso: 'Corrosivo: quando muore lascia una pozza di acido. Abbattilo da lontano.',
     forma: { zampe: 8, armi: 'palpi', testa: 'ragno', addome: 'acido', spessore: .85 },
     colori: { pelle: 0x3a4422, piastra: 0x1b2212, osso: 0xb9b48a, luce: 0xb4f01c, bordo: 0x4f8a12, crepe: 0x1c3a02 }
   },
   covatrice: {
-    nome: 'Covatrice', vita: 10, velocita: 2.6, vista: 12, danno: 1, morso: 1.5, scala: 1.3, premio: 1, distanza: 7.5,
+    nome: 'Covatrice', vita: 10, velocita: 2.6, vista: 12, danno: 1, morso: 1.5, scala: 1.3, punti: 4, premio: 1, distanza: 7.5,
     figli: { specie: 'piccolo', dopo: 5, quanti: 3, massimo: 6 }, avviso: 'Covatrice: ogni cinque secondi genera altri piccoli. Eliminala per prima.',
     forma: { zampe: 8, armi: 'palpi', testa: 'ragno', addome: 'uova', spessore: 1.25 },
     colori: { pelle: 0x5a3f52, piastra: 0x2a1a2a, osso: 0xc9b79a, luce: 0xff7a24, bordo: 0x7a4a8c, crepe: 0x6a1c05 }
   },
   piccolo: {
-    nome: 'Piccolo', vita: 1, velocita: 5.4, vista: 16, danno: .5, morso: .4, scala: .42, premio: .25, balzo: true, leggero: true,
+    nome: 'Piccolo', vita: 1, velocita: 5.4, vista: 16, danno: .5, morso: .4, scala: .42, punti: 1, premio: .25, balzo: true, leggero: true,
     forma: { zampe: 6, armi: '', testa: 'ragno', addome: 'liscio', spessore: 1.1 },
     colori: { pelle: 0x7a4a34, piastra: 0x3a2220, osso: 0xd8c8a0, luce: 0xff8a30, bordo: 0xc2603a, crepe: 0x8c2a05 }
   },
   colosso: {
-    nome: 'Colosso', vita: 32, velocita: 2.1, vista: 14, danno: 2, morso: 7, scala: 2.1, premio: 2,
+    nome: 'Colosso', vita: 32, velocita: 2.1, vista: 14, danno: 2, morso: 7, scala: 2.1, punti: 8, premio: 2,
     forma: { zampe: 8, armi: 'falci', testa: 'teschio', addome: 'corazza', spessore: 1.45 },
     colori: { pelle: 0x3a2a30, piastra: 0x17131a, osso: 0x8f7c60, luce: 0xff4a10, bordo: 0x8a3018, crepe: 0xff4a08 }
   },
   matriarca: {
-    nome: 'Matriarca', vita: 480, velocita: 3.2, vista: 60, danno: 2, morso: 10, scala: 3.1, premio: 0, figli: { specie: 'piccolo', dopo: 1e9, quanti: 3, massimo: 6 },   // partorisce dopo l'urlo: vedi js/queen.js
+    nome: 'Matriarca', vita: 480, velocita: 3.2, vista: 60, danno: 2, morso: 10, scala: 3.1, punti: 0, premio: 0, figli: { specie: 'piccolo', dopo: 1e9, quanti: 3, massimo: 6 },   // partorisce dopo l'urlo: vedi js/queen.js
     forma: { zampe: 8, armi: 'falci', testa: 'regina', addome: 'uova', spessore: 1.15, corona: true },
     colori: { pelle: 0x4a2632, piastra: 0x1f1220, osso: 0xc4b088, luce: 0xff2a10, bordo: 0xb02a1c, crepe: 0xc01c05 }
   }
