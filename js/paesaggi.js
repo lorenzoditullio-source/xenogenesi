@@ -87,7 +87,7 @@ const TROVATI = [
   { nemici: ['straziatore', 'corrosivo', 'straziatore', 'straziatore'], dice: 'È il modulo di Varga, precipitato. Nella stiva restano 180 cristalli.', premio: () => { C.ore += 180; } },
   { nemici: ['corrosivo', 'corrosivo', 'straziatore', 'covatrice'], dice: 'Pietre dei Primi, puntate verso una stella. Studiarle vale 25 punti per l’Arsenale.', premio: () => guadagna(25, true) },
   { nemici: ['straziatore', 'straziatore', 'corrosivo', 'corrosivo'], dice: 'Le ossa di un Colosso grande come la base. Chi l’ha ucciso? Fra le costole ci sono 120 cristalli.', premio: () => { C.ore += 120; } },
-  { nemici: ['straziatore', 'covatrice', 'straziatore'], dice: 'Una capsula di salvataggio, chiusa dall’interno. Tre soldati sono ancora vivi e si uniscono a te.', premio: q => { for (let i = 0; i < 3 && crew.length < 40; i++) { const u = recruit(q.x - 2 + i * 2, q.z + 3); u.sel = true; } } },
+  { nemici: ['straziatore', 'covatrice', 'straziatore'], dice: 'Una capsula di salvataggio, chiusa dall’interno. Tre soldati sono ancora vivi e si uniscono a te.', premio: q => { for (let i = 0; i < 3 && tutti() < 40; i++) { const u = recruit(q.x - 2 + i * 2, q.z + 3); u.sel = true; } } },
   { nemici: ['corrosivo', 'straziatore', 'straziatore'], dice: 'Un deposito della prima spedizione: 80 cristalli e 15 punti per l’Arsenale.', premio: () => { C.ore += 80; guadagna(15, true); } },
 ];
 {

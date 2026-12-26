@@ -59,7 +59,7 @@ function stepTempesta(dt, t) {
   if ((TE.t -= dt) < 0) {
     TE.t = .25; if (Q.won) rivela(0, 0, 99); for (const u of crew) rivela(u.x, u.z, VISTA);
     for (const s of sites) if (s.k >= 1) { const r = Math.min(val(s, 'vede') || VISTA, (s.vede || 6) + 1.5); if (r != s.vede) rivela(s.x, s.z, s.vede = r); }   // il cerchio si allarga un poco alla volta
-    if (view == 'colony' && sayT <= 0 && passo >= PASSI.length && MI.n < 3 && !Q.won) tell('tempesta', 'Una tempesta copre il deserto. Si dirada dove passa la squadra, intorno agli edifici e con il radar.', 7);
+    if (view == 'colony' && sayT <= 0 && passo >= PASSI.length && !MI.fatte.has('segnale') && !Q.won) tell('tempesta', 'Una tempesta copre il deserto. Si dirada dove passa la squadra, intorno agli edifici e con il radar.', 7);
   }
   stepFrammenti(dt, t); if (land.hidden) return;
   if (TE.viva) { const { ora, visto } = TE, giu = Math.ceil(dt * 190); let viva = false; for (let i = 0; i < ora.length; i++) if (visto[i] && ora[i]) { ora[i] = Math.max(0, ora[i] - giu); if (ora[i]) viva = true; } TE.viva = viva; aggiornaVelo(); }

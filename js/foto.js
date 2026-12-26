@@ -4,6 +4,7 @@ const COLONNE = 8, FOTO = [
   ...['hub', 'barracks', 'extractor', 'turret', 'infermeria', 'mortaio', 'gelo', 'radar', 'militare', 'scientifica', 'simbiosi'].flatMap(k => [1, 2, 3].map(l => k + l)),
   'fante', 'medico', 'camminatore', 'raggio', 'ventaglio', 'lancia', 'granate', 'fucile', 'fiamme', 'precisione', 'razzi',
   'potenza', 'cadenza', 'armatura', 'mira', 'corazza', 'torrette', 'orbita', 'rinforzi', 'scudo', 'squadra', 'reliquia', 'straziatore', 'corrosivo', 'covatrice', 'piccolo', 'colosso', 'titano',
+  'bussola', 'reattore', 'lente', 'fiore', 'tavola', 'placca', 'feromone',
 ];
 document.documentElement.style.setProperty('--righe', Math.ceil(FOTO.length / COLONNE));
 /* la foto di un oggetto: riempie in larghezza il posto che trova. Chi legge lo schermo sente già il nome accanto */

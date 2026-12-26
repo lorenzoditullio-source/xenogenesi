@@ -4,7 +4,7 @@
 const CASELLE = { bEx: 'extractor', bTu: 'turret', bSo: 'fante', bIn: 'infermeria', bRa: 'radar', bMe: 'medico', bCa: 'camminatore', bMo: 'mortaio', bGe: 'gelo' };
 const casella = (id, f, nome) => `<button id="${id}" class="casella">${foto(f)}<b>${nome}</b><small></small></button>`, cartellino = k => EDIFICI[k] || TRUPPE[k], prezzo = k => EDIFICI[k] ? EDIFICI[k].costo[0] : TRUPPE[k].costo;
 $('lista').innerHTML = Object.entries(CASELLE).map(([i, k]) => casella(i, EDIFICI[k] ? k + 1 : k, cartellino(k).nome)).join('') + casella('evo', 'reliquia', 'Epoca');
-$('poteri').innerHTML = casella('pRi', 'squadra', 'Richiama') + Object.entries(POTERI).map(([k, w]) => casella('p' + k, k, w.nome)).join('');
+$('poteri').innerHTML = casella('pSp', 'bussola', 'Esplora') + casella('pRi', 'squadra', 'Richiama') + Object.entries(POTERI).map(([k, w]) => casella('p' + k, k, w.nome)).join('');
 const scrivi = (e, t) => { if (e.textContent != t) e.textContent = t; }, sottoscritta = (b, t) => scrivi(b.lastElementChild, t);   // il testo si tocca solo se cambia
 const manca = c => Math.ceil(c - C.ore), poveri = c => say(`Ti ${manca(c) == 1 ? 'manca' : 'mancano'} ${manca(c)} cristalli. Li raccolgono gli estrattori: aspetta un po’.`);
 const guarda = (x, z) => { const w = Math.min(cam.aspect, 1.6) * C.d * .2, h = C.d * .16; C.tx = clamp(C.tx, x - w, x + w); C.tz = clamp(C.tz, z - h * .4, z + h); };   // porta in vista un punto, sopra i pulsanti
@@ -83,7 +83,8 @@ function pannello() {
   $('guida').hidden = !g; if (g) scrivi($('passo'), `${passo + 1} di ${PASSI.length}. ${g[1]}`); $('lista').hidden = !!p || !!scelto; $('scheda').hidden = !scelto || !!p; $('posa').hidden = !p; $('sel').hidden = !!g || !!scelto;
   for (const i in CASELLE) { const b = $(i), k = CASELLE[i], c = prezzo(k), no = bloccato(k), pochi = !no && C.ore < c; b.classList.toggle('chiusa', !!no); b.classList.toggle('manca', pochi); b.classList.toggle('indica', segno == i); sottoscritta(b, no ? no[0] : pochi ? `mancano ${manca(c)}` : `${c} cristalli`); }
   porta(segno || ''); if (scelto) { const c = EDIFICI[scelto.kind].costo[scelto.liv], b = $('bMigliora'); if (c !== undefined) { b.classList.toggle('manca', C.ore < c); sottoscritta(b, C.ore < c ? `mancano ${manca(c)}` : `${c} cristalli`); } }
-  for (const k in POTERI) { const b = $('p' + k), si = livNucleo() >= POTERI[k].nucleo; b.hidden = !si || !!p; if (!si) continue; b.classList.toggle('manca', PO[k] > 0); b.style.setProperty('--q', PO[k] / POTERI[k].attesa); sottoscritta(b, PO[k] > 0 ? minuti(Math.ceil(PO[k])) : 'pronto'); }
+  for (const k in POTERI) { const b = $('p' + k), si = livNucleo() >= POTERI[k].nucleo; b.hidden = !si || !!p; if (!si) continue; b.classList.toggle('manca', PO[k] > 0); b.classList.toggle('indica', segno == 'p' + k && PO[k] <= 0); b.style.setProperty('--q', PO[k] / ricarica(k)); sottoscritta(b, PO[k] > 0 ? minuti(Math.ceil(PO[k])) : 'pronto'); }
+  { const b = $('pSp'), v = !!inAttesa(); b.hidden = !!p || !livRadar() && !SP.via.length; b.classList.toggle('viva', v); b.classList.toggle('indica', !v && segno == 'pSp'); scrivi(b.children[1], v ? 'Decidi' : 'Esplora'); }
   $('pRi').hidden = !!p || !crew.some(u => Math.hypot(u.tx, u.tz) > 26); sottoscritta($('pRi'), 'alla base'); $('poteri').hidden = !$('poteri').querySelector('.casella:not([hidden])');
   if (p) { $('qui').hidden = p.x === undefined; scrivi($('qui'), w ? 'Colpisci il gruppo più fitto' : 'Costruisci nel punto consigliato'); }
   const n = crew.filter(u => u.sel), dito = coarse ? 'Tocca' : 'Clicca';

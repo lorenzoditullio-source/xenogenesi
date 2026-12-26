@@ -101,7 +101,7 @@ function hud() {
   const boss = view == 'cave' && (Q.on && queen || PN.capo); $('boss').hidden = !boss; document.body.classList.toggle('fight', !!boss); if (boss) { if ($('nomeB').textContent != boss.s.nome) { $('nomeB').textContent = boss.s.nome; $('boss').setAttribute('aria-label', `Vita: ${boss.s.nome}`); } const k = clamp(boss.hp / boss.s.vita, 0, 1); $('vita').style.width = k * 100 + '%'; $('boss').setAttribute('aria-valuenow', Math.round(k * 100)); }
   $('freddo').hidden = view != 'cave' || mondo == 1; $('brina').style.opacity = view == 'cave' && mondo > 1 ? PN.freddo ** 2 : 0; if (mondo > 1) { $('gelo').style.width = PN.freddo * 100 + '%'; $('freddo').classList.toggle('male', PN.freddo > .75); } if (view == 'cave') mostraMeta(); $('hook').hidden = !H.rampino; $('hook').classList.toggle('pronto', !!H.gancio); if (view == 'cave') return;
   const quando = Number.isFinite(C.wave) ? ` in <b>${minuti(Math.ceil(C.wave / (1 - ritardo() / 100)))}</b>` : '';
-  $('res').innerHTML = `<span>Cristalli <b>${Math.floor(C.ore)}</b> <em>+${virgola(rendita().toFixed(1))} al s</em></span><span>Truppe <b>${crew.length}</b></span><span>Colonia <b>${Math.round(C.hp)}%</b></span>${Q.won ? '' : `<span>Ondata ${C.n + 1}${quando}</span>`}`;
+  $('res').innerHTML = `<span>Cristalli <b>${Math.floor(C.ore)}</b> <em>+${virgola(rendita().toFixed(1))} al s</em></span><span>Truppe <b>${crew.length}</b>${fuori() ? ` <em>+${fuori()} via</em>` : ''}</span><span>Colonia <b>${Math.round(C.hp)}%</b></span>${Q.won ? '' : `<span>Ondata ${C.n + 1}${quando}</span>`}`;
   mostraArrivo(); pannello(); mostraMeta();
 }
 /* iPhone: il gesto per ingrandire va fermato anche qui, perché il telefono può ignorare quanto scritto nella pagina */

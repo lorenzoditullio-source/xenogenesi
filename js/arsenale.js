@@ -32,7 +32,7 @@ const forza = k => 1 + AR.liv[k] * .25, ritmo = () => 1 - AR.liv.cadenza * .13;
 
 /* morta la Matriarca lo sciame si spegne da solo e non dà più punti; sempre: vale comunque */
 function guadagna(n, sempre) { if (!n || Q.won && mondo == 1 && !sempre) return; AR.punti += n; mostraPunti(); if (AR.mie.length + AR.loro.length < 3 && AR.punti >= 25) tell('arsenale', 'Hai punti da spendere: apri l’Arsenale, in alto, e scegli una nuova arma.', 7); }
-const premiale = (b, k = 1) => guadagna(b.mother ? 0 : (b.s.punti ?? 2) * k);
+const premiale = (b, k = 1) => guadagna(b.mother ? 0 : Math.round((b.s.punti ?? 2) * k * (ha('tavola') ? 1.5 : 1)));
 /* cambia l'arma in mano, se è sbloccata */
 function impugna(k) {
   if (!AR.mie.includes(k)) return; const nuova = k != AR.arma; AR.arma = k; for (const q in pezziArma) pezziArma[q].visible = q == k; $('arma').textContent = ARMI[k].nome; $('arma').hidden = AR.mie.length < 2; if (nuova) { H.cd = Math.max(H.cd, .18); tone(.09, .12, 500, 900, 'square'); }
