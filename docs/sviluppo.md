@@ -4,7 +4,7 @@ Il gioco cresce a tappe. Ogni tappa finisce con qualcosa che si può giocare, co
 
 ## Dove siamo
 
-Funzionano: una partita completa dal pozzo alla vittoria, le due visuali, la colonia che vive mentre esplori, cinque specie di ragni, la Matriarca, una reliquia, la seconda epoca con tre vie, le ondate sempre più grandi, computer e telefono, il programma da installare su Windows. Mancano: il resto delle caverne, i salvataggi e la musica. La prossima è la tappa 2.
+Funzionano: l'introduzione alla storia, una partita completa dal pozzo alla vittoria, le due visuali, la colonia che vive mentre esplori, cinque specie di ragni, la Matriarca, una reliquia, la seconda epoca con tre vie, le ondate sempre più grandi, computer e telefono, il programma da installare su Windows. Mancano: il resto delle caverne, i salvataggi e la musica. La prossima è la tappa 2.
 
 ## Tappa 1. Una partita che si può vincere (costruita)
 

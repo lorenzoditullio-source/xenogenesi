@@ -42,6 +42,15 @@ kbd{font:inherit;border:1.5px solid currentColor;border-radius:4px;padding:0 5px
 #epoch section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 #epoch button{text-align:left;padding:18px;display:block;font-weight:500}#epoch button b{display:block;font-size:22px;margin-bottom:8px}
 #epoch button::before{content:"";display:block;height:56px;border-radius:4px;background:var(--k);margin-bottom:14px}
+/* la storia: il testo sta in basso, sopra una scena vera del gioco */
+.racconto #hud{display:none}
+#storia{position:fixed;outline:none;inset:0;display:flex;align-items:flex-end;padding:clamp(16px,5vw,64px);color:var(--bone);background:linear-gradient(0deg,#0d2a2cf5,#0d2a2ccc 34%,#0d2a2c00 72%)}
+#storia>div{width:min(660px,100%)}#storia h2{font-size:clamp(28px,4.4vw,48px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
+#storia p{font-size:clamp(17px,1.6vw,20px);line-height:1.45;margin:0 0 22px;max-width:58ch;text-wrap:pretty}
+#storia nav{display:flex;align-items:center;gap:8px}#avanti{background:var(--coral);color:#fff;padding-inline:22px}#avanti:hover{background:#cf3f2f}#avanti:focus-visible{outline-color:var(--bone)}
+#indietro:disabled{display:none}#conta{margin-left:8px;font-variant-numeric:tabular-nums}
+#salta{position:absolute;top:clamp(12px,3vw,32px);right:clamp(12px,3vw,32px);background:#0d2a2ccc;color:var(--bone)}#salta:hover{background:var(--ink)}
+@media(max-height:420px){#storia p{font-size:16px;margin-bottom:12px}#storia h2{font-size:26px;margin-bottom:6px}#storia>div{width:min(620px,100%)}}
 #iris{position:fixed;inset:0;background:#0d2a2c;opacity:0;pointer-events:none}
 #load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#0d2a2c;color:var(--bone);padding:20px}#load b{font-size:44px;line-height:1.1}#load span{max-width:34ch;margin-inline:auto}#load button{justify-self:center;margin-top:18px}
 #touch{display:none}#stick{position:absolute;left:18px;bottom:22px;width:124px;height:124px;border-radius:50%;background:#f1eadb55;pointer-events:auto;touch-action:none}

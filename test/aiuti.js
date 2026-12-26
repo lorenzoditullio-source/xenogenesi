@@ -74,7 +74,7 @@ const aiuti = () => {
     vai(0, 0); return { hp: H.hp, t, viste: [...viste] };
   };
 };
-async function apri(browser, t, telefono = false) {
+async function apri(browser, t, telefono = false, storia = false) {
   const ctx = await browser.newContext(telefono ? { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true } : { viewport: { width: 1000, height: 600 } });
   const p = await ctx.newPage(), errori = [];
   p.on('pageerror', e => errori.push(e.message)); p.on('console', m => { if (m.type() == 'error' && !/net::|Failed to load/.test(m.text())) errori.push(m.text()); });
@@ -82,6 +82,7 @@ async function apri(browser, t, telefono = false) {
   await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   await p.addInitScript(() => { window.__manual = true; });
   await p.goto(pathToFileURL(path.join(root, 'index.html')).href); await p.waitForFunction(() => window.__x && document.getElementById('load').hidden);
+  if (!storia) await p.evaluate(() => chiudiStoria());   // le altre prove cominciano dalla partita
   await p.evaluate(aiuti); t.after(() => ctx.close());
   return { p, fine: () => assert.deepEqual(errori, []) };
 }
