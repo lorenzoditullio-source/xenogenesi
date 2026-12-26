@@ -13,6 +13,7 @@ const BARRE = 90, barre = (() => {
 function stepBarre() {
   let n = 0; const { g, dove, come } = barre, segna = (a, y, k, l, r) => { if (n == BARRE) return; dove.setXYZW(n, a.x, (a.y || 0) + y, a.z, Math.max(0, k)); come.setXY(n++, l, r); };
   for (const u of crew) { const k = u.hp / vitaMax(u); if (k < .99) segna(u, u.big ? 4 : 2.5, k, u.big ? 2 : 1.2, 0); }
-  for (const f of foes) if (f.hp < f.vita * .99) segna(f, f.h * 1.5 + .7, f.hp / f.vita, Math.max(.8, 1.1 * f.S), 1);
+  for (const c of COVI) if (c.vivo && c.hp < c.vita * .99) segna({ x: c.x, y: 0, z: c.z }, 5.4, c.hp / c.vita, 4.4, 1);
+  for (const f of foes) if (f.hp < f.vita * .99 && !coperto(f.x, f.z)) segna(f, f.h * 1.5 + .7, f.hp / f.vita, Math.max(.8, 1.1 * f.S), 1);
   g.instanceCount = n; if (n) dove.needsUpdate = come.needsUpdate = true;
 }

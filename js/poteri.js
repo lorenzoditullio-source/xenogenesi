@@ -22,6 +22,7 @@ function stepColpo(dt) {
   if (colpo.t < 0) return; const prima = colpo.t, r = POTERI.orbita.raggio, t = colpo.t += dt, k = (t - AVVISO) / .9; mirino.visible = t < AVVISO; mirino.position.set(colpo.x, .26, colpo.z); mirino.scale.setScalar(r * lerp(1.6, 1, Math.min(1, t / AVVISO)));
   if (prima < AVVISO && t >= AVVISO) {
     for (let i = foes.length; i--;) { const f = foes[i], dx = f.x - colpo.x, dz = f.z - colpo.z; if (Math.hypot(dx, dz) < r + f.S * .5) damage(f, POTERI.orbita.danno, dx, dz); }
+    for (const c of COVI) if (Math.hypot(c.x - colpo.x, c.z - colpo.z) < r + 2) damage(c, POTERI.orbita.danno * 2);
     if (!land.hidden) { shake = Math.max(shake, .8); noise(1.1, .42, 700, 40, 1, 'lowpass'); burst(land, { x: colpo.x, y: .4, z: colpo.z }, { n: 60, c: 0xffa860, k: 3, sp: 11, up: 12, size: .13, life: 1 }); for (let i = 0; i < 8; i++) { const a = i * .785; puffAt(land, colpo.x + Math.cos(a) * r * .6, .8, colpo.z + Math.sin(a) * r * .6, { c: i % 2 ? 0x7a5a50 : 0xff8a40, size: 4, grow: 2, life: 1.2, o: .55, vy: 1.6, add: i % 2 == 0 }); } }
   }
   colonna.visible = k >= 0 && k < 1; if (k >= 0) { const s = r * .62 * (k < .12 ? k / .12 : 1 - (k - .12) * .55); colonna.position.set(colpo.x, 30, colpo.z); colonna.scale.set(s, 1, s); colonna.material.uniforms.o.value = clamp(1 - k, 0, 1); bagliore.visible = true; bagliore.position.set(colpo.x, .3, colpo.z); bagliore.scale.setScalar(r * 6); bagliore.material.opacity = clamp(1 - k, 0, 1); }

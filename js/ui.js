@@ -35,7 +35,7 @@ $('def').onclick = swap;
 for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, audio, true);   // su telefono vale solo il momento in cui il dito si stacca
 $('swap').onclick = e => { e.currentTarget.blur(); swap(); };
 const ray = new T.Raycaster(), flat = new T.Plane(V(0, 1, 0), 0), at = (x, y) => { ray.setFromCamera(new T.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), cam); return ray.ray.intersectPlane(flat, V(0, 0, 0)); };
-const order = p => { const s = crew.filter(u => u.sel), w = Math.ceil(Math.sqrt(s.length)); s.forEach((u, i) => { u.tx = clamp(p.x + (i % w - (w - 1) / 2) * 1.8, -CAMPO, CAMPO); u.tz = clamp(p.z + (Math.floor(i / w) - (w - 1) / 2) * 1.8, -CAMPO, CAMPO); }); if (s.length) fatto(2), burst(land, { x: p.x, y: .3, z: p.z }, { n: 10, c: COL.ice, k: 2, sp: 3, up: 2, size: .06, life: .45, g: 4 }); };
+const order = p => { const s = crew.filter(u => u.sel), w = Math.ceil(Math.sqrt(s.length)); s.forEach((u, i) => { u.va = null; u.tx = clamp(p.x + (i % w - (w - 1) / 2) * 1.8, -CAMPO, CAMPO); u.tz = clamp(p.z + (Math.floor(i / w) - (w - 1) / 2) * 1.8, -CAMPO, CAMPO); }); if (s.length) fatto(2), burst(land, { x: p.x, y: .3, z: p.z }, { n: 10, c: COL.ice, k: 2, sp: 3, up: 2, size: .06, life: .45, g: 4 }); };
 const cv = $('c'), ptr = new Map(); let drag = null, pinch = 0, dito = null, giro = 0;   // dito: quello che tiene premuto Spara    giro: ultimo scatto della rotella
 const locked = () => document.pointerLockElement == cv;
 cv.addEventListener('contextmenu', e => e.preventDefault());
@@ -72,7 +72,7 @@ st.onpointerdown = e => { sid = e.pointerId; st.setPointerCapture(sid); mv(e); }
 const mirando = e => ptr.set(e.pointerId, [e.clientX, e.clientY, true]);
 $('jump').onpointerdown = e => { mirando(e); jump(); }; $('hook').onpointerdown = e => { mirando(e); lancia(); }; $('hook').oncontextmenu = e => e.preventDefault(); $('fire').onpointerdown = e => { e.stopPropagation(); mirando(e); dito = e.pointerId; firing = true; if (coarse && sayT <= 0) tell('mira', 'Tieni premuto Spara e trascina il dito: miri mentre corri.', 6); }; $('fire').oncontextmenu = $('jump').oncontextmenu = e => e.preventDefault();
 
-$('tags').innerHTML = ['Colonia', 'Pozzo delle caverne', 'Nido dello sciame', ...LUOGHI.map(() => 'Segnale sconosciuto')].map(s => `<span class="tag">${s}</span>`).join(''); const tags = [[0, 7.6, 0], [shaft.x, 2.6, shaft.z], [nest.x, 5.4, nest.z], ...LUOGHI.map(q => [q.x, 5, q.z])];
+$('tags').innerHTML = ['Colonia', 'Pozzo delle caverne', 'Nido dello sciame', ...LUOGHI.map(() => 'Segnale sconosciuto'), ...COVI.map(() => 'Covo')].map(s => `<span class="tag">${s}</span>`).join(''); const tags = [[0, 7.6, 0], [shaft.x, 2.6, shaft.z], [nest.x, 5.4, nest.z], ...LUOGHI.map((q, i) => [q.x, 5, q.z, () => PA.luoghi.has(i)]), ...COVI.map(c => [c.x, 5.6, c.z, () => !c.vivo || coperto(c.x, c.z)])];   // il quarto valore: quando non si mostra
 const m2 = $('mm').getContext('2d'), SCALA = 146 / (CAMPO + 3);   // punti della mappa per metro, in superficie
 function mini() {
   const c = m2; c.fillStyle = view == 'cave' ? '#12302f' : '#c9785f'; c.fillRect(0, 0, 300, 300);
@@ -85,8 +85,9 @@ function mini() {
     const y = Y(H.p.z), x = 150 + H.p.x * 4; c.fillStyle = '#f1eadb'; c.save(); c.translate(x, y); c.rotate(-H.yaw); c.beginPath(); c.moveTo(0, -14); c.lineTo(10, 10); c.lineTo(-10, 10); c.fill(); c.restore(); c.restore(); return;
   }
   const P = v => 150 + v * SCALA, d = (l, k, s) => { c.fillStyle = k; for (const o of l) c.fillRect(P(o.x) - s / 2, P(o.z) - s / 2, s, s); };
-  c.fillStyle = '#1f8f9a'; for (const [x, z] of vene) { c.beginPath(); c.arc(P(x), P(z), 8, 0, 7); c.fill(); } c.fillStyle = '#7d4540'; for (const q of ROCCE) { c.beginPath(); c.arc(P(q.x), P(q.z), q.r * SCALA, 0, 7); c.fill(); } LUOGHI.forEach((q, i) => { const si = PA.luoghi.has(i); c.fillStyle = si ? '#a05a4a' : '#ffe9b0'; c.beginPath(); c.arc(P(q.x), P(q.z), si ? 6 : 9, 0, 7); c.fill(); });
-  d([nest], '#4a2342', 22); d(sites, '#f1eadb', 12); d([shaft], '#d4f03c', 11); d(crew, '#2546c7', 8); d(foes, '#4a2342', 8); c.strokeStyle = '#f1eadb'; c.lineWidth = 3; const w = C.d * SCALA * Math.min(cam.aspect, 1.6) * .75, h = C.d * SCALA * .78; c.strokeRect(P(C.tx) - w / 2, P(C.tz) - h / 2, w, h);
+  c.fillStyle = '#1f8f9a'; for (const [x, z] of vene) { c.beginPath(); c.arc(P(x), P(z), 8, 0, 7); c.fill(); } c.fillStyle = '#7d4540'; for (const q of ROCCE) { c.beginPath(); c.arc(P(q.x), P(q.z), q.r * SCALA, 0, 7); c.fill(); } d(foes, '#4a2342', 8); for (const q of COVI) if (q.vivo) d([q], '#4a2342', 18); d(FRAMMENTI.filter(f => !f.preso), '#bdf6ff', 7);
+  c.drawImage(velo, P(-TE.m), P(-TE.m), 2 * TE.m * SCALA, 2 * TE.m * SCALA); LUOGHI.forEach((q, i) => { const si = PA.luoghi.has(i); c.fillStyle = si ? '#a05a4a' : '#ffe9b0'; c.beginPath(); c.arc(P(q.x), P(q.z), si ? 6 : 9, 0, 7); c.fill(); });
+  d([nest], '#4a2342', 22); d(sites, '#f1eadb', 12); d([shaft], '#d4f03c', 11); d(crew, '#2546c7', 8); c.strokeStyle = '#f1eadb'; c.lineWidth = 3; const w = C.d * SCALA * Math.min(cam.aspect, 1.6) * .75, h = C.d * SCALA * .78; c.strokeRect(P(C.tx) - w / 2, P(C.tz) - h / 2, w, h);
 }
 $('mm').onpointerdown = e => { if (view == 'cave') return; const r = $('mm').getBoundingClientRect(); C.tx = ((e.clientX - r.left) / r.width * 300 - 150) / SCALA; C.tz = ((e.clientY - r.top) / r.height * 300 - 150) / SCALA; };
 /* con il radar si vedono i ragni della prossima ondata */

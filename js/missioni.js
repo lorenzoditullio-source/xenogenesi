@@ -5,7 +5,7 @@ const usati = new Set(), livelloDi = k => Math.max(0, ...sites.filter(s => s.kin
 const MISSIONI = [
   { testo: 'Tocca una torretta e portala al livello 2', fatto: () => livelloDi('turret') > 1, ore: 50 },
   { testo: 'Costruisci un’infermeria: cura i feriti e ripara la colonia', fatto: () => livelloDi('infermeria') > 0, casella: 'bIn', ore: 60 },
-  { testo: 'Manda la squadra verso un segnale sconosciuto', fatto: () => PA.luoghi.size > 0, punti: 10 },
+  { testo: 'Manda la squadra nella tempesta, verso un segnale sconosciuto', fatto: () => PA.luoghi.size > 0, punti: 10 },
   { testo: 'Costruisci il radar: vedrai quali ragni arrivano', fatto: () => livelloDi('radar') > 0, casella: 'bRa', ore: 60 },
   { testo: 'Tocca il Nucleo e portalo al livello 2', fatto: () => livNucleo() > 1, ore: 100 },
   { testo: 'Usa il raggio orbitale contro un’ondata', fatto: () => usati.has('orbita'), casella: 'porbita', punti: 10 },

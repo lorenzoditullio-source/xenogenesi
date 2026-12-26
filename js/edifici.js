@@ -11,14 +11,14 @@ const EDIFICI = {
   infermeria: { nome: 'Infermeria', r: 2.4, alto: 3, costo: [120, 110, 190], max: 2, cura: [1, 1.7, 2.6], portata: [10, 12, 14], ripara: [.08, .14, .22], dice: 'Cura le truppe vicine e ripara la colonia.' },
   mortaio: { nome: 'Mortaio', r: 1.8, alto: 2.6, costo: [150, 130, 220], difesa: true, nucleo: 2, danno: [4, 7, 11], portata: [24, 26, 29], scoppio: [3, 3.5, 4.2], dice: 'Colpisce da lontano gruppi interi. Non spara sotto gli 8 metri.' },
   gelo: { nome: 'Pilone', r: 1.5, alto: 5, costo: [110, 90, 150], difesa: true, nucleo: 2, lento: [40, 50, 60], portata: [8, 9.5, 11], dice: 'Gela il terreno intorno e rallenta i ragni.' },
-  radar: { nome: 'Radar', r: 2.2, alto: 5, costo: [120, 140, 220], max: 1, ritardo: [8, 16, 25], dice: 'Mostra quali ragni arrivano nella prossima ondata e li rallenta.' },
+  radar: { nome: 'Radar', r: 2.2, alto: 5, costo: [120, 140, 220], max: 1, ritardo: [8, 16, 25], vede: [22, 30, 38], dice: 'Mostra quali ragni arrivano, li rallenta e dirada la tempesta.' },
   militare: { nome: 'Bastione', r: 3, alto: 6, costo: [0, 240, 400], danno: [5, 8.5, 14], portata: [20, 22, 24], dice: 'La grande torre della via militare.' },
   scientifica: { nome: 'Osservatorio', r: 3, alto: 7, costo: [0, 220, 380], resaPiu: [50, 75, 110], dice: 'Studia il pianeta: gli estrattori rendono di più.' },
   simbiosi: { nome: 'Germoglio', r: 3, alto: 6, costo: [0, 220, 380], pace: [25, 33, 42], dice: 'Parla allo sciame: una parte dei ragni non attacca più.' },
 };
 /* come si legge un valore nella scheda: parola, unità */
 const VOCI = {
-  danno: ['Danno', ''], portata: ['Portata', ' m'], scoppio: ['Scoppio', ' m'], resa: ['Cristalli', ' al secondo'], cura: ['Cura', ' al secondo'], lento: ['Rallenta', '%'], ritardo: ['Ondate più lente', '%'],
+  danno: ['Danno', ''], portata: ['Portata', ' m'], scoppio: ['Scoppio', ' m'], resa: ['Cristalli', ' al secondo'], cura: ['Cura', ' al secondo'], lento: ['Rallenta', '%'], ritardo: ['Ondate più lente', '%'], vede: ['Vede fino a', ' m'],
   danni: ['Danni in meno', '%'], vita: ['Vita delle truppe', '% in più'], resaPiu: ['Estrattori', '% in più'], pace: ['Ragni in meno', '%'], ripara: ['Ripara', '% al secondo'], difese: ['Difese', ''],
 };
 const MASSIMO = 3, PER_VENA = 3;                                                 // livelli di un edificio, estrattori per ogni giacimento
