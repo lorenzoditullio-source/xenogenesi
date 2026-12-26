@@ -9,7 +9,7 @@ module.exports = prova => [
   prova('nivalis: battuta la Matriarca il portale porta sul nuovo pianeta, con la sua storia, e indietro', async p => {
     const r = await p.evaluate(() => {
       clearFoes(); only(() => false); const chiuso = portali[0].visible; H.relic = true; H.open = 1; Q.won = true; stand(0, -95); run(1.2); H.yaw = 0; const aperto = portali[0].visible; keys.KeyW = true; run(1.2); keys.KeyW = false; const storia = [mondo, pagina, $('titolo').textContent]; chiudiStoria(); run(.5);
-      const qui = [mondo, view, Math.round(H.p.z), bugs.length, grotta.visible, nivalis.visible], nemici = bugs[0].kind; run(2); H.yaw = Math.PI; keys.KeyW = true; run(1.4); keys.KeyW = false; const via = [mondo, grotta.visible, nivalis.visible, bugs.length, H.p.z < -80]; run(1.2); stand(0, -99); run(.1); return { chiuso, aperto, storia, qui, nemici, via, ancora: [mondo, pagina, bugs.length] };
+      const qui = [mondo, view, Math.round(H.p.z), bugs.length, grotta.visible, nivalis.visible], nemici = bugs[0].kind; run(2); H.yaw = Math.PI; keys.KeyW = true; run(1.4); keys.KeyW = false; const via = [mondo, grotta.visible, nivalis.visible, bugs.length, H.p.z < -80]; run(1.2); stand(0, -99); const caso = Math.random; Math.random = () => 0; __x.step(1 / 60); Math.random = caso; run(.1); return { chiuso, aperto, storia, qui, nemici, via, ancora: [mondo, pagina, bugs.length] };
     });
     assert.deepEqual(r, { chiuso: false, aperto: true, storia: [2, 0, 'Dall’altra parte'], qui: [2, 'cave', 2, 7, false, true], nemici: 'brinato', via: [1, true, false, 0, true], ancora: [2, -1, 7] });
   }),

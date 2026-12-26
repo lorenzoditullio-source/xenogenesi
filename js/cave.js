@@ -309,7 +309,7 @@ const tV = V(0, 0, 0), RELIC = V(0, 1.1, -47);
 function stepCave(dt, t) {
   if (Q.slow > 0) { Q.slow -= dt; dt *= .28; }   // il colpo finale, al rallentatore
   stepGate(dt); stepHero(dt, t); stepBolts(dt); for (const b of [...bugs]) if (!b.gone) stepBug(b, dt, t); stepQueen(dt, t); stepOrbs(dt, t); stepAvventura(dt, t); stepCamera(dt);
-  if (mondo > 1) return stepNivalis(dt, t); stepPortale(dt, t);
+  if (mondo > 1) return stepNivalis(dt, t); stepPortale(dt, t); if (mondo > 1) return;   // appena passati di là non valgono più le regole della grotta
   if (Q.won && bugs.length && Math.random() < dt * 7) strike(bugs[0], 1e9, 0, 0);   // senza la Matriarca lo sciame si spegne
   /* reliquia e membrana */
   relic.rotation.y = t; halo.rotation.x = t * 1.3; relic.position.y = 2.6 + Math.sin(t * 2) * .12;
