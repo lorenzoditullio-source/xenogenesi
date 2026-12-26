@@ -46,9 +46,9 @@ async function gioca(executablePath, args) {
       await a.evaluate(({ BrowserWindow }) => { const c = BrowserWindow.getAllWindows()[0].webContents; for (const type of ['keyDown', 'keyUp']) c.sendInputEvent({ type, keyCode: 'F11' }); });
       await finche(async () => await finestra('isFullScreen') == pieno, 20, pieno ? 'F11 mette a schermo intero' : 'F11 di nuovo torna alla finestra');
     }
-    /* a gioco fermo: senza scheda grafica il disegno occupa tutta la macchina e la seconda copia non riesce a parlare con la prima */
+    /* da qui a gioco fermo: senza scheda grafica il disegno occupa tutta la macchina e la seconda copia non riesce a parlare con la prima */
     await p.evaluate(() => { __x.manual = true; }); const due = spawn(executablePath, args, { stdio: 'ignore' }); let uscita = null; due.on('exit', c => { uscita = c ?? 1; });
-    await finche(async () => uscita !== null, 40, 'aprirlo due volte non crea una seconda copia'); assert.equal(await a.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length), 1); await p.evaluate(() => { __x.manual = false; });
+    await finche(async () => uscita !== null, 40, 'aprirlo due volte non crea una seconda copia'); assert.equal(await a.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length), 1);
 
     /* la scena si vede davvero? quota di punti illuminati e numero di colori diversi */
     fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });
@@ -62,16 +62,17 @@ async function gioca(executablePath, args) {
       if (process.env.GITHUB_ACTIONS) console.log(`::group::miniatura ${nome}, JPEG in base64\n${mini}\n::endgroup::`);   // per chi legge il registro senza poter scaricare le immagini
       assert.ok(luce > 40 && colori > 150, `${nome}: illuminata al ${luce}%, ${colori} colori`); passo(`${nome}: la scena si vede (illuminata al ${luce}%, ${colori} colori)`);
     };
-    await guarda('superficie');
+    await p.evaluate(() => { for (let i = 0; i < 150; i++) __x.step(1 / 60); __x.draw(); }); await guarda('superficie');   // finisce il passaggio fra le due visuali
     const sala = await p.evaluate(() => {   // la sala della Matriarca, con tutti gli effetti a terra
       const passi = n => { for (let i = 0; i < n; i++) { H.hurt = 1; __x.step(1 / 60); } };
-      __x.manual = true; setView('cave'); H.relic = true; relic.visible = false; H.open = 1; H.p.set(0, floorH(0, -72), -72); H.yaw = 0; passi(330);
+      setView('cave'); H.relic = true; relic.visible = false; H.open = 1; H.p.set(0, floorH(0, -72), -72); H.yaw = 0; passi(330);
       mark(3, -76, 3, 3); ripple(0, -78); spit(0); openPool(cave, -4, -75, 2, 5); passi(40); __x.draw(); return [Q.on, R.getContext().getError()];
     });
     assert.deepEqual(sala, [true, 0]); await guarda('matriarca');
 
     /* se la grafica si interrompe mentre il gioco si prepara, il gioco si ricarica: il programma deve permetterlo */
-    await p.evaluate(() => { window.segno = 1; location.reload(); }); await finche(() => p.evaluate(() => !window.segno && !!window.__x), 40, 'se serve il gioco si ricarica');
+    const inizio = Date.now(); await p.evaluate(() => { window.segno = 1; location.reload(); }); await finche(() => p.evaluate(() => !window.segno && !!window.__x), 40, 'se serve il gioco si ricarica');
+    console.log('  la pagina si riapre dopo %s s e si prepara in %s s', ...(await p.evaluate(() => [performance.timeOrigin, performance.getEntriesByType('navigation')[0].domComplete])).map((x, i) => ((i ? x : x - inizio) / 1000).toFixed(1)));
     assert.deepEqual(errori, []); passo('nessun errore');
   } finally { await a.close(); }
 
