@@ -48,5 +48,12 @@ module.exports = prova => [
     await p.tap('#pausa'); assert.ok(!await c.isVisible(), 'copre il menu'); await p.tap('#continua'); await p.evaluate(() => apriStoria()); assert.ok(await c.isVisible(), 'manca durante la storia'); assert.deepEqual(await disposti(p, ['#gira', '#salta', '#titolo', '#testo'], { sx: 0, dx: 0, giu: 0 }), []);
   }, true),
 
+  prova('schermo: anche in verticale i comandi non si coprono', async p => {
+    const tutti = ['#top .plate', '#btns', '#map', '#msg', '#stick', '#acts', '#cmd'];
+    for (const [width, height] of [[390, 780], [320, 568]]) for (const v of ['cave', 'colony']) {
+      await p.setViewportSize({ width, height }); await p.evaluate(v => { AR.punti = 128; mostraPunti(); C.ore = 1234; if (view != v) { swap(); run(3); } say('Lo sciame esce dal nido.'); hud(); }, v); assert.deepEqual(await disposti(p, tutti, { sx: 0, dx: 0, giu: 0 }), [], `${v} ${width}x${height}`); assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#btns button')].filter(b => b.scrollWidth > b.clientWidth).map(b => b.id)), [], `scritte tagliate ${width}`);
+    }
+  }, true),
+
   prova('schermo: sul computer non si chiede di girare lo schermo', async p => { await p.setViewportSize({ width: 600, height: 900 }); assert.ok(!await p.locator('#gira').isVisible()); })
 ];
