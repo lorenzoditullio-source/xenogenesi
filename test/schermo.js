@@ -36,5 +36,17 @@ module.exports = prova => [
       await p.evaluate(() => { C.ore = 500; }); await p.tap('#bTu'); await ok('posa della torretta', sopra); await p.tap('#no');
     }
     await p.evaluate(() => { swap(); run(3); sala(0, -75); say('La Matriarca carica.'); }); await p.evaluate(() => { run(.2); hud(); }); assert.deepEqual(await disposti(p, nella, { sx: 0, dx: 0, giu: 0 }), [], 'sala');
-  }, true)
+  }, true),
+
+  prova('schermo: l’invito a girare il telefono sparisce in orizzontale e non copre i comandi', async p => {
+    const c = p.locator('#gira'), tutti = ['#gira', '#top .plate', '#btns', '#map', '#msg', '#stick', '#acts', '#cmd'];
+    for (const [width, height] of [[390, 780], [320, 568]]) {
+      await p.setViewportSize({ width, height }); await p.evaluate(() => { if (view != 'cave') { swap(); run(3); } say('Supera l’acido e raggiungi la reliquia. Guarda anche il soffitto.'); hud(); }); assert.ok(await c.isVisible()); assert.deepEqual((await disposti(p, tutti, { sx: 0, dx: 0, giu: 0 })).filter(s => s.includes('#gira')), [], `grotta ${width}`);
+      await p.evaluate(() => { swap(); run(3); hud(); }); assert.ok(await c.isVisible()); assert.deepEqual((await disposti(p, tutti, { sx: 0, dx: 0, giu: 0 })).filter(s => s.includes('#gira')), [], `colonia ${width}`);
+    }
+    await p.setViewportSize({ width: 852, height: 393 }); assert.ok(!await c.isVisible(), 'resta anche in orizzontale'); await p.setViewportSize({ width: 390, height: 780 }); assert.ok(await c.isVisible());
+    await p.tap('#pausa'); assert.ok(!await c.isVisible(), 'copre il menu'); await p.tap('#continua'); await p.evaluate(() => apriStoria()); assert.ok(await c.isVisible(), 'manca durante la storia'); assert.deepEqual(await disposti(p, ['#gira', '#salta', '#titolo', '#testo'], { sx: 0, dx: 0, giu: 0 }), []);
+  }, true),
+
+  prova('schermo: sul computer non si chiede di girare lo schermo', async p => { await p.setViewportSize({ width: 600, height: 900 }); assert.ok(!await p.locator('#gira').isVisible()); })
 ];

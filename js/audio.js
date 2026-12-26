@@ -1,13 +1,13 @@
 // Suoni, tutti generati al volo dal browser: nessun file audio
 const VOLUME = 1.5;
-let ac = null, master, uscita, muted = false, nb;
+let ac = null, master, uscita, nb;
 /* si chiama a ogni tocco, clic o tasto: il browser accende l'audio solo dopo un gesto e può fermarlo quando vuole, per esempio per una telefonata */
 function audio() {
   if (ac) { if (ac.state != 'running' && ac.state != 'closed') ac.resume().catch(() => {}); return; }
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { }   // iPhone: si sente anche con la levetta su silenzioso
   try { ac = new AudioContext(); } catch { return; }
   /* il limitatore permette un volume alto senza che i suoni sovrapposti gracchino */
-  master = ac.createGain(); master.gain.value = muted ? 0 : VOLUME; const lim = new DynamicsCompressorNode(ac, { threshold: -16, knee: 8, ratio: 12, attack: .003, release: .18 }); uscita = ac.createGain(); uscita.gain.value = .75; master.connect(lim).connect(uscita).connect(ac.destination);
+  master = ac.createGain(); master.gain.value = guadagno(); const lim = new DynamicsCompressorNode(ac, { threshold: -16, knee: 8, ratio: 12, attack: .003, release: .18 }); uscita = ac.createGain(); uscita.gain.value = .75; master.connect(lim).connect(uscita).connect(ac.destination);
   nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
   const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   // ronzio: basso, ma con abbastanza toni medi da sentirsi anche dal telefono

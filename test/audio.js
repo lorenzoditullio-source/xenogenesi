@@ -16,7 +16,7 @@ module.exports = prova => [
   prova('audio: un tocco sul telefono lo accende', async p => { await p.tap('#avanti'); await acceso(p); }, true, true),
 
   prova('audio: se il dispositivo lo ferma, il tocco successivo lo riaccende', async p => {
-    await p.tap('#mute'); await acceso(p); await p.evaluate(() => ac.suspend()); await p.touchscreen.tap(200, 400); await acceso(p);
+    await p.tap('#pausa'); await p.tap('#continua'); await acceso(p); await p.evaluate(() => ac.suspend()); await p.touchscreen.tap(200, 400); await acceso(p);
   }, true),
 
   prova('audio: ambiente, sparo e ragni si sentono da altoparlanti piccoli', async p => {
@@ -25,7 +25,7 @@ module.exports = prova => [
     if (process.env.LIVELLI) console.log(livelli); assert.ok(fondo.medio > -38 && fondo.medio < -24, livelli); assert.ok(sparo.picco > fondo.picco + 6, livelli); assert.ok(verso.medio > fondo.medio + 10, livelli); assert.ok(verso.picco < 0, livelli);
   }),
 
-  prova('audio: il pulsante lo spegne e lo riaccende', async p => {
-    await p.click('#mute'); await acceso(p); const zitto = await ascolta(p, '() => shriek(1)', .5); await p.click('#mute'); const sente = await ascolta(p, '() => shriek(1)', .5); assert.ok(zitto.picco < -90 && sente.picco > -30, JSON.stringify({ zitto, sente }));
+  prova('audio: il volume lo spegne e lo riaccende', async p => {
+    await p.click('#pausa'); await acceso(p); await p.evaluate(() => imposta('volume', 0)); const zitto = await ascolta(p, '() => shriek(1)', .5); await p.evaluate(() => imposta('volume', 100)); const sente = await ascolta(p, '() => shriek(1)', .5); assert.ok(zitto.picco < -90 && sente.picco > -30, JSON.stringify({ zitto, sente }));
   })
 ];
