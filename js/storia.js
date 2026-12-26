@@ -12,10 +12,18 @@ const ripresa = V(0, 0, 0);
 
 function mostraPagina(i) {
   const s = racconto[i]; pagina = i; pagT = 0; if (view != s.luogo) setView(s.luogo); view == 'cave' ? stepCave(0, time) : stepLand(0, time);
-  $('titolo').textContent = s.titolo; $('testo').textContent = s.testo; $('avanti').textContent = i < racconto.length - 1 ? 'Avanti' : racconto == STORIA ? 'Inizia a giocare' : 'Continua'; $('indietro').disabled = !i; $('conta').textContent = racconto.length > 1 ? `${i + 1} di ${racconto.length}` : ''; stepStoria(0);
+  $('titolo').textContent = s.titolo; $('testo').textContent = s.testo; $('avanti').textContent = i < racconto.length - 1 ? 'Avanti' : racconto == STORIA ? 'Inizia a giocare' : racconto == rilettura ? 'Torna al gioco' : 'Continua'; $('indietro').disabled = !i; $('conta').textContent = racconto.length > 1 ? `${i + 1} di ${racconto.length}` : ''; stepStoria(0);
 }
 function apriStoria(pagine = STORIA, poi = newGame) { racconto = pagine; dopo = poi; if (document.pointerLockElement) document.exitPointerLock(); document.body.classList.add('racconto'); $('storia').hidden = false; mostraPagina(0); $('storia').focus({ preventScroll: true }); }
 function chiudiStoria() { if (pagina < 0) return; pagina = -1; veil = 1; document.body.classList.remove('racconto'); $('storia').hidden = true; document.activeElement?.blur(); dopo(); }   // le inquadrature spostano un po' i corpi: la partita si prepara da capo
+/* rilegge l'introduzione senza toccare la partita, poi torna alla visuale di prima. Da Nivalis le caverne non si vedono: al loro posto c'è il pozzo, e si aggiungono le pagine dell'arrivo */
+let rilettura = null;
+const POZZO = [{ da: [shaft.x + 6, 5, shaft.z + 8], a: [shaft.x + 4, 4, shaft.z + 6] }, { da: [shaft.x - 4, 4, shaft.z + 5], a: [shaft.x - 2.5, 5, shaft.z + 3.5] }];
+function rileggi(poi) {
+  const v = view; let n = 0; rilettura = mondo > 1 ? [...STORIA.map(s => s.luogo == 'cave' ? { ...s, ...POZZO[n++], luogo: 'colony', verso: [shaft.x, .5, shaft.z] } : s), ...ARRIVO] : [...STORIA]; relic.visible = true;
+  apriStoria(rilettura, () => { relic.visible = !H.relic; setView(v); v == 'cave' ? stepCave(0, time) : stepLand(0, time); poi(); });
+}
+$('rileggi').onclick = () => { continua(); rileggi(pausa); };
 function avanti() { pagina < racconto.length - 1 ? mostraPagina(pagina + 1) : chiudiStoria(); }
 function indietro() { if (pagina > 0) mostraPagina(pagina - 1); }
 

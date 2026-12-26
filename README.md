@@ -46,7 +46,7 @@ L'anteprima è azzurra dove si può costruire e rossa dove non si può, con il m
 
 ## La storia
 
-La comandante Varga è scesa sei giorni prima di te e ha lasciato undici messaggi, sette nelle caverne e quattro sul secondo pianeta. Ogni messaggio dà 6 punti per l'Arsenale e finisce nel diario, che si apre dalla pausa. L'obiettivo del momento è sempre scritto sullo schermo.
+La comandante Varga è scesa sei giorni prima di te e ha lasciato undici messaggi, sette nelle caverne e quattro sul secondo pianeta. Ogni messaggio dà 6 punti per l'Arsenale e finisce nel diario, che si apre dalla pausa. L'obiettivo del momento è sempre scritto sullo schermo. L'introduzione si può rivedere quando vuoi: pausa, poi «Rileggi la storia». La partita resta com'è.
 
 Battuta la Matriarca, in fondo alla sua sala si accende un portale per **Nivalis**, il mondo ghiacciato dei Primi:
 

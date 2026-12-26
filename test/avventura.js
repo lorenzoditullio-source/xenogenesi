@@ -37,5 +37,22 @@ module.exports = prova => [
         assert.deepEqual(r, { si: true, dentro: true, tocca: [], dopo: true }, `${v} ${width}x${height}`);
       }
     }
-  }, true)
+  }, true),
+
+  prova('avventura: la storia si rilegge dalla pausa senza toccare la partita, anche da Nivalis', async p => {
+    for (const caso of ['cave', 'colony', 'nivalis']) {
+      const prima = await p.evaluate(c => { newGame(); clearFoes(); only(() => false); H.relic = true; H.rampino = true; relic.visible = false; AR.punti = 33; if (c == 'nivalis') { Q.won = PN.visto = true; cambiaMondo(2); entra(); stand(2, -12); } else { stand(2, -12); if (c == 'colony') setView('colony'); } run(.3); window.foto = () => JSON.stringify([view, mondo, AR.punti, H.p.x.toFixed(2), H.p.z.toFixed(2), H.hp, stats.t.toFixed(1), relic.visible]); return foto(); }, caso);
+      await p.click('#pausa'); await p.click('#rileggi'); assert.equal(await p.locator('#titolo').innerText(), 'Un viaggio di sola andata'); const n = caso == 'nivalis' ? 7 : 4; assert.match(await p.locator('#conta').innerText(), new RegExp(`1 di ${n}`));
+      for (let i = 1; i < n; i++) { await p.click('#avanti'); await p.evaluate(() => run(.2)); } assert.equal(await p.locator('#avanti').innerText(), 'Torna al gioco'); await p.click('#avanti');
+      assert.ok(await p.locator('#menu').isVisible(), 'si torna alla pausa'); assert.equal(await p.evaluate(() => foto()), prima, caso); await p.click('#continua'); await p.evaluate(() => run(.2));
+    }
+  }),
+
+  prova('avventura: chi riprende un vecchio salvataggio vede l’introduzione una volta sola', async p => {
+    const r = await p.evaluate(() => {
+      clearFoes(); stand(1, -10); AR.punti = 21; const s = JSON.parse(JSON.stringify(fotografa())), giro = s => { proponi(s); $('riprendi').click(); const l = pagina; if (l >= 0) chiudiStoria(); run(.1); return [l, AR.punti, Math.round(H.p.z), fermo]; };
+      const nuovo = giro(s); delete s.letta; const vecchio = giro(s), dopo = giro(JSON.parse(localStorage.getItem('xenogenesi-partita'))); return { nuovo, vecchio, dopo };
+    });
+    assert.deepEqual(r, { nuovo: [-1, 21, -10, ''], vecchio: [0, 21, -10, ''], dopo: [-1, 21, -10, ''] });
+  })
 ];

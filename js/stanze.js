@@ -54,6 +54,7 @@ function lancia() {
 }
 /* prima si sale, poi si avanza: così si scavalca il bordo */
 function stepTiro(dt) {
+  if (!dt) return;
   const q = tiro, k = q.k = Math.min(1, q.k + dt / q.T), h = k ** 1.7, x = lerp(q.x, q.ex, h), y = lerp(q.y, q.ey, 1 - (1 - k) ** 2.2), z = lerp(q.z, q.ez, h); H.v.set((x - H.p.x) / dt, clamp((y - H.p.y) / dt, -9, 9), (z - H.p.z) / dt); H.p.set(x, y, z);
   if (k < 1 && !H.down) return; H.tiro = false; riposo = .15; const l = Math.hypot(q.ex - q.x, q.ez - q.z) || 1, v = q.a.ax === undefined ? 7.5 : 1.5; H.v.set((q.ex - q.x) / l * v, q.a.ax === undefined ? 4 : 0, (q.ez - q.z) / l * v); H.air = .2;
 }
