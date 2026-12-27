@@ -125,9 +125,11 @@ Battuta la Matriarca, in fondo alla sua sala si accende un portale per **Nivalis
 
 - il freddo sale di continuo e al massimo toglie energia. I bracieri si accendono quando ti avvicini, scaldano e fanno da punto di ripartenza
 - un crepaccio si attraversa saltando sui pilastri, o con il rampino
-- tre fari si accendono restando nel loro cerchio: ognuno sveglia un agguato, insieme fanno crollare il muro di ghiaccio
+- tre fari si accendono restando nel loro cerchio: ognuno sveglia un agguato, insieme fanno crollare il muro di ghiaccio. Tre cristalli sul muro dicono quanti ne sono accesi
 - nella cittadella il Guardiano è protetto dal ghiaccio, che si scioglie solo se atterra vicino a un braciere acceso
 - accanto al Cuore ti aspetta Varga, con una scelta che porta a due finali
+
+Una freccia porta sempre alla prossima cosa da fare e dice quanti metri mancano. Se il punto è alle tue spalle sta di lato e dice da che parte girarti.
 
 Dal portale si può tornare indietro, e la colonia resta raggiungibile in ogni momento.
 
@@ -218,7 +220,8 @@ Per farlo comparire:
 | `js/cave.js` | la grotta: esploratrice, telecamera, colpi, comportamento dei ragni |
 | `js/queen.js` | lo scontro con la Matriarca: mosse, fasi, segni a terra, morte. I numeri da regolare sono in cima |
 | `js/nivalis.js` | il secondo pianeta: canyon, freddo, bracieri, fari, Guardiano, finali |
-| `js/avventura.js` | obiettivi, messaggi di Varga, diario |
+| `js/avventura.js` | messaggi di Varga, diario |
+| `js/obiettivi.js` | le tappe della storia, la striscia che dice che cosa fare, la freccia nella scena |
 | `js/paesaggi.js` | l'arredo delle zone grandi, le casse, i luoghi del deserto |
 | `js/arsenale.js` | punti, armi e potenziamenti |
 | `js/colony.js` | la superficie: terreno, truppe, ondate, difese |
@@ -239,7 +242,7 @@ Per farlo comparire:
 | `js/storia.js` | la storia prima della partita: testi e inquadrature |
 | `js/salva.js` | il salvataggio della partita e la schermata per riprenderla |
 | `js/caduta.js` | che cosa succede quando la colonia cade: il ricordo dell'ultima ondata, il consiglio, la ripartenza |
-| `js/guida.js` | la guida delle caverne: i sei passi, i disegni, la freccia nella scena |
+| `js/guida.js` | la guida delle caverne: i sei passi e i disegni |
 | `js/avvio.js` | se la grafica o la connessione falliscono all'avvio, riprova da solo e poi lo dice |
 | `manifest.json`, `sw.js`, `js/installa.js`, `icone/` | l'installazione dal browser e la copia per giocare senza rete |
 | `pc/` | il programma per Windows: finestra, installatore, icona e la sua prova |
