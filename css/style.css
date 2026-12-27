@@ -39,7 +39,8 @@ kbd{font:inherit;border:1.5px solid currentColor;border-radius:4px;padding:0 5px
 .casella::after{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:calc(var(--q,0)*100%);background:#0a2021b8}
 .casella b,.casella small{position:absolute;left:7px;right:2px;white-space:nowrap;line-height:1.1}.casella b{bottom:20px;font-size:13.5px;letter-spacing:-.015em}.casella small{bottom:6px;font-size:12px;font-weight:500;color:#cfe9ea}
 .casella.manca .foto,.casella.chiusa .foto,.casella:disabled .foto{filter:saturate(.25) brightness(.72)}.casella.manca small{color:#ffc79a}.casella.chiusa :is(b,small),.casella:disabled :is(b,small){color:#a9bcb9}
-.casella.indica{box-shadow:inset 0 0 0 3px var(--coral)}.casella.viva{box-shadow:inset 0 0 0 3px var(--coral);animation:viva 1.6s ease-in-out infinite alternate}@keyframes viva{to{box-shadow:inset 0 0 0 3px var(--coral),0 0 16px 2px #e8503fcc}}
+/* il bordo sta sopra la foto: un'ombra interna ci finirebbe sotto */
+.casella:is(.indica,.viva){outline:4px solid var(--coral);outline-offset:-4px;animation:viva .8s ease-in-out infinite alternate}@keyframes viva{to{outline-color:#ffb9a8;box-shadow:0 0 16px 2px #e8503fcc}}
 /* poteri: una riga sola, il nome quando sono pronti e i secondi che mancano quando si ricaricano */
 #hud #poteri .casella{width:72px;height:64px}#poteri .casella .foto{top:-2px;width:52px;margin-left:-26px}#poteri :is(b,small){left:2px;right:2px;bottom:5px;text-align:center;font-size:13px;font-weight:600}#poteri .manca b,#poteri .casella:not(.manca) small{display:none}
 #guida{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-weight:600}#guida span{flex:1}#chiudi,#cmd #no,#cmd #bVia,#cmd #bSmonta{background:var(--dim)}

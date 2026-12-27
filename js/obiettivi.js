@@ -69,7 +69,7 @@ const inPiu = r => piuVicino(sullaCassa, r.cassa) || (preso(r.n) ? null : sulDon
 
 /* ---------- che cosa fare adesso ----------
    qui, la: le due righe della striscia   t, m: la tappa o la missione da indicare in questo ambiente   chiama: è ora di passare dall'altra parte */
-const ORA = { qui: '', la: '', t: null, m: null, chiama: false }, OB = { id: '', chiama: 0, zitto: 0, basso: 0 };   // id: la tappa di prima   chiama: secondi per cui il pulsante richiama sotto   zitto: secondi per cui le missioni aspettano, c'è un messaggio importante   basso: fin dove arriva la scena sopra il pannello
+const ORA = { qui: '', la: '', t: null, m: null, chiama: false }, OB = { id: '', chiama: 0, zitto: 0, basso: 0, alto: 130 };   // id: la tappa di prima   chiama: secondi per cui il pulsante richiama sotto   zitto: secondi per cui le missioni aspettano, c'è un messaggio importante   alto, basso: fra dove e dove si vede la scena della colonia, sotto la striscia e sopra il pannello
 const minuscola = s => s[0].toLowerCase() + s.slice(1), mancano = n => n == 1 ? 'manca un cristallo' : `mancano ${n} cristalli`, conPremio = m => `${m.testo} (${premioDi(m)})`, corti = t => Math.max(0, Math.ceil((t?.costo?.() || 0) - C.ore));
 function compito() {
   const o = ORA, t = tappa(), qui = t?.dove == view, n = corti(t); o.t = o.m = null; o.qui = o.la = ''; o.chiama = false;
@@ -103,7 +103,7 @@ const resetObiettivi = () => Object.assign(OB, { id: '', chiama: 0, zitto: 0 });
 /* la striscia sta dove compaiono i messaggi e lascia loro il posto */
 function mostraMeta() {
   const c = view == 'colony', o = ORA; $('meta').hidden = !o.qui || insegna() || !$('msg').hidden || !$('alarm').hidden || !$('boss').hidden || c && (!!C.plan || !!scelto && innerHeight < 480 || imparaBase());
-  scrivi($('metaQui'), o.qui); scrivi($('metaLa'), o.la); $('metaLa').hidden = !o.la; if (c) OB.basso = $('sotto').getBoundingClientRect().top - 8;
+  scrivi($('metaQui'), o.qui); scrivi($('metaLa'), o.la); $('metaLa').hidden = !o.la; if (c) { OB.basso = $('sotto').getBoundingClientRect().top - 8; OB.alto = Math.max(130, $('meta').getBoundingClientRect().bottom + 48); }
 }
 
 /* ---------- il segnaposto delle caverne ----------
@@ -123,8 +123,8 @@ function segnaposto() {
 function segnala() {
   const e = $('segno'), c = view == 'colony', l = insegna() && !(GU.fatta > 0) && !H.down && LEZIONI[GU.passo].qui?.(), s = !c && !l && !impara() && !(H.down > 0) && ($('boss').hidden || mondo > 1) && segnaposto(), k = c && !C.plan && !scelto && !imparaBase() && sitoOra();
   const q = l || s && (s.dice || s.m > 3) && s || k && doveE.set(k.x, k == shaft ? 2.6 : EDIFICI[k.kind].alto, k.z); if (e.hidden == !!q) e.hidden = !q; if (!q) return;
-  const W = innerWidth, A = innerHeight, m = q == s, bordo = !m ? 30 : coarse && W > A ? 165 : 60, alto = !m ? c ? 130 : 70 : A < 481 ? 142 : W < 701 ? 266 : 190, davanti = doveS.copy(q).applyMatrix4(cam.matrixWorldInverse).z < -.1, destra = doveS.x > 0; doveS.copy(q).project(cam); let x = (doveS.x + 1) / 2 * W, y = (1 - doveS.y) / 2 * A;
-  const lato = !davanti || x < bordo || x > W - bordo, sopra = !lato && y < (c ? 130 : 40), fondo = c ? OB.basso || A - 40 : A - 40; if (lato) { const o = m ? bordo : 76; x = destra ? W - o : o; y = m ? Math.max(alto, A * .46) : c ? clamp(y, alto, fondo) : A * .5 + 20; } else y = sopra ? m ? alto : c ? 170 : 110 : clamp(y - (k ? 26 : 0), alto, m ? Math.max(alto, A * .62) : fondo);
+  const W = innerWidth, A = innerHeight, m = q == s, bordo = !m ? 30 : coarse && W > A ? 165 : 60, alto = !m ? c ? OB.alto : 70 : A < 481 ? 142 : W < 701 ? 266 : 190, davanti = doveS.copy(q).applyMatrix4(cam.matrixWorldInverse).z < -.1, destra = doveS.x > 0; doveS.copy(q).project(cam); let x = (doveS.x + 1) / 2 * W, y = (1 - doveS.y) / 2 * A;
+  const lato = !davanti || x < bordo || x > W - bordo, sopra = !lato && y < (c ? OB.alto : 40), fondo = c ? OB.basso || A - 40 : A - 40; if (lato) { const o = m ? bordo : 76; x = destra ? W - o : o; y = m ? Math.max(alto, A * .46) : c ? clamp(y, alto, fondo) : A * .5 + 20; } else y = sopra ? m ? alto : c ? Math.max(alto, y + 70) : 110 : clamp(y - (k ? 26 : 0), alto, m ? Math.max(alto, A * .62) : fondo);
   if (m && !lato && Math.abs(x - W / 2) < 34 && y > A / 2 - 22 && y < A / 2 + 48) y = A / 2 - 22;
   e.classList.toggle('meta', m); e.classList.toggle('lato', lato); e.classList.toggle('destra', lato && destra); e.classList.toggle('sopra', sopra); e.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
   if (!m) return; const t = s.dice || `${Math.round(s.m)} m`; if (t != s.scritto) $('metri').textContent = s.scritto = t;

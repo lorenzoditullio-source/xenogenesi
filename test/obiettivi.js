@@ -112,6 +112,15 @@ module.exports = prova => [
     await p.evaluate(() => { sali(sites[0]); H.tuta = true; H.celle = 3; run(.1); scegli(null); C.tx = 0; C.tz = 16; }); assert.equal(await dove(), 'pozzo');
   }),
 
+  prova('obiettivi: il pulsante da premere ha un bordo che si vede davvero, e la freccia non finisce sotto la striscia', async p => {
+    /* quanti punti del bordo della casella sono corallo o chiari, letti dallo schermo */
+    const bordo = async i => { const b = await p.locator('#' + i).boundingBox(), png = (await p.screenshot({ clip: { x: b.x, y: b.y, width: b.width, height: b.height } })).toString('base64'); return p.evaluate(async png => { const m = new Image(); m.src = 'data:image/png;base64,' + png; await m.decode(); const c = Object.assign(document.createElement('canvas'), { width: m.width, height: m.height }), g = c.getContext('2d'); g.drawImage(m, 0, 0); let n = 0; for (let k = 1; k < 10; k++) { const [r, , b] = g.getImageData(m.width * k / 10 | 0, 1, 1, 1).data; if (r > 200 && r - b > 0) n++; } return n; }, png); };
+    await vaiA(p, 'colony'); await p.evaluate(() => { Object.assign(H, { relic: true, caldo: true, rampino: true }); C.ore = 0; C.tx = 0; C.tz = 2; run(.1); $('msg').hidden = true; sayT = 0; stepLand(0, time); hud(); draw(); hud(); draw(); });
+    const r = await p.evaluate(() => { const s = $('segno').getBoundingClientRect(), m = $('meta').getBoundingClientRect(); return { vede: !$('segno').hidden && !$('meta').hidden, sotto: s.top >= m.bottom || s.left > m.right || s.right < m.left, s: [s.left, s.top], m: [m.left, m.right, m.bottom] }; }); assert.ok(r.vede && r.sotto, JSON.stringify(r));
+    await p.evaluate(() => { C.ore = 900; sali(sites[0]); H.strappata = true; run(.2); hud(); }); assert.ok(await bordo('bIn') > 7, 'infermeria'); assert.equal(await bordo('bRa'), 0, 'il radar non è da premere');
+    await p.evaluate(() => { H.strappata = false; H.tuta = true; H.celle = 3; run(.2); hud(); }); assert.ok(await bordo('porbita') > 7, 'raggio orbitale');
+  }, true),
+
   prova('obiettivi: il salvataggio li ricorda, i vecchi salvataggi tengono ciò che avevano e una sconfitta non toglie niente', async p => {
     const r = await p.evaluate(() => {
       const dico = () => [H.caldo, H.corrente, H.strappata, H.tuta, PN.onda], o = { nuova: dico() }; Object.assign(H, { relic: true, caldo: true, rampino: true, corrente: true, strappata: true }); PN.onda = true; const s = JSON.parse(JSON.stringify(fotografa())); newGame(); o.pulita = dico(); ripristina(s); o.torna = dico(); o.luce = ANELLI[0].o.material == M.ice;

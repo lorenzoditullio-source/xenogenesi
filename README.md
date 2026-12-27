@@ -35,7 +35,26 @@ Si chiude con il pulsante Chiudi (al computer anche con G) e si riapre da Pausa,
 
 La partita si apre con quattro brevi pagine sopra scene vere del gioco: l'arrivo, lo sciame, il pozzo, la reliquia. Si sfogliano con i pulsanti, toccando la scena, con Invio o con le frecce; Esc le salta. Finché leggi il mondo resta fermo. Titoli e testi sono in cima a `js/storia.js`.
 
-Oltre alla strada principale la grotta ha tre zone da scoprire, in ordine: la cripta (la sua membrana si brucia con il raggio termico) custodisce il rampino; la galleria alta, dove si sale solo con il rampino, custodisce la tuta sigillata; il fondo acido, dove si arriva solo con la tuta, custodisce tre celle di energia. Sulla mappa un punto chiaro indica la prossima. Il rampino si usa guardando un anello azzurro e premendo E, il tasto destro o il pulsante Rampino. Non sono obbligatorie, ma aiutano contro la Matriarca.
+### Caverne e colonia, avanti e indietro
+
+Quello che trovi sotto fa crescere la colonia, quello che costruisci sopra apre la strada sotto:
+
+| Dove | Che cosa si fa | Che cosa apre |
+|---|---|---|
+| Caverne | attraversi il lago e prendi la reliquia, che è spenta | la nuova epoca |
+| Colonia | scegli la via: la reliquia si accende e il raggio brucia le membrane | la cripta |
+| Caverne | nella cripta trovi il rampino, la lega dei Primi e 100 cristalli | il Nucleo al livello 2 |
+| Colonia | il Nucleo al livello 2 dà corrente agli anelli del rampino, e accende il raggio orbitale | la galleria alta |
+| Caverne | nella galleria trovi una tuta strappata e un cristallo gelido | l'infermeria la ricuce, il Pilone |
+| Colonia | l'infermeria ricuce la tuta | il fondo del lago acido |
+| Caverne | nel fondo trovi tre celle di energia e il veleno | il Mortaio |
+| Colonia | punti il raggio orbitale sul pozzo e la grande membrana brucia | la Matriarca |
+
+Fuori dalla strada principale, le fibre della foresta servono per la Caserma al livello 3 e il sigillo della necropoli per il Nucleo al livello 3. Su Nivalis il radar al livello 2 fa accendere i fari in un attimo.
+
+La striscia in alto dice sempre la prossima cosa da fare e dove. Una freccia porta al punto giusto sotto terra; nella colonia indica l'edificio o fa pulsare il pulsante. Quando è ora di cambiare ambiente pulsa il pulsante rosso. Un pulsante ancora chiuso dice che cosa manca e dove trovarlo. Se mancano i cristalli la striscia propone che cosa fare intanto.
+
+Il rampino si usa guardando un anello acceso e premendo E, il tasto destro o il pulsante Rampino.
 
 Mira e movimento sono indipendenti. Al computer si corre con WASD e si mira con il mouse; sul telefono la leva sinistra muove, mentre con il pollice destro si tiene premuto Spara (o Salta, o Rampino) e si trascina per mirare. Si può mirare anche trascinando in qualunque punto libero dello schermo.
 
@@ -52,13 +71,13 @@ Ogni pulsante ha la foto di ciò che costruisce. L'anteprima è azzurra dove si 
 | Edificio | Cristalli | A che cosa serve |
 |---|---|---|
 | Nucleo | c'è dall'inizio | è il cuore: salendo regge più difese, si ripara e sblocca mortaio, pilone e poteri |
-| Caserma | c'è dall'inizio | addestra le truppe. Al livello 2 sblocca medico e camminatore |
+| Caserma | c'è dall'inizio | addestra le truppe. Al livello 2 sblocca medico e camminatore, per il 3 servono le fibre della foresta |
 | Estrattore | 75 | raccoglie cristalli, va messo accanto a quelli azzurri, al massimo tre per giacimento |
 | Torretta | 100 | spara da sola ai ragni dentro il suo cerchio |
 | Infermeria | 120 | cura le truppe vicine e ripara la colonia |
 | Radar | 120 | mostra quali ragni arrivano nella prossima ondata e la rallenta, dirada la tempesta, apre le spedizioni: una squadra fuori per ogni livello |
-| Mortaio | 150, Nucleo 2 | colpisce da lontano gruppi interi, ma non chi è vicino |
-| Pilone | 110, Nucleo 2 | gela il terreno e rallenta i ragni |
+| Mortaio | 150, Nucleo 2 e veleno | colpisce da lontano gruppi interi, ma non chi è vicino |
+| Pilone | 110, Nucleo 2 e cristallo gelido | gela il terreno e rallenta i ragni |
 | Bastione, Osservatorio, Germoglio | arrivano con la nuova epoca | uno per ogni via |
 
 | Truppa | Cristalli | A che cosa serve |
@@ -171,7 +190,7 @@ L'arma dei soldati va a quelli scelti e ai prossimi che addestri, quindi puoi av
 
 ### La Matriarca
 
-Si entra nella sua sala bruciando la membrana con il raggio termico, che si ottiene dalla reliquia. La corazza assorbe quasi tutto: conta soltanto l'occhio, che si apre quando urla e quando resta stordita. Ogni colpo in arrivo è annunciato da un segno luminoso a terra, quindi c'è sempre il tempo di spostarsi.
+Si entra nella sua sala puntando il raggio orbitale della colonia sul pozzo: scende e brucia la grande membrana. La corazza assorbe quasi tutto: conta soltanto l'occhio, che si apre quando urla e quando resta stordita. Ogni colpo in arrivo è annunciato da un segno luminoso a terra, quindi c'è sempre il tempo di spostarsi.
 
 | Fase | Mosse nuove | Come rispondere |
 |---|---|---|
@@ -222,7 +241,7 @@ Per farlo comparire:
 | `js/queen.js` | lo scontro con la Matriarca: mosse, fasi, segni a terra, morte. I numeri da regolare sono in cima |
 | `js/nivalis.js` | il secondo pianeta: canyon, freddo, bracieri, fari, Guardiano, finali |
 | `js/avventura.js` | messaggi di Varga, diario |
-| `js/obiettivi.js` | le tappe della storia, la striscia che dice che cosa fare, la freccia nella scena |
+| `js/obiettivi.js` | i materiali che legano caverne e colonia, le tappe della storia, la striscia che dice che cosa fare, la freccia nella scena |
 | `js/paesaggi.js` | l'arredo delle zone grandi, le casse, i luoghi del deserto |
 | `js/arsenale.js` | punti, armi e potenziamenti |
 | `js/colony.js` | la superficie: terreno, truppe, ondate, difese |
