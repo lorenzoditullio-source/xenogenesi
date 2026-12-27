@@ -13,7 +13,7 @@ function step(dt) {
   time += dt; U.uT.value = time; if (!fermo && (sayT -= dt) < 0) $('msg').hidden = true;
   if (fermo) { $('iris').style.opacity = fermo == 'titoli' ? stepTitoli(dt) : 0; post.fin.hurt.value = 0; return; }
   if (pagina >= 0) { $('iris').style.opacity = stepStoria(dt); post.fin.hurt.value = 0; return; }
-  if ($('epoch').hidden && !C.over && $('win').hidden) { stepVoce(dt); if (!Q.won || mondo > 1 && !PN.finita) stats.t += dt; if (view == 'cave') stepCave(dt, time); stepGuida(dt); stepLand(dt, time); stepCorpses(dt, time); stepPools(cave, dt); stepPools(land, dt); stepFx(cave, dt); stepFx(land, dt); }
+  if ($('epoch').hidden && !C.over && $('win').hidden) { stepVoce(dt); stepMusica(dt); if (!Q.won || mondo > 1 && !PN.finita) stats.t += dt; if (view == 'cave') stepCave(dt, time); stepGuida(dt); stepLand(dt, time); stepCorpses(dt, time); stepPools(cave, dt); stepPools(land, dt); stepFx(cave, dt); stepFx(land, dt); }
   shake = Math.max(0, shake - dt * 1.4); if (shake && !calm) { const k = Math.min(shake, 1) * (view == 'cave' ? .16 : .3); cam.position.x += (Math.random() - .5) * k; cam.position.y += (Math.random() - .5) * k; }
   post.fin.hurt.value = view == 'cave' ? clamp(H.hurt, 0, 1) * .9 + (H.hp < 2 ? .25 : 0) : 0; veil += ((H.down > 0 && H.down < .7 ? 1 : 0) - veil) * damp(H.down > 0 ? 9 : 4, dt); let dark = view == 'cave' && veil > .01 ? veil : 0;
   if (trans > 0) {   // sipario fra caverna e superficie
