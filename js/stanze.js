@@ -86,7 +86,7 @@ eye.corto = 1;
 
 /* ---------- oggetti, membrana, abitanti ---------- */
 const DONI = [
-  () => { H.rampino = true; C.ore += DOTE; say(`Hai il rampino, la lega dei Primi e ${DOTE} cristalli. Gli anelli del rampino sono spenti: porta la lega al Nucleo della colonia.`, 9); },
+  () => { H.rampino = true; incassa(DOTE); say(`Hai il rampino, la lega dei Primi e ${DOTE} cristalli. Gli anelli del rampino sono spenti: porta la lega al Nucleo della colonia.`, 9); },
   () => { H.strappata = true; say('Una tuta contro l’acido, ma è strappata: può ricucirla un’infermeria della colonia. Con lei c’è un cristallo gelido, per il Pilone.', 9); },
   () => { H.celle = 3; H.hp = massimo(); tanks(); say('Tre celle di energia in più: ora puoi reggere la Matriarca. Hai anche il veleno del lago: la colonia può costruire il Mortaio.', 9); },
   () => { H.spore = true; say('Spore vive: quando nessuno ti colpisce per un po’, l’energia torna da sola. Le fibre servono alla Caserma, per il livello 3.', 9); },
@@ -105,7 +105,7 @@ function stepStanze(dt, t) {
   if (mondo > 1) return;
   for (const q of STANZE) {
     if (q.pelle && q.aperta && q.porta < 1) { q.porta = Math.min(1, q.porta + dt * 1.4); mostraStanze(); }
-    if (q == H.q && !q.piena) popola(q); const o = q.dono; if (!o.g.visible) continue; o.g.rotation.y = t * .9; o.g.position.y = o.y + 1.3 + Math.sin(t * 2 + q.n) * .1;
+    if ((q == H.q || insieme() && q == AL.q) && !q.piena && grottaMia()) popola(q); const o = q.dono; if (!o.g.visible) continue; o.g.rotation.y = t * .9; o.g.position.y = o.y + 1.3 + Math.sin(t * 2 + q.n) * .1;
     if (Math.hypot(H.p.x - o.x, H.p.z - o.z) < 1.5 && Math.abs(H.p.y - o.y) < 1.2) { burst(cave, o.g.position, { n: 26, c: q.n == 1 ? COL.acid : COL.ice, k: 3, sp: 4, up: 4, size: .08, life: .9, g: 6 }); [523, 784, 1047].forEach((f, i) => setTimeout(() => tone(.7, .14, f, f, 'sine'), i * 130)); DONI[q.n](); mostraStanze(); salva(); }
   }
   if (sayT <= 0 && !H.q && Math.abs(H.p.z - STANZE[3].z0) < 5 && H.p.x > 4) tell('foresta', 'Da questa apertura arriva aria calda. Dietro c’è una caverna enorme.'); if (sayT <= 0 && !H.q && H.caldo && !STANZE[4].aperta && Math.abs(H.p.z - STANZE[4].z0) < 5 && H.p.x < -4) tell('necropoli', 'Questa membrana ora può bruciare.');

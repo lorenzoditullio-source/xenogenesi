@@ -23,7 +23,7 @@ function intreccia() {
 const trillo = () => [523, 784, 1047].forEach((f, i) => setTimeout(() => tone(.6, .12, f, f, 'sine'), i * 130));
 /* il raggio orbitale puntato sul pozzo arriva fino alla grande membrana, se la reliquia è accesa */
 function nelPozzo() {
-  if (mondo > 1 || H.open) return; if (!H.caldo) { if (view == 'colony') annuncia('Il raggio scende nel pozzo e si spegne nel lago: prima serve la reliquia accesa.', 6); return; }
+  if (mondo > 1 || H.open || !terraMia()) return; if (!H.caldo) { if (view == 'colony') annuncia('Il raggio scende nel pozzo e si spegne nel lago: prima serve la reliquia accesa.', 6); return; }
   H.open = .01; annuncia('Il raggio è sceso nel pozzo e la grande membrana brucia. La Matriarca ora sa che ci sei.', 8); salva();
 }
 

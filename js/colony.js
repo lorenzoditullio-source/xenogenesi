@@ -110,7 +110,8 @@ function rafforza(f) { const q = crew.map(u => u.hp / vitaMax(u)); f(); crew.for
 function recruit(x, z, tipo = 'fante') { if (typeof tipo != 'string') tipo = tipo ? 'camminatore' : 'fante'; const big = tipo == 'camminatore', g = makeUnit(tipo); land.add(g); const u = { g, tipo, x, z, vx: 0, vz: 0, tx: x, tz: z, hp: 0, big, arma: 'fucile', sel: false, cd: Math.random() * .4, va: null, tg: Math.random() * .4, face: null, out: V(x, 1.4, z), dead: 0, hit: 0 }; u.hp = vitaMax(u); g.A.hip = Math.PI; g.A.q.onStep = f => { if (big && !land.hidden) puffAt(land, f.a.x, .2, f.a.z, { c: land.dustC, size: .9, grow: 2, life: .6, o: .3, vy: .3 }); }; crew.push(u); if (tipo == 'fante' && AR.dota != 'fucile') arma(u, AR.dota); return u; }
 function firstCrew() { [[8, -11], [10, -12.5], [12, -11], [13.5, -9], [15, -11]].forEach(a => recruit(...a)); recruit(12, -7, true); crew.forEach(u => u.sel = true); }
 firstCrew();
-function wound(u, n) { u.hp -= n; u.hit = 1; if (u.hp > 0 || u.dead) return; u.dead = .001; stats.lost++; C.alarm = 4; if (view == 'cave') { VIA.persi++; VIA.coda.push(u.tipo); } u.side = Math.random() < .5 ? -1 : 1; u.sel = false; u.face = null; u.g.ring.visible = false; crew.splice(crew.indexOf(u), 1); lost.push(u); burst(land, { x: u.x, y: 1, z: u.z }, { n: 14, c: COL.coral, k: 2, sp: 4, up: 4, size: .08, life: .6 }); if (!land.hidden) noise(.4, .3, 600, 80, 1, 'lowpass'); }
+function wound(u, n) { if (!terraMia()) return; cadeU(u, n); }
+function cadeU(u, n) { u.hp -= n; u.hit = 1; if (u.hp > 0 || u.dead) return; u.dead = .001; if (terraMia()) grida({ e: 'soldato', i: u.id }); stats.lost++; C.alarm = 4; if (tuttiSotto()) { VIA.persi++; VIA.coda.push(u.tipo); } u.side = Math.random() < .5 ? -1 : 1; u.sel = false; u.face = null; u.g.ring.visible = false; crew.splice(crew.indexOf(u), 1); lost.push(u); burst(land, { x: u.x, y: 1, z: u.z }, { n: 14, c: COL.coral, k: 2, sp: 4, up: 4, size: .08, life: .6 }); if (!land.hidden) noise(.4, .3, 600, 80, 1, 'lowpass'); }
 /* un soldato esce dalla caserma e raggiunge gli altri */
 function arruola(k) {
   const n = crew.length, mx = crew.reduce((s, u) => s + u.tx, 0) / n, mz = crew.reduce((s, u) => s + u.tz, 0) / n, u = recruit(-11 + Math.random() * 2, 9.5, k); C.ore -= TRUPPE[k].costo;
@@ -118,7 +119,7 @@ function arruola(k) {
 }
 /* mentre esplori, la caserma rimpiazza da sola chi cade, finché bastano i cristalli. Al ritorno un messaggio racconta che cosa è successo */
 const VIA = { ogni: 5, t: 0, coda: [], onde: 0, persi: 0, nati: 0 }, parti = () => { VIA.coda.length = VIA.onde = VIA.persi = VIA.nati = 0; };
-function rimpiazza(dt) { if (view != 'cave' || !VIA.coda.length || (VIA.t -= dt) > 0) return; VIA.t = VIA.ogni; const k = bloccato(VIA.coda[0]) ? 'fante' : VIA.coda[0]; if (C.ore < TRUPPE[k].costo || bloccato(k)) return; VIA.coda.shift(); VIA.nati++; arruola(k); }
+function rimpiazza(dt) { if (!terraMia() || !tuttiSotto() || !VIA.coda.length || (VIA.t -= dt) > 0) return; VIA.t = VIA.ogni; const k = bloccato(VIA.coda[0]) ? 'fante' : VIA.coda[0]; if (C.ore < TRUPPE[k].costo || bloccato(k)) return; VIA.coda.shift(); VIA.nati++; arruola(k); }
 const resoconto = () => { const { onde: o, persi: p, nati: n } = VIA, c = (n, uno, piu) => n == 1 ? uno : `${n} ${piu}`; return o ? `Mentre eri via: ${c(o, 'un’ondata respinta', 'ondate respinte')}${p ? `, ${c(p, 'un soldato caduto', 'soldati caduti')}${n ? ` e ${c(n, 'uno rimpiazzato', 'rimpiazzati')}` : ''}` : ''}.` : ''; };
 /* un colpo di un fante, secondo l'arma che ha */
 function spara(u, f, W) {
@@ -175,7 +176,7 @@ const vigore = k => 1 + clamp(C.v - CRESCE.dopo, 0, CRESCE.fino) * CRESCE[k];
 /* quanto rallenta un ragno per colpa dei piloni: 1 vuol dire per niente */
 function gelato(f) { let k = 1; for (const s of sites) if (s.kind == 'gelo' && s.k >= 1 && Math.hypot(s.x - f.x, s.z - f.z) < val(s, 'portata')) k = Math.min(k, 1 - val(s, 'lento') / 100); return k; }
 /* danno alla colonia: lo ferma lo scudo, lo riduce il livello del Nucleo */
-const colpita = n => { C.alarm = 4; if (PO.attivo > 0 || Q.won) return; C.hp -= n * (1 - val(sites[0], 'danni') / 100) * (ha('placca') ? .75 : 1); if (C.hp <= 0) fall(); };
+const colpita = n => { if (!terraMia()) return; C.alarm = 4; if (PO.attivo > 0 || Q.won) return; C.hp -= n * (1 - val(sites[0], 'danni') / 100) * (ha('placca') ? .75 : 1); if (C.hp <= 0) fall(); };
 /* ogni cinque ondate, dalla decima, arriva anche un Titano */
 const titani = n => n > 9 && n % 5 == 0;
 /* composizione dell'ondata n */
@@ -183,7 +184,10 @@ const swarm = n => { const l = [], tot = 4 + Math.min(20, n + Math.max(0, n - 6)
 function rise(kind, x, z, y, yaw) { const f = spawnSpider(land, kind, x, y ?? floorL(x, z), z, yaw ?? Math.random() * 6, floorL); f.vita = f.hp *= TOUGH * vigore('vita'); f.eye = V(0, 0, 0); f.orbit = Math.random() < .5 ? -1 : 1; foes.push(f); return f; }
 function wave(list, x = nest.x, z = nest.z) { for (const k of list) if (foes.length < 28) rise(k, x + Math.random() * 7 - 3.5, z + Math.random() * 7 - 3.5); }
 function damage(f, n, dx = 0, dz = 0) {
-  if (f.covo) return ferisciCovo(f, n); if (f.dead) return; f.hp -= n / liv().resistenza; const d = Math.hypot(dx, dz) || 1; flinch(f, dx / d, dz / d, .5 / Math.sqrt(f.S)); if (f.hp > 0) return;
+  if (f.covo) return ferisciCovo(f, n); if (f.dead) return; const d = Math.hypot(dx, dz) || 1; flinch(f, dx / d, dz / d, .5 / Math.sqrt(f.S)); if (!terraMia()) return; f.hp -= n / liv().resistenza; if (f.hp <= 0) cadeF(f);
+}
+function cadeF(f) {
+  if (terraMia()) grida({ e: 'nemico', i: f.id });
   foes.splice(foes.indexOf(f), 1); stats.kills++; premiale(f); if (f.kind == 'titano') { AR.titani++; if (view == 'colony') say('Titano abbattuto: fra le sue placche c’era un’ambra dei Primi.', 5); } f.surf0 = floorL; killSpider(f, view == 'colony' ? .3 * (.3 + near01(f)) : 0); burst(land, { x: f.x, y: f.y + f.h, z: f.z }, { n: f.s.leggero ? 6 : 14, c: f.s.pozza ? 0x8fc41a : 0x7a1018, sp: 4 * Math.sqrt(f.S), up: 5, size: .1 * Math.sqrt(f.S), life: .7 });
 }
 function stepFoe(f, dt, t) {
@@ -200,7 +204,7 @@ function stepFoe(f, dt, t) {
     if (f.act == 'colpo' && f.at > BITE.up + .05 && !f.done) { f.done = true; if (d < reach + .4) { const n = s.morso * vigore('morso') * (ha('feromone') ? .75 : 1); if (g.g?.ring) wound(g, n); else { colpita(n * .35 * liv().danni); if (!land.hidden) burst(land, { x: f.x + ux * f.S * 1.8, y: 1.2, z: f.z + uz * f.S * 1.8 }, { n: 5, c: 0xffc070, k: 2, sp: 3, up: 3, size: .05, life: .4 }); } } }
     for (const o of foes) if (o != f && !o.air) push(f, o.x, o.z, (f.S + o.S) * .95); for (const b of sites) push(f, b.x, b.z, b.r + f.S * .7); push(f, shaft.x, shaft.z, 2.6); for (const b of ROCCE) scansa(f, b, f.S * .7);
   }
-  if (s.figli) stepBrood(f, dt, kidsL(f), CROWD - foes.length, (k, x, y, z, a) => rise(k, x, z, y, a)); animSpider(f, dt, t);
+  if (s.figli && terraMia()) stepBrood(f, dt, kidsL(f), CROWD - foes.length, (k, x, y, z, a) => rise(k, x, z, y, a)); animSpider(f, dt, t);
 }
 
 /* ---------- difese: girano, puntano, rinculano ---------- */
@@ -230,9 +234,10 @@ function stepBombe(dt) {
 const rendita = () => { let n = 0, k = 0; for (const s of sites) if (s.k >= 1) { if (s.kind == 'extractor') n += val(s, 'resa'); else if (s.kind == 'scientifica') k = val(s, 'resaPiu'); } return n * (1 + k / 100) * (ha('reattore') ? 1.15 : 1); }, ritardo = () => { for (const s of sites) if (s.kind == 'radar' && s.k >= 1) return val(s, 'ritardo'); return 0; };
 const SOTTO = .55;                                                                                // mentre esplori sotto terra le ondate arrivano più lentamente
 function stepLand(dt, t) {
-  C.ore += rendita() * dt; C.wave -= dt * (view == 'cave' ? SOTTO : 1) * (1 - ritardo() / 100); C.alarm = Math.max(0, C.alarm - dt); stepPoteri(dt, t); stepBombe(dt); stepStrade(dt); stepObiettivi(dt); stepMissioni(dt); stepSpedizioni(dt, t); rimpiazza(dt); if (ha('fiore')) for (const u of crew) u.hp = Math.min(vitaMax(u), u.hp + .2 * dt);
+  if (!terraMia() && !AL.qui) dt = 0;   // il capo non c'è: la colonia lo aspetta
+  C.ore += rendita() * dt; C.wave -= dt * (tuttiSotto() ? SOTTO : 1) * (1 - ritardo() / 100); C.alarm = Math.max(0, C.alarm - dt); stepPoteri(dt, t); stepBombe(dt); stepStrade(dt); stepObiettivi(dt); stepMissioni(dt); stepSpedizioni(dt, t); rimpiazza(dt); if (ha('fiore')) for (const u of crew) u.hp = Math.min(vitaMax(u), u.hp + .2 * dt);
   if (Q.won) { C.wave = Infinity; if (foes.length && Math.random() < dt * 9) damage(foes[0], 1e9); nest.maw.material.emissiveIntensity = Math.max(.02, nest.maw.material.emissiveIntensity - dt * .5); }   // morta la Matriarca lo sciame si spegne
-  if (!RI.foto || C.wave < 0) ricorda(); if (C.wave < 0) { C.wave = 30 * liv().attesa; C.n++; C.v += view == 'cave' ? CRESCE.sotto : 1; VIA.onde++; stats.waves++; const l = swarm(C.n).filter((_, i) => !Q.on || i % 2 == 0);   /* mentre combatte, la Matriarca tiene con sé metà dello sciame */ if (view == 'colony') { const t = titani(C.n); say(t ? 'Un Titano esce dal nido.' : C.n % 3 ? 'Lo sciame esce dal nido.' : C.n < 8 ? 'Un Colosso esce dal nido.' : 'I Colossi escono dal nido.'); shriek(t ? 1 : .7, t ? .3 : C.n % 3 ? 1 : .5); } wave(dirotta(l, C.n)); }
+  if (!terraMia()) C.wave = Math.max(0, C.wave); else if (!RI.foto || C.wave < 0) ricorda(); if (C.wave < 0) { C.wave = 30 * liv().attesa; C.n++; C.v += tuttiSotto() ? CRESCE.sotto : 1; VIA.onde++; stats.waves++; const l = swarm(C.n).filter((_, i) => !Q.on || i % 2 == 0);   /* mentre combatte, la Matriarca tiene con sé metà dello sciame */ if (view == 'colony') { const t = titani(C.n); say(t ? 'Un Titano esce dal nido.' : C.n % 3 ? 'Lo sciame esce dal nido.' : C.n < 8 ? 'Un Colosso esce dal nido.' : 'I Colossi escono dal nido.'); shriek(t ? 1 : .7, t ? .3 : C.n % 3 ? 1 : .5); } wave(dirotta(l, C.n)); grida({ e: 'onda', n: C.n }); }
   if (view == 'colony') { const pan = 24 * dt; C.tx = clamp(C.tx + ((keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0)) * pan, 4 - CAMPO, CAMPO - 4); C.tz = clamp(C.tz + ((keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0)) * pan, 4 - CAMPO, CAMPO - 4); land.ear.x = C.tx; land.ear.z = C.tz; }
   { const x = Math.round((C.tx - 8) / 8) * 8, z = Math.round((C.tz + 5) / 8) * 8; if (sun.target.position.x != x || sun.target.position.z != z) { sun.target.position.set(x, 0, z); sun.position.set(x - 40, 27, z + 16); } }   // le ombre seguono la vista
   for (const s of sites) {
@@ -243,6 +248,7 @@ function stepLand(dt, t) {
   stepLuoghi(dt, t); stepCovi(dt, t); stepTempesta(dt, t); for (const u of [...crew]) stepUnit(u, dt, t); for (const f of [...foes]) if (!f.dead) stepFoe(f, dt, t);
   for (let i = lost.length; i--;) { const u = lost[i]; u.dead += dt; u.vx = u.vz = 0; if (!land.hidden) animUnit(u, dt, t, floorL); if (u.dead > 3.4) { land.remove(u.g); u.g.skeleton.dispose(); u.g.material.dispose(); lost.splice(i, 1); } }
   if (!land.hidden) stepBarre(); for (const b of beams) if (b.o.visible && (b.t -= dt) < 0) b.o.visible = false; wind.position.set(C.tx + (t * 5) % 30 - 15, 0, C.tz); haze.forEach((o, i) => { const p = o.position; p.x += dt * (1.2 + i % 3 * .5); if (p.x > C.tx + 55) p.x -= 110; else if (p.x < C.tx - 56) p.x += 110; if (p.z > C.tz + 45) p.z -= 90; else if (p.z < C.tz - 46) p.z += 90; });
+  if (!terraMia()) correggi(dt);
   if (view == 'colony') { cam.position.set(C.tx, C.d * .74, C.tz + C.d * .7); cam.lookAt(C.tx, 0, C.tz); }
 }
 /* la superficie torna come all'inizio */

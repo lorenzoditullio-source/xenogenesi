@@ -45,7 +45,7 @@ function arma(u, k) {
   const [f, y, z] = { fiamme: [G.cyl(.085, .05, .3, 10), 1.24, -.98], precisione: [G.cyl(.02, .028, .75, 8), 1.24, -1.25], razzi: [G.cyl(.11, .11, .95, 12), 1.55, -.2] }[k], x = k == 'razzi' ? .3 : .17, o = g.pezzo = new T.Mesh(f, k == 'razzi' ? M.cobalt : M.dark); o.rotation.x = -Math.PI / 2; o.position.set(x - u.g.A.u.arm[0], y - u.g.A.u.arm[1], z - u.g.A.u.arm[2]); o.castShadow = !coarse; g.B.arma.add(o);
 }
 /* la ricevono i fanti scelti, o tutti se non ce n'è uno scelto; i prossimi nascono già così */
-function assegna(k) { if (!AR.loro.includes(k)) return; AR.dota = k; const f = crew.filter(u => u.tipo == 'fante'), s = f.filter(u => u.sel); for (const u of s.length ? s : f) arma(u, k); }
+function assegna(k) { if (!AR.loro.includes(k)) return; AR.dota = k; const f = crew.filter(u => u.tipo == 'fante'), s = f.filter(u => u.sel); for (const u of s.length ? s : f) arma(u, k); if (!terraMia()) comanda('dota', k, (s.length ? s : f).map(u => u.id)); }
 
 /* compra ciò che manca, oppure usa ciò che c'è. Vero se è cambiato qualcosa */
 function scegliArma(di, k) {

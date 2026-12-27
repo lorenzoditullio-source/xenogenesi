@@ -48,7 +48,7 @@ const FRAMMENTO = { ore: 25, r: 2.4 }, FRAMMENTI = (() => {
 const frO = new T.Object3D();
 function stepFrammenti(dt, t) {
   for (let i = 0; i < FRAMMENTI.length; i++) {
-    const f = FRAMMENTI[i]; if (!f.preso) for (const u of crew) if (Math.hypot(u.x - f.x, u.z - f.z) < FRAMMENTO.r) { f.preso = true; C.ore += FRAMMENTO.ore; if (view == 'colony') { say(`Un frammento caduto dal cielo: ${FRAMMENTO.ore} cristalli.`, 3); tone(.35, .1, 780, 1240, 'triangle'); burst(land, { x: f.x, y: 1.2, z: f.z }, { n: 16, c: COL.ice, k: 3, sp: 5, up: 5, size: .08, life: .7 }); } break; }
+    const f = FRAMMENTI[i]; if (!f.preso && terraMia()) for (const u of crew) if (Math.hypot(u.x - f.x, u.z - f.z) < FRAMMENTO.r) { f.preso = true; C.ore += FRAMMENTO.ore; if (view == 'colony') { say(`Un frammento caduto dal cielo: ${FRAMMENTO.ore} cristalli.`, 3); tone(.35, .1, 780, 1240, 'triangle'); burst(land, { x: f.x, y: 1.2, z: f.z }, { n: 16, c: COL.ice, k: 3, sp: 5, up: 5, size: .08, life: .7 }); } break; }
     if (land.hidden) continue; frO.position.set(f.x, floorL(f.x, f.z) + 1.1 + Math.sin(t * 1.7 + i) * .18, f.z); frO.rotation.set(0, t * 1.1 + i, .3); frO.scale.set(f.preso ? 0 : 1, f.preso ? 0 : 1.7, f.preso ? 0 : 1); frO.updateMatrix(); frammentiM.setMatrixAt(i, frO.matrix);
   }
   if (!land.hidden) frammentiM.instanceMatrix.needsUpdate = true;

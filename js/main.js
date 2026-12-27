@@ -10,10 +10,10 @@ addEventListener('resize', resize); addEventListener('orientationchange', () => 
 
 /* un passo del mondo */
 function step(dt) {
-  time += dt; U.uT.value = time; if (AG.pronta) stepAggiorna(dt); if (!fermo && (sayT -= dt) < 0) $('msg').hidden = true;
-  if (fermo) { $('iris').style.opacity = fermo == 'titoli' ? stepTitoli(dt) : 0; post.fin.hurt.value = 0; return; }
+  time += dt; U.uT.value = time; if (DU.on || DU.invito) stepDue(dt); if (AG.pronta) stepAggiorna(dt); if (!fermo && (sayT -= dt) < 0) $('msg').hidden = true;
+  if (fermo && !(DU.on && fermo != 'titoli')) { $('iris').style.opacity = fermo == 'titoli' ? stepTitoli(dt) : 0; post.fin.hurt.value = 0; return; }
   if (pagina >= 0) { $('iris').style.opacity = stepStoria(dt); post.fin.hurt.value = 0; return; }
-  if ($('epoch').hidden && !C.over && $('win').hidden) { stepVoce(dt); stepMusica(dt); if (!Q.won || mondo > 1 && !PN.finita) stats.t += dt; if (view == 'cave') stepCave(dt, time); stepGuida(dt); stepLand(dt, time); stepCorpses(dt, time); stepPools(cave, dt); stepPools(land, dt); stepFx(cave, dt); stepFx(land, dt); }
+  if (!C.over && (DU.on || $('epoch').hidden && $('win').hidden)) { stepVoce(dt); stepMusica(dt); if (!Q.won || mondo > 1 && !PN.finita) stats.t += dt; if (view == 'cave') stepCave(dt, time); stepGuida(dt); stepLand(dt, time); stepCorpses(dt, time); stepPools(cave, dt); stepPools(land, dt); stepFx(cave, dt); stepFx(land, dt); }
   shake = Math.max(0, shake - dt * 1.4); if (shake && !calm) { const k = Math.min(shake, 1) * (view == 'cave' ? .16 : .3); cam.position.x += (Math.random() - .5) * k; cam.position.y += (Math.random() - .5) * k; }
   post.fin.hurt.value = view == 'cave' ? clamp(H.hurt, 0, 1) * .9 + (H.hp < 2 ? .25 : 0) : 0; veil += ((H.down > 0 && H.down < .7 ? 1 : 0) - veil) * damp(H.down > 0 ? 9 : 4, dt); let dark = view == 'cave' && veil > .01 ? veil : 0;
   if (trans > 0) {   // sipario fra caverna e superficie
@@ -23,6 +23,7 @@ function step(dt) {
   $('iris').style.opacity = dark; if ((salvaT -= dt) < 0) salva();
 }
 function draw() {
+  if (DU.on) mostraAltra();
   post.render(view == 'cave' ? cave : land, cam); segnala();
   if (view == 'colony') tags.forEach((p, i) => { const [x, y] = scr(...p); const e = $('tags').children[i], via = p[3]?.() || y < 100 || y > innerHeight || x < -80 || x > innerWidth + 80 || p[2] > C.tz + C.d * .7; e.hidden = via; if (!via) e.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`; });
   if (ticks++ % 6 == 0) { mini(); hud(); }

@@ -26,8 +26,8 @@ const MI = { fatte: new Set(), t: 0 }, missione = tranne => Q.won && mondo == 1 
 const premioDi = m => [m.ore && `${m.ore} cristalli`, m.punti && `${m.punti} punti`].filter(Boolean).join(' e ');
 /* si controlla due volte al secondo, anche mentre sei nelle caverne; quelle già a posto passano da sole */
 function stepMissioni(dt) {
-  if (passo < PASSI.length || OB.zitto > 0 || (MI.t -= dt) > 0) return; MI.t = .5; const m = missione(); if (!m || !m.fatto()) return;
-  MI.fatte.add(m.id); C.ore += m.ore || 0; if (m.punti) guadagna(m.punti, true); if (view != 'colony') return; say(`Missione compiuta: ${premioDi(m)}.${MI.fatte.size == MISSIONI.length ? ' Le hai finite tutte.' : ''}`, 5); [523, 659, 880].forEach((f, k) => setTimeout(() => tone(.35, .1, f, f, 'triangle'), k * 110));
+  if (!terraMia() || passo < PASSI.length || OB.zitto > 0 || (MI.t -= dt) > 0) return; MI.t = .5; const m = missione(); if (!m || !m.fatto()) return;
+  MI.fatte.add(m.id); C.ore += m.ore || 0; if (m.punti) premia(m.punti); if (view != 'colony') return; say(`Missione compiuta: ${premioDi(m)}.${MI.fatte.size == MISSIONI.length ? ' Le hai finite tutte.' : ''}`, 5); [523, 659, 880].forEach((f, k) => setTimeout(() => tone(.35, .1, f, f, 'triangle'), k * 110));
 }
 /* la 0.15 salvava solo quante ne erano state fatte, in quest'ordine */
 const PRIMA = ['torretta', 'infermeria', 'segnale', 'radar', 'nucleo2', 'raggio', 'medico', 'mortaio', 'rendita', 'camminatori', 'segnali', 'nucleo3'];

@@ -29,7 +29,7 @@ function stepAvventura(dt, t) {
   MESSAGGI.forEach((m, i) => {
     const si = m.g.visible = nota(m, i); if (!si) return; m.g.rotation.y = t * .8; m.g.position.y = floorH(m.x, m.z) + .8 + Math.sin(t * 1.7 + i) * .08;
     if (H.down > 0 || Math.hypot(H.p.x - m.x, H.p.z - m.z) > 1.5 || Math.abs(H.p.y - m.g.position.y) > 2) return;
-    AV.note.add(i); m.g.visible = false; guadagna(PREMIO_NOTA, true); [880, 660, 990].forEach((f, k) => setTimeout(() => tone(.16, .1, f, f, 'square'), k * 110)); noise(.7, .12, 2600, 1800, 4); burst(cave, m.g.position, { n: 14, c: COL.ice, k: 3, sp: 3, up: 3, size: .05, life: .6, g: 5 });
+    AV.note.add(i); m.g.visible = false; premia(PREMIO_NOTA); [880, 660, 990].forEach((f, k) => setTimeout(() => tone(.16, .1, f, f, 'square'), k * 110)); noise(.7, .12, 2600, 1800, 4); burst(cave, m.g.position, { n: 14, c: COL.ice, k: 3, sp: 3, up: 3, size: .05, life: .6, g: 5 });
     parla(`${m.titolo.startsWith('Renzi') ? '' : 'Varga, '}${m.titolo.startsWith('Renzi') ? m.titolo : m.titolo.toLowerCase()}`, m.testo); scriviDiario(); salva();
   });
 }
