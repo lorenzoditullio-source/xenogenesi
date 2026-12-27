@@ -10,7 +10,7 @@ addEventListener('resize', resize); addEventListener('orientationchange', () => 
 
 /* un passo del mondo */
 function step(dt) {
-  time += dt; U.uT.value = time; if (!fermo && (sayT -= dt) < 0) $('msg').hidden = true;
+  time += dt; U.uT.value = time; if (AG.pronta) stepAggiorna(dt); if (!fermo && (sayT -= dt) < 0) $('msg').hidden = true;
   if (fermo) { $('iris').style.opacity = fermo == 'titoli' ? stepTitoli(dt) : 0; post.fin.hurt.value = 0; return; }
   if (pagina >= 0) { $('iris').style.opacity = stepStoria(dt); post.fin.hurt.value = 0; return; }
   if ($('epoch').hidden && !C.over && $('win').hidden) { stepVoce(dt); stepMusica(dt); if (!Q.won || mondo > 1 && !PN.finita) stats.t += dt; if (view == 'cave') stepCave(dt, time); stepGuida(dt); stepLand(dt, time); stepCorpses(dt, time); stepPools(cave, dt); stepPools(land, dt); stepFx(cave, dt); stepFx(land, dt); }

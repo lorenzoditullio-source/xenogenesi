@@ -4,8 +4,8 @@
   const dentro = window.top != window || !!window.claude, b = document.getElementById('installa'), i = document.getElementById('istruzioni'), gia = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone;
   const sicuro = location.protocol == 'https:' || location.protocol == 'http:' && isSecureContext;
   if (sicuro && !dentro && navigator.serviceWorker) {
-    /* arriva una versione nuova: se si è ancora alla prima pagina della storia si ricarica subito, altrimenti si vedrà alla prossima apertura */
-    const vecchia = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (vecchia && (!window.__x || pagina == 0 || fermo == 'ripresa')) location.reload(); });
+    /* arriva una versione nuova: se il gioco si sta ancora caricando si riparte subito, altrimenti sceglie js/aggiorna.js il momento */
+    let vecchia = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!vecchia) { vecchia = true; return; } if (window.__x) stepAggiorna(0); else location.reload(); });
     addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
     if (!gia) {
       let invito = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); invito = e; b.hidden = false; }); addEventListener('appinstalled', () => { b.hidden = i.hidden = true; });

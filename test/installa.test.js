@@ -38,6 +38,26 @@ test('una versione nuova arriva da sola', { timeout: 90000 }, async t => {
   const q = await c.newPage(); await q.goto(url); await q.waitForFunction(() => document.getElementById('titolo')?.textContent == 'Titolo nuovo', null, { timeout: 40000 }); assert.equal(await q.evaluate(async () => (await caches.keys()).length), 1, 'restano copie vecchie'); await p.close();
 });
 
+const nuova = (f, b) => f == 'sw.js' ? String(b).replace(/IMPRONTA = '\w+'/, "IMPRONTA = 'nuova'") : f == 'js/storia.js' ? String(b).replace('Un viaggio di sola andata', 'Titolo nuovo') : b, passa = (p, s) => p.evaluate(s => { for (let i = 0; i < s * 60; i++) __x.step(1 / 60); }, s), ricaricata = p => p.waitForFunction(() => window.__x && document.getElementById('load').hidden && !window.vecchio, null, { timeout: 40000 });
+/* una partita già cominciata, con la versione nuova che arriva mentre si gioca */
+async function inPartita(t) {
+  const x = await sito(t), { p } = x; await salvato(p); await p.evaluate(() => { window.vecchio = true; chiudiStoria(); for (const b of bugs) if (b.st != 'agguato') b.st = 'terra'; bugs.length = foes.length = 0; C.wave = 1e9; C.ore = 777; }); await passa(p, 1); x.stato.cambia = nuova; return x;
+}
+const arriva = p => p.evaluate(() => { AG.ultimo = 0; Object.defineProperty(document, 'hidden', { value: false, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }).then(() => p.waitForFunction(() => AG.pronta, null, { timeout: 40000 }));
+
+test('mentre si gioca la versione nuova entra da sola appena non c’è pericolo, e la partita resta', { timeout: 90000 }, async t => {
+  const { p, errori } = await inPartita(t); await arriva(p); await p.evaluate(() => { rise('straziatore', 8, 0); foes[0].hp = 1e9; setView('colony'); H.hurt = 0; }); await passa(p, 2); assert.equal(await p.evaluate(() => window.vecchio && AG.conto), 0, 'mai durante uno scontro');
+  await p.evaluate(() => { foes.length = 0; C.ore = 777; }); await passa(p, 1); assert.match(await p.textContent('#msg'), /[Vv]ersione nuova/); assert.ok(await p.evaluate(() => window.vecchio)); await passa(p, 6).catch(() => { }); await ricaricata(p);
+  assert.match(await p.textContent('#dove'), /aggiornato/); assert.ok(await p.evaluate(() => fermo == 'ripresa' && C.ore >= 777 && C.ore < 900), 'la partita di prima'); assert.ok(await p.evaluate(() => fetch('js/storia.js').then(r => r.text()).then(s => s.includes('Titolo nuovo')))); assert.deepEqual(errori, []);
+});
+
+test('la versione nuova entra subito se il gioco è in pausa, mai durante la sfida a ondate', { timeout: 90000 }, async t => {
+  const { p } = await inPartita(t); await p.evaluate(() => { Q.won = true; apriSfida(); }); await arriva(p); await passa(p, .5); await p.evaluate(() => pausa()); await passa(p, 1); assert.ok(await p.evaluate(() => window.vecchio && SF.on), 'la sfida non si interrompe');
+  await p.evaluate(() => { continua(); chiudiSfida(); if (fermo) fermo = ''; for (const i of ['classifica', 'menu']) $(i).hidden = true; pausa(); }); await passa(p, .1).catch(() => { }); await ricaricata(p); assert.equal(await p.evaluate(() => fermo), 'ripresa');
+});
+
+test('la versione scritta nella pausa è quella del progetto', () => { assert.ok(fs.readFileSync(path.join(root, 'js/aggiorna.js'), 'utf8').includes(`VERSIONE = '${require('../package.json').version}'`)); });
+
 test('il pulsante Installa compare solo quando serve', { timeout: 90000 }, async t => {
   const { p } = await sito(t); const visibile = () => p.locator('#installa').isVisible(); assert.equal(await visibile(), false);
   await p.evaluate(() => { const e = new Event('beforeinstallprompt', { cancelable: true }); window.chiesto = 0; e.prompt = () => { chiesto++; return Promise.resolve({ outcome: 'accepted' }); }; e.userChoice = Promise.resolve({ outcome: 'accepted' }); dispatchEvent(e); });
