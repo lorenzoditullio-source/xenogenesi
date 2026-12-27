@@ -80,7 +80,7 @@ async function apri(browser, t, telefono = false, storia = false) {
   ctx.setDefaultNavigationTimeout(60000); const p = await ctx.newPage(), errori = [];
   p.on('pageerror', e => errori.push(e.message)); p.on('console', m => { if (m.type() == 'error' && !/net::|Failed to load/.test(m.text())) errori.push(m.text()); });
   await p.route('**/three.min.js', r => r.fulfill({ path: path.join(root, 'node_modules/three/build/three.min.js'), contentType: 'text/javascript' }));
-  await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+  await p.route(/fonts\.(googleapis|gstatic)\.com|\.workers\.dev/, r => r.abort());   // le prove non toccano mai la classifica vera
   await p.addInitScript(() => { window.__manual = true; });
   await p.goto(pathToFileURL(path.join(root, 'index.html')).href); await p.waitForFunction(() => window.__x && document.getElementById('load').hidden);
   if (!storia) await p.evaluate(() => { chiudiStoria(); finisciGuida(); });   // le altre prove cominciano dalla partita, senza lezioni

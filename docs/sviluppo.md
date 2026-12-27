@@ -43,6 +43,7 @@ In superficie: una seconda risorsa ricavata dai ragni abbattuti, tecnologie da s
 - Guida ai primi passi nella grotta, un comando alla volta (costruita, in `js/guida.js`).
 - Sfida a ondate dopo il finale, con risultato da mandare agli amici (costruita, in `js/sfida.js`).
 - Musica che cresce col pericolo (costruita, in `js/musica.js`).
+- Classifica di tutti i telefoni (costruita, in `js/comune.js` e `servizio/`).
 - Nome del giocatore e classifica sul dispositivo (costruiti, in `js/classifica.js`).
 - Messaggi di Varga in uno spazio loro (costruiti, in `js/voce.js`).
 - Meno strada a vuoto (costruito, in `js/ritmo.js`).

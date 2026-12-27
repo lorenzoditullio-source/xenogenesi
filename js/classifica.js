@@ -1,4 +1,4 @@
-// Il nome di chi gioca, il punteggio della partita e la classifica dei migliori. Tutto resta su questo dispositivo
+// Il nome di chi gioca, il punteggio della partita e la classifica dei migliori. Per la classifica di tutti vedi js/comune.js
 
 /* quanto vale ogni cosa. Ragni e ondate hanno un massimo: chi resta a lungo a combattere non supera chi finisce la storia */
 const VALE = { ragno: 10, ragni: 400, ondata: 100, ondate: 20, tesoro: 200, messaggio: 50, missione: 50, matriarca: 1500, guardiano: 2000, finale: 1500, svelto: 2400, caduta: 150 };   // svelto: secondi entro cui finire la storia per avere un premio, un punto per ogni secondo risparmiato
@@ -37,13 +37,14 @@ let daDove = null, quale = 'righe';
 function scriviAlbo() {
   const mia = quale == 'righe' ? GARA.id : SF.esito?.id, e = quale == 'sfida' && SF.esito; for (const b of $('qualeAlbo').children) b.setAttribute('aria-pressed', b.dataset.v == quale); $('qualeAlbo').hidden = !albo.sfida.length && !Q.won; $('finitaSf').hidden = !e;
   if (e) $('comeSf').textContent = `Hai resistito fino all’ondata ${e.n}: ${migliaia(e.punti)} punti${e.posto ? `, ${e.posto}° posto` : ''}.`; $('vuota').textContent = quale == 'sfida' ? 'Ancora nessuna sfida. La trovi nel menu di pausa, dopo aver battuto la Matriarca.' : 'Ancora nessun punteggio: abbatti i primi ragni e la tua partita comparirà qui.';
-  $('posti').replaceChildren(...albo[quale].map(r => { const l = document.createElement('li'), n = document.createElement('b'), d = document.createElement('small'), p = document.createElement('strong'), s = document.createElement('span'); n.textContent = chiE(r); d.textContent = `${r.esito}, ${r.liv}${r.id == mia ? quale == 'sfida' ? ' (adesso)' : ' (questa partita)' : ''}`; p.textContent = migliaia(r.punti); s.append(n, d); l.append(s, p); l.classList.toggle('mia', r.id == mia); return l; }));
-  $('vuota').hidden = albo[quale].length > 0;
+  const lista = CO.tutti ? CO.liste[quale]?.righe || [] : albo[quale], sua = r => CO.tutti ? r.mia : r.id == mia;
+  $('posti').replaceChildren(...lista.map(r => { const l = document.createElement('li'), n = document.createElement('b'), d = document.createElement('small'), p = document.createElement('strong'), s = document.createElement('span'); n.textContent = chiE(r); d.textContent = `${r.esito}, ${r.liv}${sua(r) ? CO.tutti ? ' (tu)' : quale == 'sfida' ? ' (adesso)' : ' (questa partita)' : ''}`; p.textContent = migliaia(r.punti); s.append(n, d); l.append(s, p); l.classList.toggle('mia', sua(r)); return l; }));
+  $('vuota').hidden = lista.length > 0 || CO.tutti && CO.stato != ''; if (CO.tutti) $('vuota').textContent = 'Ancora nessuno. Il primo posto è libero.'; mostraComune();
 }
 function apriClassifica(poi, k = 'righe') {
   if (fermo || pagina >= 0) return; fermo = 'classifica'; daDove = poi; quale = k; $('mandaSf').textContent = 'Manda agli amici'; for (const k in keys) keys[k] = false; firing = H.held = false; stick.x = stick.y = 0; if (document.pointerLockElement) document.exitPointerLock();
-  registra(); scriviAlbo(); $('classifica').hidden = false; $('classifica').scrollTop = 0; document.activeElement?.blur();
+  registra(); if (CO.tutti) leggiComune(); else mandaPunteggi(); scriviAlbo(); $('classifica').hidden = false; $('classifica').scrollTop = 0; document.activeElement?.blur();
 }
 function chiudiClassifica() { if (fermo != 'classifica') return; document.activeElement?.blur(); fermo = ''; $('classifica').hidden = true; if (quale == 'sfida') SF.esito = null; const f = daDove; daDove = null; f?.(); }
-$('qualeAlbo').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v) { quale = v; scriviAlbo(); } }; $('chiudiClass').onclick = chiudiClassifica; $('apriClass').onclick = () => { continua(); apriClassifica(pausa); }; $('classVinta').onclick = () => apriClassifica();
+$('qualeAlbo').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v) { quale = v; if (CO.tutti) leggiComune(); scriviAlbo(); } }; $('chiudiClass').onclick = chiudiClassifica; $('apriClass').onclick = () => { continua(); apriClassifica(pausa); }; $('classVinta').onclick = () => apriClassifica();
 addEventListener('keydown', e => { if (fermo != 'classifica' || e.ctrlKey || e.metaKey || e.code == 'Tab') return; e.stopImmediatePropagation(); if (e.code == 'Escape' && !e.repeat) { e.preventDefault(); chiudiClassifica(); } }, true);

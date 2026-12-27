@@ -35,7 +35,7 @@ module.exports = prova => [
 
   prova('sfida: sul telefono la schermata finale si legge e i pulsanti si toccano', async p => {
     for (const [width, height] of [[390, 780], [852, 393], [320, 568]]) {
-      await p.setViewportSize({ width, height }); await p.evaluate(() => { only(() => false); clearFoes(); Q.won = true; H.open = gate = 1; apriSfida(); run(.2); SF.n = 2; SF.punti = 1234; chiudiSfida(); }); assert.deepEqual(await p.evaluate(() => [$('classifica').scrollWidth <= innerWidth, [...document.querySelectorAll('#classifica button')].every(b => b.getBoundingClientRect().height >= 43)]), [true, true], `${width}`); await p.tap('#riprovaSf'); assert.ok(await p.evaluate(() => SF.on)); await p.evaluate(() => { run(.2); chiudiSfida(); chiudiClassifica(); });
+      await p.setViewportSize({ width, height }); await p.evaluate(() => { only(() => false); clearFoes(); Q.won = true; H.open = gate = 1; apriSfida(); run(.2); SF.n = 2; SF.punti = 1234; chiudiSfida(); }); assert.deepEqual(await p.evaluate(() => [$('classifica').scrollWidth <= innerWidth, [...document.querySelectorAll('#classifica button')].filter(b => b.offsetParent).every(b => b.getBoundingClientRect().height >= 43)]), [true, true], `${width}`); await p.tap('#riprovaSf'); assert.ok(await p.evaluate(() => SF.on)); await p.evaluate(() => { run(.2); chiudiSfida(); chiudiClassifica(); });
     }
   }, true)
 ];
