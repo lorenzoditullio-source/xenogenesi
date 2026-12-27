@@ -35,5 +35,9 @@ module.exports = prova => [
       for (const c of CERCHI) { c.q.piena = true; if (c.q.pelle) { c.q.aperta = 1; c.q.porta = 1; } const su = () => { H.p.set(c.x, c.y + .1, c.z); H.v.set(0, 0, 0); H.q = c.q; run(.1); return H.q == c.q; }; const prima = su(); if (c.q.n == 3) H.spore = true; else H.stivali = true; const [px, pz] = posto(c.q, c.q.L - 6), libero = Math.hypot(px - c.x, pz - c.z) > 3; su(); run(.5); o.push([prima, libero, !H.q, Math.abs(H.p.z - c.q.z0) < 1, Math.abs(H.p.x) < c.q.x0, Math.abs(H.p.y - floorH(H.p.x, H.p.z)) < .1]); } return o;
     });
     assert.deepEqual(r, [[true, true, true, true, true, true], [true, true, true, true, true, true]]);
+  }),
+
+  prova('ragni del soffitto: cadendo usano la loro caduta, non quella della Matriarca', async p => {
+    const r = await p.evaluate(() => { only(() => false); const b = hatch('straziatore', 3, 0, -12, 0, 'soffitto'); hang(b); drop(b); return [b.vy, b.surf == walkS, b.roll0 === undefined]; }); assert.deepEqual(r, [-1, true, true]);
   })
 ];

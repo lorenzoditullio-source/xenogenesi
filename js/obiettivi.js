@@ -73,6 +73,7 @@ const ORA = { qui: '', la: '', t: null, m: null, chiama: false }, OB = { id: '',
 const minuscola = s => s[0].toLowerCase() + s.slice(1), mancano = n => n == 1 ? 'manca un cristallo' : `mancano ${n} cristalli`, conPremio = m => `${m.testo} (${premioDi(m)})`, corti = t => Math.max(0, Math.ceil((t?.costo?.() || 0) - C.ore));
 function compito() {
   const o = ORA, t = tappa(), qui = t?.dove == view, n = corti(t); o.t = o.m = null; o.qui = o.la = ''; o.chiama = false;
+  if (SF.on) { o.qui = `Ondata ${Math.max(1, SF.n)}, ${migliaia(SF.punti)} punti`; o.la = perSerie() > 1 ? `Serie di ${SF.serie}: ogni ragno vale ${perSerie()} volte` : ''; return; }
   if (view == 'cave') {
     if (qui) { o.t = t; o.qui = oppure(t.testo); } else if (t) { const r = n > POCO && ripiego(); if (r) o.qui = `Per ${t.per} ${mancano(n)}. Intanto ${r.testo}`; else { o.qui = oppure(t.via); o.chiama = true; } }
     return;
@@ -112,7 +113,7 @@ const SG = { x: 0, y: 0, z: 0, m: 0, dice: '', scritto: '' }, doveS = V(0, 0, 0)
 /* si passa dall'imbocco della stanza q, u metri dentro */
 function passaDa(q, u) { const s = SG, x = q.s * (q.x0 + u); s.m += Math.hypot(s.x - x, s.z - q.z0); s.x = x; s.y = q.base + 2.2; s.z = q.z0; }
 function segnaposto() {
-  const t = tappa(), r = t?.dove == 'colony' && corti(t) > POCO && ripiego(), g = t?.dove == 'cave' ? t.meta() : r ? inPiu(r) : null; if (!g) return null;
+  if (SF.on) return null; const t = tappa(), r = t?.dove == 'colony' && corti(t) > POCO && ripiego(), g = t?.dove == 'cave' ? t.meta() : r ? inPiu(r) : null; if (!g) return null;
   const a = mondo > 1 ? null : H.q, b = g.q, s = SG; s.x = g.x; s.y = g.y; s.z = g.z; s.m = 0; s.dice = t.dice || ''; if (b && a != b) passaDa(b, b.porta < .6 ? 0 : 1.2); if (a && a != b) passaDa(a, -1.2);
   s.m += Math.hypot(s.x - H.p.x, s.z - H.p.z); return s;
 }

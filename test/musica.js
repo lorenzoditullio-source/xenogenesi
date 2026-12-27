@@ -20,8 +20,17 @@ module.exports = prova => [
     const zitta = await p.evaluate(async () => { imposta('musica', 0); await new Promise(r => setTimeout(r, 300)); const n = MU.suonate; for (let i = 0; i < 60; i++) { stepMusica(1 / 60); await new Promise(r => setTimeout(r, 5)); } imposta('musica', 80); pausa(); const m = MU.suonate; for (let i = 0; i < 60; i++) { __x.step(1 / 60); await new Promise(r => setTimeout(r, 5)); } return [n, m, MU.suonate]; }); assert.ok(zitta[0] == zitta[1] && zitta[1] == zitta[2], zitta.join());
   }),
 
+  /* suono calcolato e non riprodotto: il risultato non dipende da quanto è veloce la macchina */
   prova('musica: anche al massimo resta sotto gli spari e i versi, e si sente dagli altoparlanti piccoli', async p => {
-    await accendi(p); const l = f => p.evaluate(`(async () => { const h = new BiquadFilterNode(ac, { type: 'highpass', frequency: 250 }), a = new AnalyserNode(ac, { fftSize: 2048 }), d = new Float32Array(2048); uscita.connect(h).connect(a); pericolo = () => window.quanto; MU.t = quanto; let e = 0, n = 0; const t = performance.now(); while (performance.now() - t < 2500) { stepMusica(1 / 60); (${f})(); await new Promise(r => setTimeout(r, 16)); a.getFloatTimeDomainData(d); for (const x of d) { e += x * x; n++; } } uscita.disconnect(h); return 10 * Math.log10(e / n + 1e-12); })()`);
-    await p.evaluate(() => { window.quanto = 1; imposta('musica', 0); }); const senza = await l('() => {}'); await p.evaluate(() => imposta('musica', 80)); const forte = await l('() => {}'), verso = await l('() => { if (!window.fatto || performance.now() - fatto > 1000) { window.fatto = performance.now(); shriek(1); } }'); if (process.env.LIVELLI) console.log(senza, forte, verso); assert.ok(forte > senza + 1.5 && verso > forte + 3, `${senza} ${forte} ${verso}`);
+    const r = await p.evaluate(async () => {
+      const livello = async (musica, verso) => {
+        const S0 = 6, vero = window.AudioContext; window.AudioContext = function () { return new OfflineAudioContext(1, 44100 * S0, 44100); }; ac = null; MU.bus = null; audio(); window.AudioContext = vero;
+        uscita.disconnect(); uscita.connect(new BiquadFilterNode(ac, { type: 'highpass', frequency: 250 })).connect(ac.destination); MU.bus = ac.createGain(); MU.bus.gain.value = imp.musica / 100; MU.bus.connect(master); MU.t = 1; view = 'cave';
+        if (musica) { const d = 15 / RITMI.forte; for (let n = 0; n * d < S0 - .2; n++) sedicesimo(n, .02 + n * d, d); } if (verso) shriek(1); const x = (await ac.startRendering()).getChannelData(0), db = n => { let e = 0; for (let i = 0; i < n; i++) e += x[i] * x[i]; return 10 * Math.log10(e / n + 1e-12); };
+        let picco = 0; for (const v of x) picco = Math.max(picco, Math.abs(v)); return { tutto: db(x.length), inizio: db(22050), picco };
+      };
+      return { senza: await livello(false), musica: await livello(true), verso: await livello(true, true) };
+    });
+    if (process.env.LIVELLI) console.log(JSON.stringify(r)); assert.ok(r.musica.tutto > r.senza.tutto + 1.5, JSON.stringify(r)); assert.ok(r.verso.inizio > r.musica.inizio + 5 && r.verso.picco < 1, JSON.stringify(r));
   })
 ];
