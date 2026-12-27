@@ -117,7 +117,7 @@ hero.A.q.onStep = (f, sp) => { if (cave.hidden) return; const k = clamp(sp / RUN
 const jump = () => { H.buf = .13; H.held = true; };
 /* n celle perse; x, z da dove arriva il colpo */
 function hurt(n, x, z) {
-  if (H.hurt > 0 || H.down > 0) return false; n *= liv().danni;
+  if (H.hurt > 0 || H.down > 0) return false; if (x !== undefined && SC.salvo > 0) { evitato(); return false; } n *= liv().danni;
   H.quiete = 0; H.hp = Math.max(ultimaCella(), H.hp - n); H.hurt = n < 1 ? .8 : 1.1; shake = Math.max(shake, .3 + n * .35); noise(.3, .5 + n * .4, 500, 60, 1, 'lowpass'); hero.A.hurt = 1; hero.A.hurtX = 0;
   if (x !== undefined) { const dx = H.p.x - x, dz = H.p.z - z, d = Math.hypot(dx, dz) || 1; H.v.x += dx / d * 5 * n; H.v.z += dz / d * 5 * n; hero.A.hurtX = clamp((dx * Math.cos(H.yaw) - dz * Math.sin(H.yaw)) / d, -1, 1); }
   if (H.hp <= 0) { H.down = 1.7; firing = false; tone(1.4, .25, 300, 40); }
@@ -138,9 +138,11 @@ function stepHero(dt, t) {
   if (wish.length() > 1) wish.normalize(); wish.applyAxisAngle(UPV, H.yaw); if (H.down > 0) { wish.set(0, 0, 0); if ((H.down -= dt) <= 0) respawn(); }
   const k = damp(H.ground ? wish.lengthSq() > .01 ? 12 : 15 : 4.5, dt); H.lento = Math.max(0, H.lento - dt); const passo = (mondo == 1 && H.p.y < LAGO ? RUN * .62 : RUN) * (H.lento > 0 ? .42 : 1); H.v.x += (wish.x * passo - H.v.x) * k; H.v.z += (wish.z * passo - H.v.z) * k;
 
+  stepSchivata(dt);
+
   /* salto: più alto se tieni premuto; vale anche un attimo prima di toccare terra o dopo aver lasciato il bordo */
   H.buf -= dt; H.air = H.ground ? 0 : H.air + dt;
-  if (H.buf > 0 && H.air < .1 && !H.down) { H.v.y = LEAP; H.ground = false; H.air = .2; H.buf = 0; noise(.18, .16, 300, 900, 1.5); puffAt(cave, H.p.x, H.p.y + .1, H.p.z, { c: cave.dustC, size: .7, grow: 2.4, life: .45, o: .25, vy: .1 }); }
+  if (H.buf > 0 && H.air < .1 && !H.down) { if (SC.t > 0) { SC.t = 0; H.v.x = SC.x * RUN; H.v.z = SC.z * RUN; } H.v.y = LEAP; H.ground = false; H.air = .2; H.buf = 0; noise(.18, .16, 300, 900, 1.5); puffAt(cave, H.p.x, H.p.y + .1, H.p.z, { c: cave.dustC, size: .7, grow: 2.4, life: .45, o: .25, vy: .1 }); }
   else if (H.buf > 0 && H.stivali && !H.doppio && !H.ground && !H.tiro && !H.down) { H.v.y = 7.2; H.doppio = true; H.buf = 0; noise(.22, .18, 500, 1500, 2); burst(cave, H.p, { n: 12, c: COL.ice, k: 3, sp: 3, up: 0, size: .05, life: .4 }); puffAt(cave, H.p.x, H.p.y, H.p.z, { c: COL.ice, size: .9, grow: 2.2, life: .3, o: .5, vy: -1, add: true }); }
   if (H.ground || H.tiro) H.doppio = false; if (H.spore && (H.quiete += dt) > 8 && H.hp < massimo() && !H.down) { H.quiete = 4; heal(.5); tone(.3, .05, 700, 900, 'sine'); }
   const da = stanza(H.p.x, H.p.z); let gy;
@@ -164,7 +166,7 @@ function stepHero(dt, t) {
   if (wet && H.ground && Math.random() < dt * 14) puffAt(cave, H.p.x + (Math.random() - .5) * .5, H.p.y + .1, H.p.z + (Math.random() - .5) * .5, { c: 0xb8dc50, size: .4, grow: 2.5, life: .7, o: .3, vy: 1.4 });
 
   H.hurt -= dt; H.cd -= dt; if (firing) shoot();
-  const cp = Math.cos(H.pitch); Object.assign(pose, { ground: H.ground, yaw: H.yaw, pitch: H.pitch, down: H.down > 0 }); pose.aim.set(cam.position.x - Math.sin(H.yaw) * cp * 24, cam.position.y + Math.sin(H.pitch) * 24, cam.position.z - Math.cos(H.yaw) * cp * 24);
+  const cp = Math.cos(H.pitch); Object.assign(pose, { ground: H.ground, yaw: H.yaw, pitch: H.pitch, down: H.down > 0, scatto: SC.t > 0 }); pose.aim.set(cam.position.x - Math.sin(H.yaw) * cp * 24, cam.position.y + Math.sin(H.pitch) * 24, cam.position.z - Math.cos(H.yaw) * cp * 24);
   animHero(hero, dt, t, pose); hero.material.u.uHit.value = H.hurt > 0 ? .35 + .35 * Math.sin(t * 34) : 0; if (mondo == 1) H.seen.add(Math.floor((8 - H.p.z) / 9));
   blob.position.set(H.p.x, Math.max(gy, -.95) + .04, H.p.z); blob.material.opacity = .75 * clamp(1 - (H.p.y - gy) * .3, .2, 1);
 }
@@ -253,7 +255,7 @@ fillLair();
 function resetCave() {
   cambiaMondo(1); resetNivalis();
   bugs.forEach(releaseSpider); bugs.length = 0; met.clear(); fillLair(); for (const o of bolts) o.o.visible = false; for (const o of orbs) o.g.visible = false; for (const q of cave.pools) { q.m.visible = false; q.now = 0; }
-  resetArsenale(); resetAvventura(); resetQueen(); Object.assign(H, { hp: TANKS, ground: true, yaw: 0, pitch: -.08, hurt: 0, cd: 0, relic: false, open: 0, dark: 0, air: 0, buf: 0, held: false, down: 0, burn: 0, rampino: false, tuta: false, caldo: false, corrente: false, strappata: false, celle: 0, stivali: false, spore: false, doppio: false, quiete: 0, q: null, gancio: null, tiro: false, lento: 0 }); resetStanze(); resetCasse(); H.p.set(0, 0, 0); H.v.set(0, 0, 0); H.seen.clear(); hero.A.y = null; hero.A.q.fresh = true;
+  resetSchivata(); resetArsenale(); resetAvventura(); resetQueen(); Object.assign(H, { hp: TANKS, ground: true, yaw: 0, pitch: -.08, hurt: 0, cd: 0, relic: false, open: 0, dark: 0, air: 0, buf: 0, held: false, down: 0, burn: 0, rampino: false, tuta: false, caldo: false, corrente: false, strappata: false, celle: 0, stivali: false, spore: false, doppio: false, quiete: 0, q: null, gancio: null, tiro: false, lento: 0 }); resetStanze(); resetCasse(); H.p.set(0, 0, 0); H.v.set(0, 0, 0); H.seen.clear(); hero.A.y = null; hero.A.q.fresh = true;
   gate = 0; membrane.visible = true; membrane.scale.set(1, .35, 1); relic.visible = true; shake = 0; lightHall(false); cave.fog.density = .036; for (const k in stats) stats[k] = 0;
 }
 function hang(b) { b.st = 'soffitto'; b.roll = Math.PI; b.surf = roofH; b.y = roofH(b.x, b.z) - 2 * b.h; replant(b); }
@@ -263,7 +265,7 @@ function notice(b, scream = true) {
   if (b.s.avviso && !met.has(b.kind)) { met.add(b.kind); say(b.s.avviso, 6); }
 }
 function strike(b, n, dx, dz) {
-  if (b.dead) return; if (b.s.corazza && !(b.sciolto > 0)) { n *= b.s.corazza; tell('ghiaccio', 'La corazza di ghiaccio assorbe quasi tutto. Attira il Guardiano vicino a un braciere acceso.', 7); } b.hp -= n / liv().resistenza; flinch(b, dx, dz, b.s.leggero ? 2 : 1); if (!b.air) { b.vx += dx * 1.6 / b.S; b.vz += dz * 1.6 / b.S; }
+  if (b.dead) return; if (b.s.corazza && !(b.sciolto > 0)) { n *= b.s.corazza; tell('ghiaccio', 'La corazza di ghiaccio assorbe quasi tutto. Attira il Guardiano vicino a un braciere acceso.', 7); } if (b.scop > 0) n *= SCATTO.forte; b.hp -= n / liv().resistenza; flinch(b, dx, dz, b.s.leggero ? 2 : 1); if (!b.air) { b.vx += dx * 1.6 / b.S; b.vz += dz * 1.6 / b.S; }
   if (b.hp > 0) { if (b.st == 'terra') notice(b); else if (b.st == 'soffitto') drop(b); return; }
   bugs.splice(bugs.indexOf(b), 1); stats.kills++; GU.prede++; premiale(b, 2); if (b.s.corazza) caduto(b); if (b.st == 'soffitto') { b.air = true; b.vy = 0; } b.vx = b.vz = 0; killSpider(b, .4 + near01(b)); burst(cave, mid(b, bC), { n: b.s.leggero ? 10 : 22, c: b.s.pozza ? 0x8fc41a : 0x7a1018, sp: 4, up: 5, size: .09, life: .7 }); if (b.s.premio) dropOrb(b.x, Math.max(b.y, floorH(b.x, b.z)) + .8, b.z, b.s.premio);
 }
@@ -273,13 +275,13 @@ function stepBug(b, dt, t) {
   if (b.s.corazza) return stepGuardiano(b, dt, t);
   if (b.q?.grande) { const qui = b.m.visible = b.q == H.q; if (!qui) return; }   // chi abita le caverne enormi si muove solo quando ci sei
   if (b.rt > 0 && !b.air) { b.rt -= dt; if (Math.random() < dt * 7) puffAt(cave, b.x, b.y + b.h, b.z, { c: 0xcfeeff, size: b.S * 1.2, grow: 1.7, life: .8, o: .35, vy: .3 }); dt *= b.rk; }   // rallentato: per lui il tempo scorre piano
-  const s = b.s, dx = H.p.x - b.x, dz = H.p.z - b.z, d = Math.hypot(dx, dz) || 1, same = b.q == H.q && (b.q || bank(H.p.z) == bank(b.z)) && !H.down, to = Math.atan2(-dx, -dz), off = Math.abs(wrap(to - b.yaw)); b.t += dt; b.cd -= dt; b.leap -= dt;
+  const s = b.s, dx = H.p.x - b.x, dz = H.p.z - b.z, d = Math.hypot(dx, dz) || 1, same = b.q == H.q && (b.q || bank(H.p.z) == bank(b.z)) && !H.down, to = Math.atan2(-dx, -dz), off = Math.abs(wrap(to - b.yaw)); b.t += dt; b.cd -= dt; b.leap -= dt; b.scop = Math.max(0, (b.scop || 0) - dt);
   b.look = d < 20 && b.st != 'agguato' ? b.eye.set(H.p.x, H.p.y + 1.3, H.p.z) : null;
   if (b.st == 'agguato') { if (!H.relic || H.dark > 1.2) return; b.m.visible = true; b.x = b.hx; b.z = b.hz; b.roll = Math.PI; b.y = roofH(b.x, b.z) - 2 * b.h; replant(b); drop(b); shriek(1); return; }
   if (b.air) {                                         // caduta, balzo, espulsione dal sacco
     b.vy -= (b.st == 'balzo' ? 17 : 23) * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.w *= Math.exp(-4 * dt); if (b.roll > 0) b.roll = Math.max(0, b.roll - dt * 6.5); if (b.st == 'caduta') b.yaw = wrap(turnTo(b.yaw, to, 5 * dt));
     if (b.st == 'balzo' && !b.done && Math.hypot(dx, dz, H.p.y + 1 - b.y - b.h) < b.S * 1.15 + .55) { b.done = true; if (hurt(s.danno, b.x, b.z)) { b.vx *= .1; b.vz *= .1; if (s.gelo) gela(s.gelo); } }
-    const g = floorH(b.x, b.z); if (b.vy < 0 && b.y <= g) { const hard = b.st == 'caduta'; b.y = g; b.air = false; b.roll = 0; b.vx *= .3; b.vz *= .3; b.act = ''; thud(b); if (hard) { shake = Math.max(shake, .5); notice(b); } else { b.st = 'caccia'; b.t = -.25; } }
+    const g = floorH(b.x, b.z); if (b.vy < 0 && b.y <= g) { const hard = b.st == 'caduta'; b.y = g; b.air = false; b.roll = 0; b.vx *= .3; b.vz *= .3; b.act = ''; thud(b); if (hard) { shake = Math.max(shake, .5); notice(b); } else { b.st = 'caccia'; b.t = -.25; b.combo = false; if (!b.done) scopri(b); } }
   } else if (b.st == 'terra') {                        // vaga vicino al nido
     if ((b.wt -= dt) < 0) { b.wt = 1.5 + Math.random() * 3.5; const a = Math.random() * TAU, r = Math.random() * 2.6; b.gx = b.hx + Math.cos(a) * r; b.gz = b.hz + Math.sin(a) * r; }
     const gx = b.gx - b.x, gz = b.gz - b.z, g = Math.hypot(gx, gz), k = g > .5 ? 1.1 / g : 0; steer(b, dt, gx * k, gz * k, k ? Math.atan2(-gx, -gz) : b.yaw, 2.2); if (d < s.vista * cautela() && same) notice(b);
@@ -289,14 +291,14 @@ function stepBug(b, dt, t) {
     let wx = 0, wz = 0, face = to; const ux = dx / d, uz = dz / d, reach = b.S * (b.K.skull ? 2.25 : 1.75) + .45, free = !b.act && b.t > 0;
     if (free && same && d < 24) {
       if (s.distanza) { const k = d < s.distanza - 1.5 ? -1 : d > s.distanza + 2 ? 1 : 0; if ((b.wt -= dt) < 0) { b.wt = 2 + Math.random() * 3; b.orbit *= -1; } wx = (ux * k - uz * b.orbit * .55) * s.velocita; wz = (uz * k + ux * b.orbit * .55) * s.velocita; }
-      else if (d > reach * .75) { const w = Math.sin(t * (s.leggero ? 4 : 2.3) + b.seed) * (d > 3 ? .7 : .25), v = s.velocita * (.35 + .65 * Math.max(0, Math.cos(off))); wx = (ux - uz * w) * v; wz = (uz + ux * w) * v; }
+      else if (d > reach * .75) { const w = Math.sin(t * (s.leggero ? 4 : 2.3) + b.seed) * (d > 3 ? .7 : .25) + (SC.branco > 1 && d > 3 ? b.orbit * .5 : 0), v = s.velocita * (.35 + .65 * Math.max(0, Math.cos(off))); wx = (ux - uz * w) * v; wz = (uz + ux * w) * v; }
     }
-    steer(b, dt, wx, wz, b.act == 'colpo' && b.at > BITE.up ? b.yaw : face, s.leggero ? 9 : 4.6); b.y = floorH(b.x, b.z);
+    steer(b, dt, wx, wz, b.act == 'colpo' && b.at > BITE.up ? b.yaw : face, s.leggero ? 9 : 4.6); if (s.affondo && b.act == 'colpo' && b.at > BITE.up - .16 && !b.done && d > reach * .7) { const v = s.affondo * cautela() / .2; b.vx = -Math.sin(b.yaw) * v; b.vz = -Math.cos(b.yaw) * v; } b.y = floorH(b.x, b.z);
     if (free && same) {
-      if (d < reach && off < .7 && b.cd < 0) { act(b, 'colpo'); b.cd = 1.25 + Math.random() * .6; noise(.35, .22 * near01(b), 900, 2600, 4); }
+      if (d < reach + (s.affondo || 0) * cautela() && off < .7 && b.cd < 0) { act(b, 'colpo'); b.combo = !b.combo && Math.random() < (s.doppio || 0); b.cd = b.combo ? 0 : 1.25 + Math.random() * .6; noise(.35, .22 * near01(b), 900, 2600, 4); }
       else if (s.balzo && b.leap < 0 && d > reach + .5 && d < 6.8 && off < .4 && H.p.y - b.y < 2.5) { act(b, 'carica'); clicks(.35, s.leggero ? 1.9 : 1); }
     }
-    if (b.act == 'colpo' && b.at > BITE.up + .05 && !b.done) { b.done = true; noise(.16, .35 * near01(b), 1800, 300, 1.5); if (d < reach + .35 && off < .95 && Math.abs(H.p.y - b.y) < 1.5 + b.S * .5 && hurt(s.danno, b.x, b.z) && s.gelo) gela(s.gelo); }
+    if (b.act == 'colpo' && b.at > BITE.up + .05 && !b.done) { b.done = true; noise(.16, .35 * near01(b), 1800, 300, 1.5); if (d < reach + .35 && off < .95 && Math.abs(H.p.y - b.y) < 1.5 + b.S * .5 && hurt(s.danno, b.x, b.z)) { if (s.gelo) gela(s.gelo); } else scopri(b); }
     if (b.act == 'carica' && b.at > CROUCH) { const vy = s.leggero ? 3.9 : 4.7, T1 = 2 * vy / 17, v = Math.min(11, (d + .2) / T1); act(b, ''); Object.assign(b, { st: 'balzo', air: true, vy, vx: ux * v, vz: uz * v, leap: 2.4 + Math.random() * 1.8 }); shriek(.4 * near01(b), s.leggero ? 2.8 : 1.35); }
     if (s.tela && free && same && d < 19 && off < .5 && b.cd < 0) { b.cd = s.tela.ogni * (.8 + Math.random() * .4); tesse(b); }
     if (s.figli && same && d < 26) stepBrood(b, dt, kids(b), 14 - desti(), (k, x, y, z, a) => { const q = hatch(k, x, y, z, a, 'nascita'); q.q = b.q; contieni(q); q.rage = 1; return q; });

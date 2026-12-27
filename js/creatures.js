@@ -200,7 +200,7 @@ function animSpider(c, dt, t) {
   c.tail += (clamp(-c.w * .16, -.45, .45) - c.tail) * damp(5, dt); c.eg += ((s.figli && live ? 1 - smooth(c.brood, .4, 2.2) : 0) - c.eg) * damp(9 / G, dt); const A = B.addome, eg = c.eg; c.beat += dt * (3 + eg * 9);
   A.rotation.set(sac + br * .035 + birth * .5 + (K.sac ? Math.sin(t * 5.3 + c.seed) * .015 : 0), c.tail + Math.sin(w) * -.07 * mv, 0);
   const pu = K.sac ? 1 + Math.sin(c.beat + c.seed) * (.018 + eg * .05) + eg * .1 + c.swell + sac * .15 : 1 + br * .015; A.scale.set(pu * (1 - birth * .16), pu * (1 - birth * .1), pu * (1 + birth * .1));
-  c.u.uPulse.value = (1 + (c.lid || 0) * (.8 + .3 * Math.sin(t * 17)) + eg * 1.2 * (.6 + .4 * Math.sin(t * 14)) + Math.max(0, c.swell) * 4) * (live || c.swell > 0 ? 1 : Math.max(.12, 1 - c.dead * .8)); c.u.uHit.value = c.hit;
+  c.u.uPulse.value = (1 + (c.scop > 0 ? 2.4 + Math.sin(t * 22) : 0) + (c.lid || 0) * (.8 + .3 * Math.sin(t * 17)) + eg * 1.2 * (.6 + .4 * Math.sin(t * 14)) + Math.max(0, c.swell) * 4) * (live || c.swell > 0 ? 1 : Math.max(.12, 1 - c.dead * .8)); c.u.uHit.value = c.hit;
 
   /* testa: fissa la preda, con scatti improvvisi */
   let hy = Math.sin(t * .8 + c.seed) * .3, hp = Math.sin(t * 1.3 + c.seed) * .1;

@@ -149,12 +149,12 @@ function animHero(g, dt, t, s) {
   /* peso: inclinazione secondo velocità e accelerazione */
   const cx = Math.cos(A.hip), sx = Math.sin(A.hip), ax = dt ? (s.v.x - A.vx) / dt : 0, az = dt ? (s.v.z - A.vz) / dt : 0; A.vx = s.v.x; A.vz = s.v.z;
   const mv = smooth(sp, .4, 2) * (1 - A.air), run = q.run * mv, vf = (-sx * s.v.x - cx * s.v.z) / 6.5, vr = (cx * s.v.x - sx * s.v.z) / 6.5;
-  const lf = A.leanF.step(clamp((-sx * ax - cx * az) * .005, -.2, .2) + vf * .2, dt), lr = A.leanR.step(clamp((cx * ax - sx * az) * .005, -.2, .2) + vr * .1, dt);
+  const lf = A.leanF.step(clamp((-sx * ax - cx * az) * .005, -.2, .2) + clamp(vf, -1.2, 1.2) * .2 + (s.scatto ? .35 : 0), dt), lr = A.leanR.step(clamp((cx * ax - sx * az) * .005, -.2, .2) + vr * .1, dt);
 
   /* oscillazioni del passo: a = fase, m = distanza dal centro dell'appoggio sinistro */
   const a = q.phase * TAU, m = a - q.D * Math.PI, py = -(.07 + .1 * run) * Math.cos(a) * mv, pr = -.05 * Math.cos(m) * mv, idle = 1 - mv;
   const bob = Math.cos(2 * m) * lerp(.014, -.036, run) * mv, sq = clamp(A.squash.step(0, dt), -.34, .08);
-  const hx = -.026 * Math.cos(m) * mv + Math.sin(t * .62) * .014 * idle * (1 - A.aim), hy = lerp(-.012, -.06, run) - A.dn * .46 + bob + sq + Math.sin(t * 1.7) * .003 * idle;
+  const hx = -.026 * Math.cos(m) * mv + Math.sin(t * .62) * .014 * idle * (1 - A.aim), hy = lerp(-.012, -.06, run) - A.dn * .46 - (A.sch = (A.sch || 0) + ((s.scatto ? 1 : 0) - (A.sch || 0)) * damp(s.scatto ? 26 : 9, dt)) * .3 + bob + sq + Math.sin(t * 1.7) * .003 * idle;
 
   const pel = B.bacino; pel.rotation.set(-lf * .45, py, pr - lr * .4); pel.position.set(hx, 1 + hy - A.drop, sq * .25); pel.updateMatrix();
   /* se una gamba non arriva a terra il bacino si abbassa, non è il piede a staccarsi */
