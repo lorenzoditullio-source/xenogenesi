@@ -262,6 +262,7 @@ Per farlo comparire:
 | `js/musica.js` | la musica, che cresce con il pericolo |
 | `js/classifica.js` | il nome di chi gioca, il punteggio e la classifica su questo dispositivo |
 | `js/aggiorna.js` | la ricerca della versione nuova e il momento giusto per passarci |
+| `js/numeri.js` | il contatore anonimo di chi gioca ogni giorno |
 | `js/comune.js` | la classifica di tutti i telefoni, solo per chi sceglie di partecipare |
 | `servizio/` | il servizio in rete della classifica di tutti: Worker di Cloudflare e tabella del database |
 | `js/voce.js` | i messaggi di Varga come sottotitoli, una frase per volta |

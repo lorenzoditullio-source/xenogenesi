@@ -30,6 +30,7 @@ async function gioca(executablePath, args) {
     const p = await a.firstWindow(), errori = [], finestra = f => a.evaluate(({ BrowserWindow }, f) => BrowserWindow.getAllWindows()[0][f](), f);
     p.on('pageerror', e => errori.push(e.message)); p.on('console', m => { if (m.type() == 'error' && !m.location().url.includes('example.invalid')) errori.push(m.text()); });
     await finche(() => p.evaluate(() => !!window.__x && document.getElementById('load').hidden), 90, 'il gioco si avvia');
+    await p.evaluate(() => { window.__manual = true; });   // il gioco è già partito davvero: qui serve solo a non contare la prova fra chi gioca
     console.log('  scheda grafica:', await scheda(p));
     assert.ok(await p.evaluate(() => { const c = !$('storia').hidden; $('salta').click(); return c && $('storia').hidden; })); passo('si apre con la storia, che si può saltare');
     assert.equal(await p.title(), 'Xenogenesi'); assert.equal(await a.evaluate(({ Menu }) => Menu.getApplicationMenu()), null); await finche(() => finestra('isVisible'), 20, 'la finestra compare, senza menu');

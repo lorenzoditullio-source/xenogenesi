@@ -1,6 +1,6 @@
 // Aggiornamenti: il gioco cerca da solo la versione nuova e ci passa appena può, senza far perdere la partita né interrompere uno scontro
 
-const VERSIONE = '0.28.0', CERCA = { ogni: 600, minimo: 60, conto: 5 };   // secondi fra una ricerca e l'altra, quanto poco può passarne, avviso prima di ricaricare
+const VERSIONE = '0.29.0', CERCA = { ogni: 600, minimo: 60, conto: 5 };   // secondi fra una ricerca e l'altra, quanto poco può passarne, avviso prima di ricaricare
 /* pronta: la versione nuova è già scaricata sul dispositivo   conto: secondi di calma da quando lo si è detto   ultimo: ora dell'ultima ricerca */
 const AG = { pronta: false, conto: 0, ultimo: performance.now(), via: false };
 

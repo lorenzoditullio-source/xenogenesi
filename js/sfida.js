@@ -13,7 +13,7 @@ function schieraOnda(n) {
   const l = []; for (let i = 0; i < Math.round(PROVA.prima + PROVA.piu * (n - 1)); i++) l.push(i % 3 == 2 && n > 1 ? 'corrosivo' : 'straziatore'); if (n % 3 == 0) for (let i = 0; i < n / 3; i++) l.splice(2 + i * 3, 0, 'covatrice'); if (n % 4 == 0) for (let i = 0; i < n / 4; i++) l.splice(1 + i * 4, 0, 'colosso'); return l;
 }
 function apriSfida() {
-  if (!sfidabile() || trans > 0) return; if (fermo) continua(); salva(); SF.foto = copia(fotografa()); SF.ri = { ...RI }; $('win').hidden = true; cambiaMondo(1); bugs.forEach(releaseSpider); bugs.length = 0; for (const q of cave.pools) { q.m.visible = false; q.now = 0; }
+  if (!sfidabile() || trans > 0) return; contaUna('sfide'); if (fermo) continua(); salva(); SF.foto = copia(fotografa()); SF.ri = { ...RI }; $('win').hidden = true; cambiaMondo(1); bugs.forEach(releaseSpider); bugs.length = 0; for (const q of cave.pools) { q.m.visible = false; q.now = 0; }
   Object.assign(SF, { on: true, n: 0, coda: [], attesa: 2.5, pausa: true, punti: 0, serie: 0, resta: 0, angolo: 0, esito: null }); SC.buone = Math.max(SC.buone, 3); SF.evitati = SC.buone; zittisci(); setView('cave'); posa(0, HALL - 5); H.yaw = 0; H.pitch = -.05; Object.assign(H, { hp: massimo(), hurt: 0, down: 0, q: null, tiro: false }); H.open = gate = 1; membrane.visible = false; tanks(); veil = 1; document.body.classList.add('gara');
   say('La sala della Matriarca è tua. Resisti finché puoi: chi abbatte più ragni di fila fa più punti.', 4); hud();
 }

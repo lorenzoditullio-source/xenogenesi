@@ -23,3 +23,9 @@ test('servizio: rifiuta ciò che non torna', async () => {
 test('servizio: ne mostra trenta e ne tiene mille', async () => {
   const b = await banco(), k = i => K1.slice(0, -4) + i.toString(16).padStart(4, '0'); for (let i = 1; i <= 1010; i++) await b.segna(k(i), 'G' + i, i); assert.equal(b.DB.s.prepare('SELECT COUNT(*) n FROM punteggi').get().n, 1000); const r = await b.manda({ azione: 'leggi', tipo: 'sfida', chiave: k(500) }); assert.equal(r.righe.length, 30); assert.equal(r.righe[0].punti, 1010); assert.equal(r.mio.posto, 511);
 });
+test('servizio: conta per giorno e basta, e mostra i numeri in una pagina', async () => {
+  const b = await banco(), pagina = async () => { const r = await b.w.fetch(new Request('https://x/numeri'), b.env); assert.match(r.headers.get('content-type'), /html/); return r.text(); }; assert.match(await pagina(), /Ancora nessuna partita/);
+  for (const cosa of ['giocatori', 'giocatori', 'nuove']) assert.equal((await b.manda({ azione: 'conta', cosa, chiave: K1 })).fatto, true); assert.equal((await b.manda({ azione: 'conta', cosa: 'toString' })).stato, 400);
+  b.DB.s.exec("INSERT INTO conteggi VALUES ('2026-12-20', 'sfide', 4)"); const righe = b.DB.s.prepare("SELECT cosa, n FROM conteggi WHERE giorno > '2026-12-20' ORDER BY cosa").all().map(r => ({ ...r })); assert.deepEqual(righe, [{ cosa: 'giocatori', n: 2 }, { cosa: 'nuove', n: 1 }]); assert.deepEqual(b.DB.s.prepare('SELECT * FROM conteggi').columns().map(c => c.name), ['giorno', 'cosa', 'n']);
+  const h = await pagina(); assert.match(h, /Oggi<\/th><td>2<\/td><td>1<\/td><td>0<\/td>/); assert.match(h, /20 dicembre<\/th><td>0<\/td><td>0<\/td><td>4<\/td>/);
+});
