@@ -108,7 +108,7 @@ module.exports = prova => [
 
   prova('nivalis: accanto a Varga si sceglie come finire, e i due finali sono diversi', async p => {
     await arriva(p); for (const [id, titolo] of [['casa', 'La rotta di casa'], ['primi', 'Xenogenesi']]) {
-      await p.evaluate(() => { PN.fari = [1, 1, 1]; PN.aperto = PN.vinto = true; PN.finita = ''; stand(VARGA.x, VARGA.z + 2); run(.2); }); assert.equal(await p.evaluate(() => fermo), 'bivio'); await p.click('#' + id); assert.equal(await p.locator('#storia').isVisible(), true); await p.click('#avanti'); await p.click('#avanti');
+      await p.evaluate(() => { PN.fari = [1, 1, 1]; PN.aperto = PN.vinto = true; PN.finita = ''; stand(VARGA.x, VARGA.z + 2); run(.2); }); assert.equal(await p.evaluate(() => fermo), 'bivio'); await p.click('#' + id); assert.equal(await p.locator('#storia').isVisible(), true); await p.click('#avanti'); await p.click('#avanti'); await p.click('#saltaTitoli');
       assert.equal(await p.locator('#vinto').innerText(), titolo); await p.click('#stay'); const r = await p.evaluate(() => { stand(VARGA.x, VARGA.z + 2); run(.5); return [fermo, PN.finita, mondo, varga.visible]; }); assert.deepEqual(r, ['', id, 2, true]);
     }
   }),

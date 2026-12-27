@@ -127,7 +127,7 @@ Battuta la Matriarca, in fondo alla sua sala si accende un portale per **Nivalis
 - un crepaccio si attraversa saltando sui pilastri, o con il rampino
 - tre fari si accendono restando nel loro cerchio: ognuno sveglia un agguato, insieme fanno crollare il muro di ghiaccio. Tre cristalli sul muro dicono quanti ne sono accesi
 - nella cittadella il Guardiano è protetto dal ghiaccio, che si scioglie solo se atterra vicino a un braciere acceso
-- accanto al Cuore ti aspetta Varga, con una scelta che porta a due finali
+- accanto al Cuore ti aspetta Varga, con una scelta che porta a due finali. Poi i titoli di coda, che si rivedono dalla pausa
 
 Una freccia porta sempre alla prossima cosa da fare e dice quanti metri mancano. Se il punto è alle tue spalle sta di lato e dice da che parte girarti.
 
@@ -240,6 +240,7 @@ Per farlo comparire:
 | `js/stanze.js` | le zone laterali della grotta, gli oggetti da trovare e il rampino |
 | `js/impostazioni.js` | pausa, volume, visuale, pulsanti e livelli di difficoltà |
 | `js/storia.js` | la storia prima della partita: testi e inquadrature |
+| `js/titoli.js` | i titoli di coda: scorrimento, scene, melodia. I nomi stanno in `index.html`, dentro `#rullo` |
 | `js/salva.js` | il salvataggio della partita e la schermata per riprenderla |
 | `js/caduta.js` | che cosa succede quando la colonia cade: il ricordo dell'ultima ondata, il consiglio, la ripartenza |
 | `js/guida.js` | la guida delle caverne: i sei passi e i disegni |
