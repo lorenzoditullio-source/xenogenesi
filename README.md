@@ -20,6 +20,7 @@ Un gioco 3D che si apre nel browser oppure si installa su Windows. Unisce tre id
 | Costruire | scegli l'edificio, poi clic sul terreno o «punto consigliato» | uguale, toccando |
 | Migliorare un edificio | clic sull'edificio | tocca l'edificio |
 | Spostare la vista | WASD, o clic sulla mappa | trascina il dito, o tocca la mappa |
+| Aprire la mappa con il significato dei segni | M | tocca la mappa (nelle caverne) o Pausa |
 | Avvicinare e allontanare | rotella | due dita |
 
 ## I primi passi
@@ -236,11 +237,12 @@ Per farlo comparire:
 | `js/hero.js`, `js/units.js` | corpo e animazione dell'esploratrice e delle truppe |
 | `js/rig.js` | la base dell'animazione: passo agganciato al terreno, ginocchia, molle |
 | `js/gfx.js`, `js/shapes.js`, `js/audio.js` | materiali, luci, particelle, forme e suoni |
-| `js/ui.js`, `js/main.js` | comandi, messaggi, mappa, ciclo del gioco |
+| `js/ui.js`, `js/main.js` | comandi, messaggi, ciclo del gioco |
 | `js/stanze.js` | le zone laterali della grotta, gli oggetti da trovare e il rampino |
 | `js/impostazioni.js` | pausa, volume, visuale, pulsanti e livelli di difficoltà |
 | `js/storia.js` | la storia prima della partita: testi e inquadrature |
 | `js/titoli.js` | i titoli di coda: scorrimento, scene, melodia. I nomi stanno in `index.html`, dentro `#rullo` |
+| `js/mappa.js` | la mappa piccola e quella aperta, con i segni e la legenda |
 | `js/salva.js` | il salvataggio della partita e la schermata per riprenderla |
 | `js/caduta.js` | che cosa succede quando la colonia cade: il ricordo dell'ultima ondata, il consiglio, la ripartenza |
 | `js/guida.js` | la guida delle caverne: i sei passi e i disegni |

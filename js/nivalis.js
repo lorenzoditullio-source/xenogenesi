@@ -254,16 +254,10 @@ function faro(i) {
   if (n == 3) { PN.aperto = true; say('I tre fari sono accesi. Il muro di ghiaccio sta crollando.', 8); } else say(`Faro acceso, ${n} su 3. Qualcosa si è svegliato sotto la neve.`, 6); salva();
 }
 
-/* ---------- salvataggio e mappa ---------- */
+/* ---------- salvataggio ---------- */
 const fotoNivalis = () => ({ fuochi: FUOCHI.map((f, i) => !!PN.fuochi[i] && !f.arena), fari: FARI.map((f, i) => PN.fari[i] >= 1), vinto: PN.vinto, finita: PN.finita, visto: PN.visto, campo: PN.campo, restano: mondo == 1 ? PN.restano : null, vitaCapo: PN.capo?.hp || PN.vitaCapo || 0 });
 function resetNivalis(s) {
   const l = v => Array.isArray(v) ? v : []; PN.fuochi = FUOCHI.map((f, i) => !!l(s?.fuochi)[i]); PN.fari = FARI.map((f, i) => l(s?.fari)[i] ? 1 : 0); PN.aperto = PN.fari.every(k => k); PN.muro = PN.aperto ? 0 : 1; muro.position.y = 0;
   Object.assign(PN, { freddo: 0, capo: null, vinto: !!s?.vinto, finita: FINI[s?.finita] ? s.finita : '', visto: !!s?.visto, campo: FUOCHI[s?.campo] ? s.campo : -1, restano: Array.isArray(s?.restano) ? s.restano.filter(b => SPECIE[b[0]] && Number.isFinite(b[1]) && Number.isFinite(b[2])) : null, vitaCapo: s?.vitaCapo > 0 ? s.vitaCapo : 0, morso: 0, dentro: 0, ricorda: 0 }); SIGILLI.forEach((q, i) => q.k = PN.fari[i]); for (const f of FUOCHI) f.pausa = 0; for (const r of reti) r.o.visible = false;
 }
 resetNivalis();
-function miniNivalis(c) {
-  const Y = z => 292 - (8 - z) * 1.56, X = x => 150 + x * 4; c.fillStyle = '#17304c'; c.fillRect(0, 0, 300, 300); c.fillStyle = '#5f86a8'; for (let z = 6; z > NIV.fine(); z -= 4) { if (z < CREPA[0] && z > CREPA[1]) continue; const w = NIV.largo(z) * 6; c.fillRect(150 - w / 2, Y(z) - 7, w, 7); }
-  const dot = (x, z, r, k) => { c.fillStyle = k; c.beginPath(); c.arc(X(x), Y(z), r, 0, 7); c.fill(); }; for (const f of FUOCHI) if (f.z > NIV.fine()) dot(f.x, f.z, 6, acceso(f) ? '#ff8436' : '#2c4766'); FARI.forEach((f, i) => dot(f.x, f.z, 8, PN.fari[i] >= 1 ? '#5affd8' : '#f1eadb')); casseIn().forEach(b => { if (b.z > NIV.fine()) dot(b.x, b.z, 5, '#ffc27a'); }); MESSAGGI.forEach((m, i) => { if (nota(m, i) && m.z > NIV.fine()) dot(m.x, m.z, 4, '#f1eadb'); }); if (PN.vinto && !PN.finita) dot(VARGA.x, VARGA.z, 8, '#e8503f');
-  const g = tappa()?.meta?.(); if (g) { c.strokeStyle = '#e8503f'; c.lineWidth = 5; c.beginPath(); c.arc(X(g.x), Y(g.z), 15, 0, 7); c.stroke(); }
-  c.fillStyle = '#f1eadb'; c.save(); c.translate(X(H.p.x), Y(H.p.z)); c.rotate(-H.yaw); c.beginPath(); c.moveTo(0, -14); c.lineTo(10, 10); c.lineTo(-10, 10); c.fill(); c.restore();
-}

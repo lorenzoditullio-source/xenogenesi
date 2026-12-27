@@ -35,7 +35,7 @@ function guadagna(n, sempre) { if (!n || Q.won && mondo == 1 && !sempre) return;
 const premiale = (b, k = 1) => guadagna(b.mother ? 0 : Math.round((b.s.punti ?? 2) * k * (ha('tavola') ? 1.5 : 1)));
 /* cambia l'arma in mano, se è sbloccata */
 function impugna(k) {
-  if (!AR.mie.includes(k)) return; const nuova = k != AR.arma; AR.arma = k; for (const q in pezziArma) pezziArma[q].visible = q == k; $('arma').textContent = ARMI[k].nome; $('arma').hidden = AR.mie.length < 2; if (nuova) { H.cd = Math.max(H.cd, .18); tone(.09, .12, 500, 900, 'square'); }
+  if (!AR.mie.includes(k)) return; const nuova = k != AR.arma; AR.arma = k; for (const q in pezziArma) pezziArma[q].visible = q == k; $('arma').innerHTML = `${ico(k)}<span>${ARMI[k].nome}</span>`; $('arma').hidden = AR.mie.length < 2; if (nuova) { H.cd = Math.max(H.cd, .18); tone(.09, .12, 500, 900, 'square'); }
 }
 const scorri = (n = 1) => { const l = Object.keys(ARMI).filter(k => AR.mie.includes(k)); impugna(l[(l.indexOf(AR.arma) + n + l.length) % l.length]); };
 /* mette un'arma in mano a un fante */
