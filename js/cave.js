@@ -255,7 +255,7 @@ fillLair();
 function resetCave() {
   cambiaMondo(1); resetNivalis();
   bugs.forEach(releaseSpider); bugs.length = 0; met.clear(); fillLair(); for (const o of bolts) o.o.visible = false; for (const o of orbs) o.g.visible = false; for (const q of cave.pools) { q.m.visible = false; q.now = 0; }
-  resetSchivata(); resetRitmo(); resetArsenale(); resetAvventura(); resetQueen(); Object.assign(H, { hp: TANKS, ground: true, yaw: 0, pitch: -.08, hurt: 0, cd: 0, relic: false, open: 0, dark: 0, air: 0, buf: 0, held: false, down: 0, burn: 0, rampino: false, tuta: false, caldo: false, corrente: false, strappata: false, celle: 0, stivali: false, spore: false, doppio: false, quiete: 0, q: null, gancio: null, tiro: false, lento: 0 }); resetStanze(); resetCasse(); H.p.set(0, 0, 0); H.v.set(0, 0, 0); H.seen.clear(); hero.A.y = null; hero.A.q.fresh = true;
+  resetSchivata(); resetRitmo(); resetGara(); resetArsenale(); resetAvventura(); resetQueen(); Object.assign(H, { hp: TANKS, ground: true, yaw: 0, pitch: -.08, hurt: 0, cd: 0, relic: false, open: 0, dark: 0, air: 0, buf: 0, held: false, down: 0, burn: 0, rampino: false, tuta: false, caldo: false, corrente: false, strappata: false, celle: 0, stivali: false, spore: false, doppio: false, quiete: 0, q: null, gancio: null, tiro: false, lento: 0 }); resetStanze(); resetCasse(); H.p.set(0, 0, 0); H.v.set(0, 0, 0); H.seen.clear(); hero.A.y = null; hero.A.q.fresh = true;
   gate = 0; membrane.visible = true; membrane.scale.set(1, .35, 1); relic.visible = true; shake = 0; lightHall(false); cave.fog.density = .036; for (const k in stats) stats[k] = 0;
 }
 function hang(b) { b.st = 'soffitto'; b.roll = Math.PI; b.surf = roofH; b.y = roofH(b.x, b.z) - 2 * b.h; replant(b); }

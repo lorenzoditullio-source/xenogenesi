@@ -45,9 +45,9 @@
  <div id="epoch" hidden><div><h2>La reliquia apre tre strade alla colonia</h2><section id="ways"></section></div></div>
 </div>
 <div id="over" role="alertdialog" aria-labelledby="tOver" aria-describedby="comeFu" hidden><div><h2 id="tOver">La colonia è caduta</h2><p id="comeFu"></p><div id="consiglio"></div><nav><button id="again"> <small></small></button><button id="dallaprima">Ricomincia dalla prima ondata<small>Tieni edifici, truppe e cristalli di adesso</small></button></nav></div></div>
-<div id="win" hidden><div><h2 id="vinto">La Matriarca è caduta</h2><p id="fine"></p><nav><button id="stay">Resta sul pianeta</button><button id="again2">Nuova partita</button></nav><dl id="conti"></dl></div></div>
+<div id="win" hidden><div><h2 id="vinto">La Matriarca è caduta</h2><p id="fine"></p><nav><button id="stay">Resta sul pianeta</button><button id="classVinta">Classifica</button><button id="again2">Nuova partita</button></nav><dl id="conti"></dl></div></div>
 <div id="menu" role="dialog" aria-labelledby="fermo" hidden><div><h2 id="fermo">Partita in pausa</h2>
- <p id="obiettivo"></p><button id="apriCarta">Mappa e significato dei segni</button><button id="ripeti">Ripeti la guida</button><button id="rileggi">Rileggi la storia</button><button id="vediTitoli">Titoli di coda</button><button id="apriDiario" aria-expanded="false" aria-controls="diario"></button><ul id="diario" hidden></ul>
+ <p id="obiettivo"></p><button id="apriCarta">Mappa e significato dei segni</button><button id="ripeti">Ripeti la guida</button><button id="rileggi">Rileggi la storia</button><button id="apriClass">Classifica e il tuo nome</button><button id="vediTitoli">Titoli di coda</button><button id="apriDiario" aria-expanded="false" aria-controls="diario"></button><ul id="diario" hidden></ul>
  <label for="volume">Volume <output id="volumeV"></output></label><input id="volume" type="range" min="0" max="100" step="5">
  <label for="vista">Velocità della visuale <output id="vistaV"></output></label><input id="vista" type="range" min="40" max="200" step="10">
  <div class="dito"><b id="lTasti">Pulsanti sullo schermo</b><div id="tasti" class="gruppo" role="group" aria-labelledby="lTasti"><button data-v="0.85">Piccoli</button><button data-v="1">Medi</button><button data-v="1.2">Grandi</button></div></div>
@@ -63,9 +63,10 @@
  <h3>Reperti</h3><p>Quello che riportano a casa vale per tutta la partita.</p><div id="reperti"></div></div></div>
 <div id="incontro" role="dialog" aria-labelledby="tInc" hidden><div id="veduta"></div><button id="dopo">Decido dopo</button><div><h2 id="tInc"></h2><p id="trovato"></p><div id="premio"></div><nav><button id="rischia"> <small></small></button><button id="sicuri"> <small></small></button></nav></div></div>
 <div id="gira">Metti il telefono in orizzontale</div>
+<section id="classifica" hidden role="dialog" aria-labelledby="tClass"><div><h2 id="tClass">I punteggi migliori</h2><label class="chi">Il tuo nome <input class="nome" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Scrivilo qui"></label><ol id="posti"></ol><p id="vuota">Ancora nessun punteggio: abbatti i primi ragni e la tua partita comparirà qui.</p><p>La classifica resta su questo dispositivo.</p><button id="chiudiClass">Chiudi la classifica</button></div></section>
 <section id="carta" hidden role="dialog" aria-label="Mappa"><div><canvas id="cartaC" width="640" height="640"></canvas><div><h2>Mappa</h2><ul id="legenda"></ul><button id="chiudiCarta">Chiudi la mappa</button></div></div></section>
 <div id="iris"></div>
-<div id="storia" role="dialog" tabindex="-1" aria-labelledby="titolo" hidden><button id="installa" hidden>Installa il gioco</button><p id="istruzioni" hidden>In Safari tocca <b>Condividi</b>, poi <b>Aggiungi alla schermata Home</b>. Il gioco avrà la sua icona e si aprirà a schermo intero.</p><button id="salta">Salta la storia</button><div><div aria-live="polite"><h2 id="titolo"></h2><p id="testo"></p></div><nav><button id="indietro">Indietro</button><span id="conta"></span><button id="avanti">Avanti</button></nav></div></div>
+<div id="storia" role="dialog" tabindex="-1" aria-labelledby="titolo" hidden><button id="installa" hidden>Installa il gioco</button><p id="istruzioni" hidden>In Safari tocca <b>Condividi</b>, poi <b>Aggiungi alla schermata Home</b>. Il gioco avrà la sua icona e si aprirà a schermo intero.</p><button id="salta">Salta la storia</button><div><div aria-live="polite"><h2 id="titolo"></h2><p id="testo"></p></div><div id="chiSei" hidden><label class="chi">Il tuo nome <input class="nome" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Scrivilo qui"></label></div><nav><button id="indietro">Indietro</button><span id="conta"></span><button id="avanti">Avanti</button></nav></div></div>
 <div id="ripresa" role="dialog" aria-labelledby="bentornata" hidden><div><h2 id="bentornata">La colonia ti aspettava</h2>
  <div id="scelta"><p id="dove"></p><nav><button id="dacapo">Ricomincia da capo</button><button id="riprendi">Riprendi</button></nav></div>
  <div id="conferma" hidden><p>La partita salvata andrà persa e ripartirai dall’inizio.</p><nav><button id="ripensaci">Annulla</button><button id="sicuro">Sì, ricomincia</button></nav></div></div></div>
@@ -81,6 +82,7 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
 <script src="js/gfx.js"></script>
 <script src="js/audio.js"></script>
+<script src="js/classifica.js"></script>
 <script src="js/shapes.js"></script>
 <script src="js/rig.js"></script>
 <script src="js/hero.js"></script>
