@@ -81,7 +81,7 @@ function disegnaArsenale() {
   const n = crew.filter(u => u.tipo == 'fante' && u.sel).length; $('achi').textContent = n ? `L’arma va ai ${n > 1 ? `${n} soldati scelti` : 'soldati scelti'} e ai prossimi che addestri.` : 'L’arma va a tutti i soldati e ai prossimi che addestri.';
 }
 function apriArsenale() {
-  if (fermo || pagina >= 0 || C.over || trans > 0 || H.down > 0 || !$('win').hidden || !$('epoch').hidden) return; fermo = 'arsenale'; for (const k in keys) keys[k] = false; firing = H.held = false; stick.x = stick.y = 0; if (document.pointerLockElement) document.exitPointerLock();
+  if (SF.on || fermo || pagina >= 0 || C.over || trans > 0 || H.down > 0 || !$('win').hidden || !$('epoch').hidden) return; fermo = 'arsenale'; for (const k in keys) keys[k] = false; firing = H.held = false; stick.x = stick.y = 0; if (document.pointerLockElement) document.exitPointerLock();
   disegnaArsenale(); $('arsenale').hidden = false; $('arsenale').scrollTop = 0; document.activeElement?.blur();
 }
 function chiudiArsenale() { if (fermo != 'arsenale') return; fermo = ''; $('arsenale').hidden = true; document.activeElement?.blur(); salva(); }

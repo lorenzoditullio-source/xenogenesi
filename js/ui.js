@@ -14,7 +14,7 @@ function setView(v) {
   $('swap').innerHTML = ico(c ? 'colonia' : mondo > 1 ? 'freddo' : 'caverne') + '<span>' + (mondo > 1 ? c ? 'Vai alla colonia' : 'Torna su Nivalis' : c ? 'Sali alla colonia' : 'Scendi nelle caverne') + '</span><kbd>V</kbd>'; firing = false; C.plan = null; mostraGhost(); scegli(null); resize();
   if (insegna()) { sayT = 0; $('msg').hidden = true; } else { const s = benvenuta(c); if (s) say(s, 6); else { sayT = 0; $('msg').hidden = true; } }
 }
-function swap() { if (trans > 0 || C.over || !$('win').hidden) return; if (document.pointerLockElement) document.exitPointerLock(); $('epoch').hidden = true; trans = .001; swapped = false; }
+function swap() { if (SF.on || trans > 0 || C.over || !$('win').hidden) return; if (document.pointerLockElement) document.exitPointerLock(); $('epoch').hidden = true; trans = .001; swapped = false; }
 const ways = [['militare', '#2546c7', 'Un bastione pesante protegge la colonia. Le truppe resistono la metà in più.'], ['scientifica', '#8fdde8', 'Un osservatorio studia il pianeta. Gli estrattori rendono la metà in più.'], ['simbiosi', '#e8503f', 'Un germoglio alieno cresce nella base. Un ragno su quattro non attacca più.']];
 $('ways').innerHTML = ways.map(([k, c, d]) => `<button data-k="${k}" style="--k:${c}">${foto(k + 1)}<b>Via ${k == 'simbiosi' ? 'della simbiosi' : k}</b><span>${d}</span></button>`).join('');
 function evolve(k) { rafforza(() => { C.era = 2; C.way = k; }); place(k, 2, -13); $('epoch').hidden = true; H.caldo = true; evo(); trillo(); annuncia(`La colonia entra nella seconda epoca, via ${k}. La reliquia si è accesa: il tuo raggio ora brucia le membrane e colpisce il doppio.`, 9); }
@@ -31,7 +31,7 @@ function newGame() {
   for (const c of corpses) releaseSpider(c); corpses.length = 0; for (const sc of [cave, land]) { sc.fx.list.length = 0; for (const q of sc.fx.puffs) q.s.visible = false; }
   resetCave(); resetLand(); dimentica(); resetObiettivi(); resetGuida(imparata() ? LEZIONI.length : 0); $('win').hidden = $('over').hidden = $('epoch').hidden = true; trans = 0; swapped = false; tanks(); evo(); setView('cave');
 }
-$('again2').onclick = () => { cancella(); newGame(); }; $('stay').onclick = () => { $('win').hidden = true; say(mondo > 1 ? 'Nivalis è silenziosa. Puoi restare quanto vuoi.' : 'In fondo alla sala si è acceso un portale. Raggiungilo per seguire il segnale.', 8); };
+$('again2').onclick = () => { cancella(); newGame(); }; $('stay').onclick = () => { $('win').hidden = true; say(mondo > 1 ? 'Puoi restare quanto vuoi. Dalla pausa puoi provare la sfida a ondate.' : 'In fondo alla sala si è acceso un portale. Raggiungilo per seguire il segnale.', 8); };
 $('def').onclick = swap;
 for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, audio, true);   // su telefono vale solo il momento in cui il dito si stacca
 $('swap').onclick = e => { e.currentTarget.blur(); swap(); };

@@ -146,7 +146,7 @@ function attraversa() {
 }
 function abita(k, x, z, st = 'terra') { const b = hatch(k, x, walkS(x, z), z, z * 1.7, st); b.filo = 0; replant(b); return b; }
 function stepPortale(dt, t) {
-  const p = portali[0]; p.visible = Q.won; if (!Q.won) return; p.giro.rotation.z = t * .6; PN.dentro += dt; if (H.p.z < -98.4 && Math.abs(H.p.x) < 2 && PN.dentro > 1 && !H.down) attraversa();
+  const p = portali[0]; p.visible = Q.won && !SF.on; if (!p.visible) return; p.giro.rotation.z = t * .6; PN.dentro += dt; if (H.p.z < -98.4 && Math.abs(H.p.x) < 2 && PN.dentro > 1 && !H.down) attraversa();
 }
 
 /* ---------- freddo e ragnatele ---------- */
