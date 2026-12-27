@@ -20,7 +20,7 @@ function fotografa() {
 }
 /* tace se la memoria è piena o vietata: si gioca lo stesso */
 const conserva = (k, s) => { try { localStorage.setItem(k, JSON.stringify(s)); } catch { } };
-function salva() { salvaT = OGNI; if (pagina >= 0 || fermo == 'ripresa' || fermo == 'titoli' || C.over || SF.on) return; registra(); conserva(CHIAVE, fotografa()); }
+function salva() { salvaT = OGNI; if (pagina >= 0 || fermo == 'ripresa' || fermo == 'titoli' || C.over || SF.on) return; contaGiorno(); registra(); conserva(CHIAVE, fotografa()); }
 function cancella() { try { localStorage.removeItem(CHIAVE); localStorage.removeItem(ONDATA); } catch { } }
 /* una partita con tutti i pezzi al loro posto, altrimenti niente */
 function integra(s) {

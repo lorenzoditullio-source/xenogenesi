@@ -33,5 +33,12 @@ module.exports = prova => [
     const o = await collega(p); await o.altri(Array.from({ length: 40 }, (_, i) => ['Nome lunghissim', 3000000 - i])); await prepara(p); for (const [width, height] of [[390, 780], [852, 393], [320, 568]]) {
       await p.setViewportSize({ width, height }); await p.evaluate(() => { chiamati('Lince'); apriClassifica(null, 'sfida'); vediTutti(true); }); await calma(p); assert.deepEqual(await p.evaluate(() => [$('posti').children.length, $('classifica').scrollWidth <= innerWidth, [...document.querySelectorAll('#classifica button')].filter(b => b.offsetParent).every(b => { const q = b.getBoundingClientRect(); return q.height >= 43 && q.right <= innerWidth; })]), [30, true, true], `${width}`); await p.evaluate(() => chiudiClassifica());
     } await p.evaluate(() => { apriClassifica(null, 'sfida'); }); await p.tap('#partecipa'); await calma(p); assert.match(await p.textContent('#statoCo'), /41° posto.*primi trenta/);
-  }, true)
+  }, true),
+
+  prova('contatore: conta la partita nuova, la sfida e il giorno una volta sola, senza dire chi gioca', async p => {
+    const o = await collega(p), attesa = n => p.waitForTimeout(150).then(() => assert.equal(o.richieste.length, n)); await p.evaluate(() => { salva(); contaUna('nuove'); }); await attesa(0);   // nelle prove tace
+    await p.evaluate(() => { window.__manual = false; chiamati('Lince'); only(() => false); clearFoes(); stats.t = 5; salva(); }); await attesa(0); o.giu = true; await p.evaluate(() => { stats.t = 30; salva(); }); await attesa(1); assert.equal(await p.evaluate(() => NUMERI.giorno), ''); o.giu = false;
+    await p.evaluate(() => { NUMERI.inViaggio = false; salva(); salva(); }); await attesa(2); await p.evaluate(() => { NUMERI.inViaggio = false; salva(); }); await attesa(2); await p.evaluate(() => { rileggi(() => {}); chiudiStoria(); }); await attesa(2); await p.evaluate(() => { apriStoria(); chiudiStoria(); Q.won = true; apriSfida(); }); await attesa(4);
+    assert.deepEqual(o.richieste.slice(1), [{ azione: 'conta', cosa: 'giocatori' }, { azione: 'conta', cosa: 'nuove' }, { azione: 'conta', cosa: 'sfide' }]); assert.equal(o.DB.s.prepare('SELECT SUM(n) n FROM conteggi').get().n, 3);
+  })
 ];
