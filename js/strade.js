@@ -3,12 +3,12 @@
 /* una strada nuova costa un'ambra dei Primi e poi punti (per un'arma) o cristalli (per una difesa). Tornare a una strada già aperta di un'arma non costa nulla; cambiare strada a una difesa costa solo i cristalli */
 const PEDAGGIO = { punti: 40, ore: 120 };
 /* cambia: i valori che sostituiscono quelli di ARMI o, al livello 3, quelli di EDIFICI
-   salta: ragni su cui rimbalza   carica: il colpo speciale, uno ogni tanti   spinge: metri al secondo   scossa: vicini colpiti, metri, parte del danno   inchioda: secondi
+   salta: ragni su cui rimbalza   carica: il colpo speciale, uno ogni quanti spari   spinge: metri al secondo   scossa: vicini colpiti, metri, parte del danno   inchioda: secondi
    brace: raggio, secondi, danno al secondo   brina: secondi, velocità che resta   ogni, colpi: per una difesa, secondi e bersagli */
 const STRADE = {
   raggio: {
     rimbalzo: { nome: 'Rimbalzo', dice: 'Ogni colpo salta su un secondo ragno vicino.', cambia: { salta: 1 } },
-    sovraccarico: { nome: 'Sovraccarico', dice: 'Un colpo su cinque è carico: colpisce forte e scoppia.', cambia: { carica: { ogni: 5, danno: 3, scoppio: 2.2, vel: 34 } } },
+    sovraccarico: { nome: 'Sovraccarico', dice: 'Un colpo su cinque è carico: colpisce forte e scoppia.', cambia: { carica: { quanti: 5, danno: 3, scoppio: 2.2, vel: 34 } } },
   },
   ventaglio: {
     spinta: { nome: 'Spinta', dice: 'Scaglia via i ragni che ti saltano addosso.', cambia: { spinge: 8 } },
@@ -104,7 +104,7 @@ let bruciaT = 0, ambraPrima = 0;
 function stepStrade(dt) {
   for (const l of lampi.values()) for (const q of l) if (q.o.visible && (q.t -= dt) < 0) q.o.visible = false; for (const s of sites) if (s.via == 'scariche' && s.k >= 1) scarica(s, dt);
   if ((bruciaT -= dt) < 0) {
-    bruciaT = .4; for (const q of cave.pools) if (q.m.visible && q.mio) for (let i = bugs.length; i--;) { const b = bugs[i]; if (b.m.visible && !b.air && b.st != 'soffitto' && b.st != 'agguato' && Math.hypot(b.x - q.x, b.z - q.z) < q.now + b.S * .4) strike(b, q.mio * .4, 0, 0); }
+    bruciaT = .4; for (const q of cave.pools) if (q.m.visible && q.mio) for (let i = bugs.length; i--;) { const b = bugs[i]; if (b?.m.visible && !b.air && b.st != 'soffitto' && b.st != 'agguato' && Math.hypot(b.x - q.x, b.z - q.z) < q.now + b.S * .4) strike(b, q.mio * .4, 0, 0); }
     for (const q of land.pools) if (q.m.visible && q.mio) for (let i = foes.length; i--;) { const f = foes[i]; if (!f.air && Math.hypot(f.x - q.x, f.z - q.z) < q.now + f.S * .4) damage(f, q.mio * .4); }
   }
   /* la prima volta che c'è di che scegliere, una riga lo dice */

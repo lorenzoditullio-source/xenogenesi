@@ -191,7 +191,7 @@ const tinte = Object.fromEntries(Object.entries(ARMI).map(([k, a]) => [k, k == '
 const bA = V(0, 0, 0), bB = V(0, 0, 0), bC = V(0, 0, 0), bD = V(0, 0, 0);
 const mid = (b, out) => out.set(b.x, b.y + b.h, b.z), girth = b => b.S * .92 + .2;
 function shoot() {
-  if (H.cd > 0 || H.down > 0) return; if (!bolts.some(q => !q.o.visible)) return; let w = armaOra(); if (w.carica) { H.serie = (H.serie || 0) + 1; if (H.serie % w.carica.ogni == 0) w = w.carica; else w = ARMI[AR.arma]; } H.cd = w.ogni * ritmo(); const hot = H.caldo, c = hot ? COL.coral : w.tinta;
+  if (H.cd > 0 || H.down > 0) return; if (!bolts.some(q => !q.o.visible)) return; let w = armaOra(); if (w.carica) { H.serie = (H.serie || 0) + 1; if (H.serie % w.carica.quanti == 0) w = w.carica; else w = ARMI[AR.arma]; } H.cd = w.ogni * ritmo(); const hot = H.caldo, c = hot ? COL.coral : w.tinta;
   if (w.peso || w.piena) { tone(.2, .22, 260, 70, 'square'); noise(.16, .4, 700, 160); } else if (w.passa) { tone(.4, .2, hot ? 900 : 1900, 120, 'sawtooth'); noise(.3, .4, 5200, 500); } else if (w.colpi > 1) { noise(.26, .7, 1500, 160); tone(.14, .2, 300, 60, 'square'); } else { tone(.16, .2, hot ? 520 : 1300, 90, 'square'); noise(.12, .35, 2400, 300); } const near = hero.A.aim > .8; hero.A.hold = 1.3; hero.A.rec = 1;
   /* mira: il punto sotto il mirino, con un piccolo aiuto se un ragno è vicino alla linea di tiro */
   cam.getWorldDirection(bD); bA.copy(cam.position).addScaledVector(bD, 30); let best = coarse ? .17 : .04;
@@ -209,13 +209,14 @@ function shoot() {
 const sP = V(0, 0, 0);
 function scoppia(p, w, n, c) {
   sP.copy(p); if (w.brace) brace(cave, sP.x, sP.z, w.brace, forza('potenza') * (H.caldo ? 2 : 1)); if (w.brina) for (let i = 0; i < 9; i++) puffAt(cave, sP.x + Math.sin(i * .7) * 2, sP.y + .4, sP.z + Math.cos(i * .7) * 2, { c: 0xcfeeff, size: 2, grow: 2, life: 1.2, o: .4, vy: .4 }); noise(.6, .9, 700, 50, 1, 'lowpass'); tone(.4, .25, 120, 34, 'square'); shake = Math.max(shake, w.peso ? .5 : .2); burst(cave, sP, { n: 30, c, k: 2.4, sp: 8, up: 5, size: .1, life: .6 }); puffAt(cave, sP.x, sP.y + .3, sP.z, { c, size: w.scoppio, grow: 1.5, life: .28, o: .9, vy: 0, add: true }); puffAt(cave, sP.x, sP.y + .5, sP.z, { c: cave.dustC, size: 2, grow: 2.4, life: .9, o: .35, vy: .6 });
-  const q = stanza(sP.x, sP.z); for (let i = bugs.length; i--;) { const b = bugs[i]; if (!b.m.visible || b.st == 'agguato') continue; const dx = b.x - sP.x, dz = b.z - sP.z, d = Math.max(0, Math.hypot(dx, b.y + b.h - sP.y, dz) - girth(b)); if (d < (b.q == q ? w.scoppio : .5)) { const l = Math.hypot(dx, dz) || 1; if (w.brina) rallenta(b, w.brina[1], w.brina[0]); strike(b, n * (1 - .5 * d / w.scoppio), dx / l, dz / l); } }
+  const q = stanza(sP.x, sP.z); for (let i = bugs.length; i--;) { const b = bugs[i]; if (!b?.m.visible || b.st == 'agguato') continue; const dx = b.x - sP.x, dz = b.z - sP.z, d = Math.max(0, Math.hypot(dx, b.y + b.h - sP.y, dz) - girth(b)); if (d < (b.q == q ? w.scoppio : .5)) { const l = Math.hypot(dx, dz) || 1; if (w.brina) rallenta(b, w.brina[1], w.brina[0]); strike(b, n * (1 - .5 * d / w.scoppio), dx / l, dz / l); } }
 }
 function stepBolts(dt) {
+  /* un colpo può abbatterne più d’uno, con la scossa o quando cade il Guardiano: l’elenco si accorcia mentre lo si scorre */
   for (const b of bolts) if (b.o.visible) {
     const p = b.o.position; bA.copy(p); b.t -= dt; const w = b.a, n = w.danno * forza('potenza') * (H.caldo ? 2 : 1); if (w.peso) { b.v.y -= w.peso * dt; b.o.rotation.x += dt * 9; } p.addScaledVector(b.v, dt); const qs = stanza(p.x, p.z); let hit = p.y < standH(p.x, p.z, p.y + .5) || !(qs?.aria(p.x, p.y, p.z) || p.y < roof(p.x, p.z) && Math.abs(p.x) < cR(p.z)), col = H.caldo ? COL.coral : w.tinta;
     bD.subVectors(p, bA); const l2 = bD.lengthSq() || 1;
-    for (let i = bugs.length; i--;) { const q = bugs[i]; if (!q.m.visible || q.st == 'agguato' || b.presi.has(q)) continue;
+    for (let i = bugs.length; i--;) { const q = bugs[i]; if (!q?.m.visible || q.st == 'agguato' || b.presi.has(q)) continue;
       mid(q, bC); const k = clamp(bB.subVectors(bC, bA).dot(bD) / l2, 0, 1); bB.copy(bA).addScaledVector(bD, k); if (bB.distanceTo(bC) > girth(q)) continue;
       if (w.passa) b.presi.add(q); else { hit = true; p.copy(bB); } const L = b.v.length(); const ux = b.v.x / L, uz = b.v.z / L; if (!w.scoppio) { const altri = n * (b.salti < (w.salta || 0) ? .7 : 1); strike(q, altri, ux, uz); if (w.salta) b.presi.add(q); if (dopoIlColpo(b, q, n, ux, uz)) hit = false; } burst(cave, bB, { n: 9, c: q.s.pozza ? 0x8fc41a : 0x8a1420, k: 1, sp: 3.5, up: 3, size: .06, life: .5 }); if (hit || w.salta) break;
     }

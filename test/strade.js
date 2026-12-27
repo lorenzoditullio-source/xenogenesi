@@ -47,6 +47,21 @@ module.exports = prova => [
     assert.deepEqual(r.base, [1, 0]); assert.equal(r.salta[0], 1); assert.ok(r.salta[1] > .5, JSON.stringify(r)); assert.deepEqual(r.l.slice(0, 4), [1, 1, 1, 1]); assert.ok(r.l[4] >= 3, JSON.stringify(r));
   }),
 
+  prova('strade: chi tiene premuto Spara non resta mai senza colpi, con nessuna strada', async p => {
+    await p.evaluate(attrezzi); const r = await p.evaluate(() => {   // la pausa più lunga fra due spari, rispetto a quella dell'arma di base
+      arsenalePieno(); const o = {}; for (const k in ARMI) for (const v of ['', ...Object.keys(STRADE[k])]) { AR.arma = k; AR.strade[k] = v; H.cd = 0; H.serie = 0; let max = 0; for (let i = 0; i < 12; i++) { H.cd = 0; bolts.forEach(b => b.o.visible = false); shoot(); max = Math.max(max, H.cd); } o[k + ' ' + v] = +(max / (ARMI[k].ogni * ritmo())).toFixed(2); } return o;
+    });
+    for (const k in r) assert.ok(r[k] > 0 && r[k] < 1.6, `${k}: pausa ${r[k]} volte quella di base`);
+  }),
+
+  prova('strade: la scossa della Lancia può uccidere i vicini mentre il colpo passa', async p => {
+    await p.evaluate(attrezzi); const r = await p.evaluate(() => {
+      arsenalePieno(); const dove = [[1.5, -10], [-1.5, -10], [0, -9]]; sparo('lancia', 'catena', dove); bersagli.forEach(b => b.hp = .1); mira({ x: 0, y: bersagli[2].y + bersagli[2].h, z: -9 }); H.cd = 0; shoot();   // il colpo prende l'ultimo dell'elenco, la scossa gli altri due
+      for (let i = 0; i < 40; i++) { bersagli.forEach((b, i) => { b.x = dove[i][0]; b.z = dove[i][1]; }); __x.step(1 / 60); } return bersagli.filter(b => bugs.includes(b)).length;
+    });
+    assert.equal(r, 0);
+  }),
+
   prova('strade: il Ventaglio scaglia via i ragni oppure arriva lontano', async p => {
     await p.evaluate(attrezzi); const r = await p.evaluate(() => {
       arsenalePieno(); const dove = via => { sparo('ventaglio', via, [[0, -5]], .55, 'straziatore'); return -bersagli[0].z; }; return { base: dove(''), spinta: dove('spinta'), corto: sparo('ventaglio', '', [[0, -15]])[0], lungo: sparo('ventaglio', 'canna', [[0, -15]])[0] };
