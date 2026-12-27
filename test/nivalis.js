@@ -11,7 +11,7 @@ module.exports = prova => [
       clearFoes(); only(() => false); const chiuso = portali[0].visible; H.relic = true; H.open = 1; Q.won = true; stand(0, -95); run(1.2); H.yaw = 0; const aperto = portali[0].visible; keys.KeyW = true; run(1.2); keys.KeyW = false; const storia = [mondo, pagina, $('titolo').textContent]; chiudiStoria(); run(.5);
       const qui = [mondo, view, Math.round(H.p.z), bugs.length, grotta.visible, nivalis.visible], nemici = bugs[0].kind; run(2); H.yaw = Math.PI; keys.KeyW = true; run(1.4); keys.KeyW = false; const via = [mondo, grotta.visible, nivalis.visible, bugs.length, H.p.z < -80]; run(1.2); stand(0, -99); const caso = Math.random; Math.random = () => 0; __x.step(1 / 60); Math.random = caso; run(.1); return { chiuso, aperto, storia, qui, nemici, via, ancora: [mondo, pagina, bugs.length] };
     });
-    assert.deepEqual(r, { chiuso: false, aperto: true, storia: [2, 0, 'Dall’altra parte'], qui: [2, 'cave', 2, 7, false, true], nemici: 'brinato', via: [1, true, false, 0, true], ancora: [2, -1, 7] });
+    assert.deepEqual(r, { chiuso: false, aperto: true, storia: [2, 0, 'Dall’altra parte'], qui: [2, 'cave', 2, 8, false, true], nemici: 'brinato', via: [1, true, false, 0, true], ancora: [2, -1, 8] });
   }),
 
   prova('nivalis: il freddo sale, i bracieri scaldano e fanno da ripartenza', async p => {
@@ -123,7 +123,7 @@ module.exports = prova => [
       PN.fuochi[0] = PN.fuochi[1] = true; PN.campo = 1; PN.fari[0] = 1; stand(1, -80); run(.1); const s = JSON.parse(JSON.stringify(fotografa())); newGame(); const nuova = [mondo, grotta.visible, PN.fuochi.some(k => k), bugs.length]; ripristina(s); run(.1);
       const torna = [mondo, nivalis.visible, PN.fuochi[1], PN.fari[0], PN.campo, Math.round(H.p.z), bugs.length, bugs.every(b => SPECIE[b.kind] && b.z < 6)]; stand(0, -48); H.p.y = -3; const orlo = riparo(); delete s.nivalis; delete s.mondo; ripristina(s); return { nuova, torna, orlo, vecchio: [mondo, PN.fari[0]] };
     });
-    assert.deepEqual(r, { nuova: [1, true, false, 7], torna: [2, true, true, 1, 1, -80, 7, true], orlo: [-3.1, -35], vecchio: [1, 0] });
+    assert.deepEqual(r, { nuova: [1, true, false, 7], torna: [2, true, true, 1, 1, -80, 8, true], orlo: [-3.1, -35], vecchio: [1, 0] });
   }),
 
   prova('nivalis: sul telefono barra del freddo, comandi e scelta finale stanno nello schermo', async p => {
