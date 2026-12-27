@@ -1,11 +1,14 @@
 // Il servizio della classifica comune: un Worker di Cloudflare con un database D1. Riceve solo richieste POST con un testo JSON:
 //   { azione: 'leggi', tipo, chiave? }   { azione: 'segna', tipo, chiave, nome, punti, esito, liv }   { azione: 'togli', chiave }   { azione: 'conta', cosa }
-// In più GET /numeri: una pagina con quanti giocano ogni giorno
+// In più GET /numeri: una pagina con quanti giocano ogni giorno, e /stanza/ABCD: il collegamento per giocare in due (vedi stanza.mjs)
 // Conserva soprannome, punti, esito, difficoltà e giorno. Non conserva indirizzi di rete né altro su chi gioca. I conteggi sono solo somme per giorno
+
+import { Stanza, apriPorta } from './stanza.mjs';
+export { Stanza };
 
 const TIPI = { avventura: 40000, sfida: 3000000 };                                // punteggio più alto credibile
 const ESITI = { avventura: /^(Prima esplorazione|Ondata \d{1,3}|Matriarca battuta|Arrivo su Nivalis|Guardiano battuto|Storia finita)$/, sfida: /^Ondata \d{1,3}$/ };
-const LIVELLI = ['facile', 'normale', 'difficile'], MOSTRA = 30, TIENI = 1000, NOMI = 6, LUNGO = 14, PESO = 1000, COSE = { giocatori: 'Hanno giocato', nuove: 'Partite nuove', sfide: 'Sfide a ondate' };
+const LIVELLI = ['facile', 'normale', 'difficile'], MOSTRA = 30, TIENI = 1000, NOMI = 6, LUNGO = 14, PESO = 1000, COSE = { giocatori: 'Hanno giocato', nuove: 'Partite nuove', sfide: 'Sfide a ondate', coppie: 'Partite in due' };
 const BRUTTE = /cazz|merd|stronz|puttan|troi[ae]|vaffa|frocio|negr[oi]|coglion|bastard|fuck|shit|bitch|nigg|hitler|nazi|porco ?d|dio ?(cane|porco)/i;
 export const pulito = s => typeof s == 'string' ? s.normalize('NFC').replace(/[^\p{L}\p{N} .'’_-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, LUNGO).trim() : '';
 const chiaveBuona = k => typeof k == 'string' && /^[0-9a-f-]{32,40}$/.test(k), impronta = async k => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(k)))].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -38,9 +41,9 @@ async function numeri(db) {
 }
 export default {
   async fetch(richiesta, env) {
-    if (richiesta.method == 'OPTIONS') return new Response(null, { status: 204, headers: { ...TESTATE, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type' } }); const pagina = richiesta.method == 'GET' && new URL(richiesta.url).pathname == '/numeri'; if (richiesta.method != 'POST' && !pagina) return no('metodo', 405);
+    if (richiesta.method == 'OPTIONS') return new Response(null, { status: 204, headers: { ...TESTATE, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type' } }); const via = new URL(richiesta.url).pathname, pagina = richiesta.method == 'GET' && via == '/numeri', stanza = richiesta.method == 'GET' && via.startsWith('/stanza/'); if (richiesta.method != 'POST' && !pagina && !stanza) return no('metodo', 405);
     try {
-      if (env.FRENO && !(await env.FRENO.limit({ key: richiesta.headers.get('cf-connecting-ip') || 'nessuno' })).success) return no('troppe richieste', 429); if (pagina) return await numeri(env.DB);
+      if (env.FRENO && !(await env.FRENO.limit({ key: richiesta.headers.get('cf-connecting-ip') || 'nessuno' })).success) return no('troppe richieste', 429); if (stanza) return await apriPorta(richiesta, env); if (pagina) return await numeri(env.DB);
       if (!(+richiesta.headers.get('content-length') <= PESO)) return no('peso', 413); const testo = await richiesta.text(); if (testo.length > PESO) return no('peso', 413); let q; try { q = JSON.parse(testo); } catch { return no('formato'); } if (!q || typeof q != 'object') return no('formato');
       if (q.chiave !== undefined && !chiaveBuona(q.chiave)) return no('chiave'); const chi = q.chiave ? await impronta(q.chiave) : '';
       if (q.azione == 'togli') { if (!chi) return no('chiave'); const r = await env.DB.prepare('DELETE FROM punteggi WHERE chi = ?').bind(chi).run(); return dai({ tolti: r.meta.changes }); }
