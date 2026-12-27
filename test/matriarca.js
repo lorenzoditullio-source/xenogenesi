@@ -156,6 +156,6 @@ module.exports = prova => [
       const sopra = ['#msg', '#map', '#top .plate', '#swap', '#pausa', '#alarm', '#stick', '#jump', '#fire'].filter(s => tocca(barra, box(s))); Q.wait = 1e9; for (let i = 0; i < 9 && !Q.won; i++) { woundQueen(1e4, 'occhio', 0, -1); run(.2); } run(12); hud();
       const w = [...document.querySelectorAll('#win button')].map(b => b.getBoundingClientRect()); return { dentro: barra[0] >= 0 && barra[2] <= innerWidth, sopra, bottoni: w.length, visibili: w.every(b => b.height >= 44 && b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight) };
     });
-    assert.deepEqual(r, { dentro: true, sopra: [], bottoni: 2, visibili: true });
+    assert.deepEqual(r, { dentro: true, sopra: [], bottoni: 3, visibili: true });
   }, true)
 ];
