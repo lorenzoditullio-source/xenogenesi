@@ -271,7 +271,7 @@ function stepBrood(c, dt, alive, room, birth) {
 }
 
 /* ---------- pozze di acido ---------- */
-const POOLS = { n: 9 };
+const POOLS = { n: 12 };
 function makePools(sc, ground) {
   const N = 9, A = 30, idx = []; for (let j = 0; j < N; j++) for (let i = 0; i < A; i++) { const a = j * (A + 1) + i; idx.push(a, a + 1, a + A + 1, a + 1, a + A + 2, a + A + 1); }
   sc.pools = Array.from({ length: POOLS.n }, () => {
@@ -283,17 +283,17 @@ function makePools(sc, ground) {
 function openPool(sc, x, z, r, life) {
   const q = sc.pools.find(p => !p.m.visible) || sc.pools.reduce((a, b) => a.life - a.t < b.life - b.t ? a : b), p = q.m.geometry.attributes.position, n = q.m.geometry.attributes.normal, R1 = r * 1.4;
   for (let j = 0, k = 0; j <= q.N; j++) for (let i = 0; i <= q.A; i++, k++) { const a = i / q.A * TAU, d = j / q.N * R1, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d; p.setXYZ(k, X, sc.poolG(X, Z) + .07, Z); n.setXYZ(k, 0, 1, 0); }
-  p.needsUpdate = n.needsUpdate = true; Object.assign(q, { x, z, y: sc.poolG(x, z), r, t: 0, life, now: 0 }); q.m.visible = true; return q;
+  p.needsUpdate = n.needsUpdate = true; Object.assign(q, { x, z, y: sc.poolG(x, z), r, t: 0, life, now: 0, mio: 0 }); q.m.material.u.uHit.value = 0; q.m.visible = true; return q;
 }
 function stepPools(sc, dt) {
   for (const q of sc.pools) if (q.m.visible) {
     q.t += dt; if (q.t > q.life) { q.m.visible = false; q.now = 0; continue; }
     const k = (1 - Math.pow(1 - Math.min(1, q.t / .7), 3)) * smooth(q.life - q.t, 0, 1.3); q.now = q.r * k; q.m.material.u.uPool.value.set(q.x, q.z, Math.max(.001, q.now * 1.12)); q.m.material.u.uPulse.value = 3 - 2 * smooth(q.t, 0, .6);
-    if (Math.random() < dt * 9 * k) { const a = Math.random() * TAU, d = Math.sqrt(Math.random()) * q.now * .8; burst(sc, { x: q.x + Math.cos(a) * d, y: q.y + .12, z: q.z + Math.sin(a) * d }, { n: 2, c: COL.acid, k: 1.6, sp: .5, up: 1.7, size: .06, life: .6, g: 5 }); }
-    if (Math.random() < dt * 2.2 * k) puffAt(sc, q.x + (Math.random() - .5) * q.now, q.y + .3, q.z + (Math.random() - .5) * q.now, { c: 0x9fc040, size: 1.1, grow: 2.2, life: 1.8, o: .16, vy: .8 });
+    if (Math.random() < dt * 9 * k) { const a = Math.random() * TAU, d = Math.sqrt(Math.random()) * q.now * .8; burst(sc, { x: q.x + Math.cos(a) * d, y: q.y + .12, z: q.z + Math.sin(a) * d }, { n: 2, c: q.mio ? 0xff7a20 : COL.acid, k: q.mio ? 3 : 1.6, sp: .5, up: q.mio ? 3.4 : 1.7, size: .06, life: .6, g: 5 }); }
+    if (Math.random() < dt * 2.2 * k) puffAt(sc, q.x + (Math.random() - .5) * q.now, q.y + .3, q.z + (Math.random() - .5) * q.now, { c: q.mio ? 0xff8a30 : 0x9fc040, size: 1.1, grow: 2.2, life: q.mio ? .8 : 1.8, o: q.mio ? .4 : .16, vy: q.mio ? 1.6 : .8, add: !!q.mio });
   }
 }
-const inPool = (sc, x, z, m = 0) => sc.pools.find(q => q.m.visible && q.now > .4 && Math.hypot(x - q.x, z - q.z) < q.now * .94 + m);
+const inPool = (sc, x, z, m = 0) => sc.pools.find(q => q.m.visible && !q.mio && q.now > .4 && Math.hypot(x - q.x, z - q.z) < q.now * .94 + m);
 function splash(c) {
   const p = c.s.pozza, v = near01(c), y = c.y + c.h; openPool(c.sc, c.x, c.z, p.raggio, p.durata);
   burst(c.sc, { x: c.x, y, z: c.z }, { n: 54, c: COL.acid, k: 1.1, sp: 6.5, up: 6, size: .085, life: .9, g: 15 }); burst(c.sc, { x: c.x, y, z: c.z }, { n: 14, c: c.s.colori.pelle, sp: 5, up: 5, size: .17, life: 1, g: 15 });

@@ -77,7 +77,7 @@ function stepCasse() {
   for (let i = 0; i < CASSE.length; i++) {
     const c = CASSE[i], si = c.g.visible = cassaQui(c, i); if (!si || H.down > 0 || Math.hypot(H.p.x - c.x, H.p.z - c.z) > 1.5 || Math.abs(H.p.y - c.y) > 2) continue;
     PA.casse.add(i); c.g.visible = false; guadagna(PREMIO_CASSA, true); C.ore += ORE_CASSA; heal(1); burst(cave, c.g.position, { n: 20, c: 0xffc27a, k: 3, sp: 4, up: 4, size: .07, life: .8, g: 6 }); [440, 660, 880].forEach((f, k) => setTimeout(() => tone(.2, .1, f, f, 'triangle'), k * 90));
-    say(`Cassa della squadra di Varga: ${PREMIO_CASSA} punti, ${ORE_CASSA} cristalli e una cella di energia. Ne restano ${CASSE.length - PA.casse.size}.`, 5); salva();
+    say(`Cassa della squadra di Varga: ${PREMIO_CASSA} punti, ${ORE_CASSA} cristalli, un’ambra dei Primi e una cella di energia. Ne restano ${CASSE.length - PA.casse.size}.`, 5); salva();
   }
 }
 

@@ -20,10 +20,10 @@ function ritrova(s) {
 
 /* la superficie torna a quel momento, riparata, con il campo libero, la squadra in salute e un aiuto. Quello che si è trovato esplorando, i punti e la mappa restano di adesso */
 function soccorsa() {
-  const f = RI.foto, { sites: edifici, livelli, poteri, missioni, spedizioni, frammenti, covi, luoghi } = f, adesso = fotografa(), pochi = Math.max(0, SOCCORSO.truppe - f.crew.length);
+  const f = RI.foto, { sites: edifici, livelli, strade, poteri, missioni, spedizioni, frammenti, covi, luoghi } = f, adesso = fotografa(), pochi = Math.max(0, SOCCORSO.truppe - f.crew.length);
   const ore = Math.round(Math.max(f.C.ore, SOCCORSO.base + SOCCORSO.ondata * (f.C.n + 1)) + SOCCORSO.ancora * (RI.volte - 1));
   return copia({
-    ...adesso, sites: edifici, livelli, poteri, missioni, spedizioni, frammenti, covi, luoghi, foes: [], view: 'colony', caduta: true, aiuto: Math.round(ore - f.C.ore), stats: { ...adesso.stats, waves: f.stats.waves },
+    ...adesso, sites: edifici, livelli, strade, poteri, missioni, spedizioni, frammenti, covi, luoghi, foes: [], view: 'colony', caduta: true, aiuto: Math.round(ore - f.C.ore), stats: { ...adesso.stats, waves: f.stats.waves },
     C: { ...f.C, hp: 100, ore, wave: SOCCORSO.pausa * liv().attesa, ...vistaBase() },
     crew: [...f.crew.map(([x, z, , ...u]) => [x, z, 999, ...u]), ...Array(pochi).fill([99, 99, 999, false, AR.dota, 'fante'])],
   });
