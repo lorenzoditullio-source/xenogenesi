@@ -258,6 +258,7 @@ Per farlo comparire:
 | `js/queen.js` | lo scontro con la Matriarca: mosse, fasi, segni a terra, morte. I numeri da regolare sono in cima |
 | `js/nivalis.js` | il secondo pianeta: canyon, freddo, bracieri, fari, Guardiano, finali |
 | `js/avventura.js` | messaggi di Varga, diario |
+| `js/musica.js` | la musica, che cresce con il pericolo |
 | `js/classifica.js` | il nome di chi gioca, il punteggio e la classifica su questo dispositivo |
 | `js/voce.js` | i messaggi di Varga come sottotitoli, una frase per volta |
 | `js/ritmo.js` | passo lungo dove non c'è pericolo, agguati a chi cammina in pace, cerchio di ritorno dalle grandi caverne |

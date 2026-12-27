@@ -5,21 +5,21 @@ const LIVELLI = {   // moltiplicatori: danni subiti, ragni per ondata, attesa fr
   normale: { danni: 1, ragni: 1, attesa: 1, resistenza: 1, dice: 'L’equilibrio pensato per la prima partita.' },
   difficile: { danni: 1.5, ragni: 1.3, attesa: .8, resistenza: 1.3, dice: 'Colpi più pesanti, ragni più duri, poco respiro.' },
 };
-const TASTI = [.85, 1, 1.2], imp = { volume: 100, vista: 100, tasti: 1, livello: 'normale' };
+const TASTI = [.85, 1, 1.2], imp = { volume: 100, musica: 80, vista: 100, tasti: 1, livello: 'normale' };
 const liv = () => LIVELLI[imp.livello], guadagno = () => VOLUME * imp.volume / 100;
 try {
   const s = JSON.parse(localStorage.getItem('xenogenesi-impostazioni')) || {};
-  if (s.volume >= 0 && s.volume <= 100) imp.volume = +s.volume; if (s.vista >= 40 && s.vista <= 200) imp.vista = +s.vista; if (TASTI.includes(s.tasti)) imp.tasti = s.tasti; if (Object.hasOwn(LIVELLI, s.livello)) imp.livello = s.livello;
+  if (s.volume >= 0 && s.volume <= 100) imp.volume = +s.volume; if (s.musica >= 0 && s.musica <= 100) imp.musica = +s.musica; if (s.vista >= 40 && s.vista <= 200) imp.vista = +s.vista; if (TASTI.includes(s.tasti)) imp.tasti = s.tasti; if (Object.hasOwn(LIVELLI, s.livello)) imp.livello = s.livello;
 } catch { }
 
 /* mostra i valori scelti e li applica */
 function applica() {
   if (master) master.gain.value = guadagno(); document.documentElement.style.setProperty('--g', imp.tasti);
-  for (const k of ['volume', 'vista']) { const e = $(k); e.value = imp[k]; e.style.setProperty('--p', (imp[k] - e.min) / (e.max - e.min)); $(k + 'V').textContent = k == 'volume' && !imp[k] ? 'spento' : imp[k] + '%'; }
+  for (const k of ['volume', 'musica', 'vista']) { const e = $(k); e.value = imp[k]; e.style.setProperty('--p', (imp[k] - e.min) / (e.max - e.min)); $(k + 'V').textContent = k != 'vista' && !imp[k] ? k == 'volume' ? 'spento' : 'spenta' : imp[k] + '%'; }
   for (const k of ['tasti', 'livello']) for (const b of $(k).querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v == imp[k]); $('dice').textContent = liv().dice;
 }
 function imposta(k, v) { imp[k] = v; applica(); try { localStorage.setItem('xenogenesi-impostazioni', JSON.stringify(imp)); } catch { } }
-for (const k of ['volume', 'vista']) $(k).addEventListener('input', e => imposta(k, +e.target.value)); $('volume').addEventListener('change', () => tone(.25, .2, 520, 520, 'sine'));   // fa sentire il volume scelto
+for (const k of ['volume', 'musica', 'vista']) $(k).addEventListener('input', e => imposta(k, +e.target.value)); $('volume').addEventListener('change', () => tone(.25, .2, 520, 520, 'sine'));   // fa sentire il volume scelto
 for (const k of ['tasti', 'livello']) $(k).onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v) imposta(k, k == 'tasti' ? +v : v); };
 applica();
 
