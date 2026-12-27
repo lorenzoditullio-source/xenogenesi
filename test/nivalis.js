@@ -92,6 +92,11 @@ module.exports = prova => [
     assert.deepEqual(r, { nome: [true, 'guardiano'], barra: 'Guardiano', duro: 1.5, spento: true, st: 'stordito', molle: 10, via: true, dove: true, resta: 173 });
   }),
 
+  prova('nivalis: chi cade vicino alla vittoria ritrova il Guardiano quasi battuto', async p => {
+    await arriva(p); const r = await p.evaluate(() => { PN.aperto = true; PN.muro = 0; posa(0, -140); svegliaGuardiano(); const dopo = hp => { PN.capo.hp = hp; NIV.rinasci(); posa(0, -140); svegliaGuardiano(); return Math.round(PN.capo.hp); }; return [dopo(8), dopo(60), dopo(200)].map((h, i) => h - [8, 60, 200][i]); });
+    for (const k of r) assert.ok(k >= 0 && k <= 44, 'riprende al massimo un sesto della vita: ' + r);
+  }),
+
   prova('nivalis: una persona qualunque batte il Guardiano', async p => {
     await arriva(p); const r = await p.evaluate(() => {
       AR.liv.armatura = 1; H.celle = 3; H.hp = massimo(); PN.fari = [1, 1, 1]; PN.aperto = true; PN.campo = 4; run(3); stand(0, -133); const esca = FUOCHI.filter(f => f.arena); let t = 0, i = 0, giro = 0;

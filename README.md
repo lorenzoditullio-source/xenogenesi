@@ -173,6 +173,22 @@ Ogni ragno abbattuto dà punti, il doppio se cade nelle caverne. Si spendono nel
 
 L'arma dei soldati va a quelli scelti e ai prossimi che addestri, quindi puoi avere squadre miste. Sei potenziamenti, ognuno di tre livelli (15, 30 e 50 punti), rinforzano l'esploratrice (potenza, cadenza, armatura) e la colonia (addestramento, corazza, munizioni). I numeri sono in cima a `js/arsenale.js`, i punti di ogni ragno in `js/specie.js`.
 
+### Le due strade
+
+Ogni arma dell'esploratrice, e tre difese quando arrivano al livello 3, hanno due strade che cambiano il modo di combattere. Aprirne una costa un'**ambra dei Primi** e 40 punti (per un'arma) o 120 cristalli (per una difesa). Fra le strade già aperte di un'arma si passa gratis; una difesa smontata restituisce la sua ambra.
+
+| | Prima strada | Seconda strada |
+|---|---|---|
+| Raggio | Rimbalzo: il colpo salta su un secondo ragno | Sovraccarico: un colpo su cinque scoppia |
+| Ventaglio | Spinta: scaglia via i ragni | Canna lunga: arriva tre volte più lontano |
+| Lancia | Catena: la scossa passa a due vicini | Arpione: inchioda chi colpisce |
+| Granate | Incendiarie: resta un fuoco che non brucia te | Gelate: rallentano tutto il gruppo |
+| Torretta | Raffica: più in fretta, più da vicino | Cecchino: colpi pesanti da lontano, sul più forte |
+| Mortaio | Incendiario: resta un fuoco | Grappolo: il colpo si apre in altri quattro |
+| Pilone | Gelo profondo: i ragni quasi si fermano | Scariche: colpisce tre ragni alla volta |
+
+L'ambra sta nelle caverne: una con ognuno dei cinque oggetti dei Primi, una in ogni cassa di Varga. La portano anche i Titani. Non serve per finire la storia. I numeri sono in cima a `js/strade.js`.
+
 ## I ragni
 
 | Specie | Che cosa fa | Come affrontarla |
@@ -241,6 +257,7 @@ Per farlo comparire:
 | `js/queen.js` | lo scontro con la Matriarca: mosse, fasi, segni a terra, morte. I numeri da regolare sono in cima |
 | `js/nivalis.js` | il secondo pianeta: canyon, freddo, bracieri, fari, Guardiano, finali |
 | `js/avventura.js` | messaggi di Varga, diario |
+| `js/strade.js` | le due strade di armi e difese, l'ambra, fuochi, scosse e rallentamenti |
 | `js/obiettivi.js` | i materiali che legano caverne e colonia, le tappe della storia, la striscia che dice che cosa fare, la freccia nella scena |
 | `js/paesaggi.js` | l'arredo delle zone grandi, le casse, i luoghi del deserto |
 | `js/arsenale.js` | punti, armi e potenziamenti |

@@ -71,12 +71,12 @@ const KIND = {
     rough: 'roughnessFactor=.12;',
     glow: 'float cs=smoothstep(.38,.62,n1.a*.6+n2.a*.45);totalEmissiveRadiance+=mix(vec3(.04,.12,.004),vec3(.6,.95,.06),cs)*.6+vec3(1.,1.3,.4)*smoothstep(.74,.8,n2.a);'
   },
-  /* pozza lasciata dai ragni corrosivi: uPool = centro x, centro z, raggio */
+  /* pozza lasciata dai ragni corrosivi: uPool = centro x, centro z, raggio, uHit = 1 per un fuoco invece dell'acido */
   pool: {
     world: 1, scale: .19, bump: .8, move: 'vec3(0.,uT*.07,0.)',
     color: 'float pe=distance(vW.xz,uPool.xy)/max(uPool.z,.001)+(n1.a-.5)*.7+(texture(uN,vec3(vW.x*.09,.3,vW.z*.09)).a-.5)*.9;if(pe>1.)discard;',
     rough: 'roughnessFactor=.1;',
-    glow: 'float cs=smoothstep(.36,.6,n1.a*.6+n2.a*.45);totalEmissiveRadiance+=(mix(vec3(.05,.14,.004),vec3(.55,.9,.05),cs)*.75+vec3(1.1,1.5,.4)*smoothstep(.72,.8,n2.a)+vec3(.5,.85,.06)*smoothstep(.74,.98,pe))*uPulse;'
+    glow: 'float cs=smoothstep(.36,.6,n1.a*.6+n2.a*.45);totalEmissiveRadiance+=(mix(vec3(.05,.14,.004),vec3(.55,.9,.05),cs)*.75+vec3(1.1,1.5,.4)*smoothstep(.72,.8,n2.a)+vec3(.5,.85,.06)*smoothstep(.74,.98,pe))*uPulse;totalEmissiveRadiance=mix(totalEmissiveRadiance,totalEmissiveRadiance.grb*vec3(1.35,.42,.6),uHit);'
   },
   /* corpi delle creature: bagnati, con luce propria, lampo quando sono colpiti, dissolvenza alla morte */
   chitin: {

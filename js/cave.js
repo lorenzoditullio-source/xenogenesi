@@ -191,41 +191,42 @@ const tinte = Object.fromEntries(Object.entries(ARMI).map(([k, a]) => [k, k == '
 const bA = V(0, 0, 0), bB = V(0, 0, 0), bC = V(0, 0, 0), bD = V(0, 0, 0);
 const mid = (b, out) => out.set(b.x, b.y + b.h, b.z), girth = b => b.S * .92 + .2;
 function shoot() {
-  if (H.cd > 0 || H.down > 0) return; if (!bolts.some(q => !q.o.visible)) return; const w = ARMI[AR.arma]; H.cd = w.ogni * ritmo(); const hot = H.caldo, c = hot ? COL.coral : w.tinta;
-  if (w.peso) { tone(.2, .22, 260, 70, 'square'); noise(.16, .4, 700, 160); } else if (w.passa) { tone(.4, .2, hot ? 900 : 1900, 120, 'sawtooth'); noise(.3, .4, 5200, 500); } else if (w.colpi > 1) { noise(.26, .7, 1500, 160); tone(.14, .2, 300, 60, 'square'); } else { tone(.16, .2, hot ? 520 : 1300, 90, 'square'); noise(.12, .35, 2400, 300); } const near = hero.A.aim > .8; hero.A.hold = 1.3; hero.A.rec = 1;
+  if (H.cd > 0 || H.down > 0) return; if (!bolts.some(q => !q.o.visible)) return; let w = armaOra(); if (w.carica) { H.serie = (H.serie || 0) + 1; if (H.serie % w.carica.quanti == 0) w = w.carica; else w = ARMI[AR.arma]; } H.cd = w.ogni * ritmo(); const hot = H.caldo, c = hot ? COL.coral : w.tinta;
+  if (w.peso || w.piena) { tone(.2, .22, 260, 70, 'square'); noise(.16, .4, 700, 160); } else if (w.passa) { tone(.4, .2, hot ? 900 : 1900, 120, 'sawtooth'); noise(.3, .4, 5200, 500); } else if (w.colpi > 1) { noise(.26, .7, 1500, 160); tone(.14, .2, 300, 60, 'square'); } else { tone(.16, .2, hot ? 520 : 1300, 90, 'square'); noise(.12, .35, 2400, 300); } const near = hero.A.aim > .8; hero.A.hold = 1.3; hero.A.rec = 1;
   /* mira: il punto sotto il mirino, con un piccolo aiuto se un ragno è vicino alla linea di tiro */
   cam.getWorldDirection(bD); bA.copy(cam.position).addScaledVector(bD, 30); let best = coarse ? .17 : .04;
   const prova = (p, r, bonus = 0) => { bC.copy(p).sub(cam.position); const d = bC.length(), a = Math.acos(clamp(bC.dot(bD) / d, -1, 1)) - Math.asin(Math.min(.9, r * .8 / d)); if (d > 3 && d < 38 && a - bonus < best) { best = Math.max(a, 0) - bonus; if (a <= 0) bA.copy(cam.position).addScaledVector(bD, d); else bA.copy(p); } };
   for (const q of bugs) if (q.m.visible && q.st != 'agguato') prova(mid(q, bB), girth(q)); aimQueen(prova);
   if (near) bB.copy(pose.muzzle); else bB.set(.32, 1.42, -.85).applyAxisAngle(UPV, H.yaw).add(H.p);
   for (let i = 0; i < w.colpi; i++) {
-    const b = bolts.find(q => !q.o.visible); if (!b) break; b.a = w; b.presi.clear(); b.o.geometry = w.peso ? granG : boltG; b.o.material = hot ? M.hot : tinte[AR.arma]; b.o.scale.set(w.passa ? 1.7 : 1, w.passa ? 1.7 : 1, w.passa ? 3 : w.peso ? 1 : w.colpi > 1 ? .5 : 1); b.o.position.copy(bB); b.v.subVectors(bA, bB); const T0 = b.v.length() / w.vel; b.v.normalize().multiplyScalar(w.vel); b.t = w.vita;
+    const b = bolts.find(q => !q.o.visible); if (!b) break; b.a = w; b.salti = w.salta || 0; b.presi.clear(); b.o.geometry = w.peso || w.piena ? granG : boltG; b.o.material = hot ? M.hot : tinte[AR.arma]; b.o.scale.set(w.passa ? 1.7 : w.piena ? 1.5 : 1, w.passa ? 1.7 : w.piena ? 1.5 : 1, w.passa ? 3 : w.peso ? 1 : w.colpi > 1 ? .5 : 1); b.o.position.copy(bB); b.v.subVectors(bA, bB); const T0 = b.v.length() / w.vel; b.v.normalize().multiplyScalar(w.vel); b.t = w.vita;
     if (i) { const g = i * 1.047, s = w.largo * w.vel * (.55 + .45 * Math.random()); bC.set(Math.cos(H.yaw), 0, -Math.sin(H.yaw)); b.v.addScaledVector(bC, Math.cos(g) * s); b.v.y += Math.sin(g) * s; }
     if (w.peso) b.v.y += w.peso * Math.min(T0, 1.2) / 2; b.o.lookAt(bC.copy(bB).add(b.v)); b.o.visible = true;
   }
-  flash.color.set(c); flash.intensity = 60; flash.position.copy(bB); puffAt(cave, bB.x, bB.y, bB.z, { c, size: .75, grow: 1.5, life: .09, o: .9, vy: 0, add: true }); burst(cave, bB, { n: 3, c, k: 3, sp: 5, up: 1, size: .03, life: .16, g: 0, dir: bC.subVectors(bA, bB).normalize() }); shake = Math.max(shake, w == ARMI.raggio ? .05 : .2);
+  flash.color.set(c); flash.intensity = 60; flash.position.copy(bB); puffAt(cave, bB.x, bB.y, bB.z, { c, size: .75, grow: 1.5, life: .09, o: .9, vy: 0, add: true }); burst(cave, bB, { n: 3, c, k: 3, sp: 5, up: 1, size: .03, life: .16, g: 0, dir: bC.subVectors(bA, bB).normalize() }); shake = Math.max(shake, AR.arma == 'raggio' && !w.piena ? .05 : .2);
 }
 /* la granata scoppia: chi è al centro prende il colpo pieno, sul bordo la metà */
 const sP = V(0, 0, 0);
 function scoppia(p, w, n, c) {
-  sP.copy(p); noise(.6, .9, 700, 50, 1, 'lowpass'); tone(.4, .25, 120, 34, 'square'); shake = Math.max(shake, .5); burst(cave, sP, { n: 30, c, k: 2.4, sp: 8, up: 5, size: .1, life: .6 }); puffAt(cave, sP.x, sP.y + .3, sP.z, { c, size: w.scoppio, grow: 1.5, life: .28, o: .9, vy: 0, add: true }); puffAt(cave, sP.x, sP.y + .5, sP.z, { c: cave.dustC, size: 2, grow: 2.4, life: .9, o: .35, vy: .6 });
-  const q = stanza(sP.x, sP.z); for (let i = bugs.length; i--;) { const b = bugs[i]; if (!b.m.visible || b.st == 'agguato') continue; const dx = b.x - sP.x, dz = b.z - sP.z, d = Math.max(0, Math.hypot(dx, b.y + b.h - sP.y, dz) - girth(b)); if (d < (b.q == q ? w.scoppio : .5)) { const l = Math.hypot(dx, dz) || 1; strike(b, n * (1 - .5 * d / w.scoppio), dx / l, dz / l); } }
+  sP.copy(p); if (w.brace) brace(cave, sP.x, sP.z, w.brace, forza('potenza') * (H.caldo ? 2 : 1)); if (w.brina) for (let i = 0; i < 9; i++) puffAt(cave, sP.x + Math.sin(i * .7) * 2, sP.y + .4, sP.z + Math.cos(i * .7) * 2, { c: 0xcfeeff, size: 2, grow: 2, life: 1.2, o: .4, vy: .4 }); noise(.6, .9, 700, 50, 1, 'lowpass'); tone(.4, .25, 120, 34, 'square'); shake = Math.max(shake, w.peso ? .5 : .2); burst(cave, sP, { n: 30, c, k: 2.4, sp: 8, up: 5, size: .1, life: .6 }); puffAt(cave, sP.x, sP.y + .3, sP.z, { c, size: w.scoppio, grow: 1.5, life: .28, o: .9, vy: 0, add: true }); puffAt(cave, sP.x, sP.y + .5, sP.z, { c: cave.dustC, size: 2, grow: 2.4, life: .9, o: .35, vy: .6 });
+  const q = stanza(sP.x, sP.z); for (let i = bugs.length; i--;) { const b = bugs[i]; if (!b?.m.visible || b.st == 'agguato') continue; const dx = b.x - sP.x, dz = b.z - sP.z, d = Math.max(0, Math.hypot(dx, b.y + b.h - sP.y, dz) - girth(b)); if (d < (b.q == q ? w.scoppio : .5)) { const l = Math.hypot(dx, dz) || 1; if (w.brina) rallenta(b, w.brina[1], w.brina[0]); strike(b, n * (1 - .5 * d / w.scoppio), dx / l, dz / l); } }
 }
 function stepBolts(dt) {
+  /* un colpo può abbatterne più d’uno, con la scossa o quando cade il Guardiano: l’elenco si accorcia mentre lo si scorre */
   for (const b of bolts) if (b.o.visible) {
     const p = b.o.position; bA.copy(p); b.t -= dt; const w = b.a, n = w.danno * forza('potenza') * (H.caldo ? 2 : 1); if (w.peso) { b.v.y -= w.peso * dt; b.o.rotation.x += dt * 9; } p.addScaledVector(b.v, dt); const qs = stanza(p.x, p.z); let hit = p.y < standH(p.x, p.z, p.y + .5) || !(qs?.aria(p.x, p.y, p.z) || p.y < roof(p.x, p.z) && Math.abs(p.x) < cR(p.z)), col = H.caldo ? COL.coral : w.tinta;
     bD.subVectors(p, bA); const l2 = bD.lengthSq() || 1;
-    for (let i = bugs.length; i--;) { const q = bugs[i]; if (!q.m.visible || q.st == 'agguato' || b.presi.has(q)) continue;
+    for (let i = bugs.length; i--;) { const q = bugs[i]; if (!q?.m.visible || q.st == 'agguato' || b.presi.has(q)) continue;
       mid(q, bC); const k = clamp(bB.subVectors(bC, bA).dot(bD) / l2, 0, 1); bB.copy(bA).addScaledVector(bD, k); if (bB.distanceTo(bC) > girth(q)) continue;
-      if (w.passa) b.presi.add(q); else { hit = true; p.copy(bB); } const L = b.v.length(); if (!w.peso) strike(q, n, b.v.x / L, b.v.z / L); burst(cave, bB, { n: 9, c: q.s.pozza ? 0x8fc41a : 0x8a1420, k: 1, sp: 3.5, up: 3, size: .06, life: .5 }); if (hit) break;
+      if (w.passa) b.presi.add(q); else { hit = true; p.copy(bB); } const L = b.v.length(); const ux = b.v.x / L, uz = b.v.z / L; if (!w.scoppio) { const altri = n * (b.salti < (w.salta || 0) ? .7 : 1); strike(q, altri, ux, uz); if (w.salta) b.presi.add(q); if (dopoIlColpo(b, q, n, ux, uz)) hit = false; } burst(cave, bB, { n: 9, c: q.s.pozza ? 0x8fc41a : 0x8a1420, k: 1, sp: 3.5, up: 3, size: .06, life: .5 }); if (hit || w.salta) break;
     }
-    if (!hit && hitQueen(bA, bD, l2, p, n)) { if (w.peso) scoppia(p, w, n, col); b.o.visible = false; continue; }
+    if (!hit && hitQueen(bA, bD, l2, p, n)) { if (w.scoppio) scoppia(p, w, n, col); b.o.visible = false; continue; }
     if (qs && qs.porta < .5 && qs.aria(p.x, p.y, p.z)) { hit = true; if (!qs.aperta) { if (H.caldo) { qs.aperta = 1; noise(.5, .5, 500, 140, 3, 'lowpass'); clicks(.3, .7); } else say(H.relic ? 'La membrana assorbe i colpi. Porta la reliquia alla colonia: scalderà il tuo raggio.' : 'La membrana assorbe i colpi. Serve un raggio più caldo.'); } }
     if (mondo > 1) { if (!PN.aperto && p.z < NIV.MURO + 1) { hit = true; if (bA.z > NIV.MURO) tell('muro', 'Il muro di ghiaccio non cede ai colpi. Servono i tre fari.'); } } else if ((bA.z - DOOR - .3) * (p.z - DOOR - .3) <= 0) {   // parete della membrana
       const foro = Math.hypot(p.x, p.y - 2.7) < 3.1; if (!foro || gate < .5) hit = true;
       if (foro && !H.open && bA.z > DOOR) say(H.caldo ? 'La grande membrana è troppo spessa. Dalla colonia, punta il raggio orbitale sul pozzo.' : 'La grande membrana assorbe i colpi. Servirà molto più calore di così.');
     }
-    if (w.peso && (hit || b.t < 0)) { scoppia(p, w, n, col); } if (hit) { burst(cave, p, { n: 6, c: col, k: 3, sp: 4, up: 3, size: .04, life: .3 }); puffAt(cave, p.x, p.y, p.z, { c: col, size: .8, grow: 1.6, life: .14, o: .8, vy: 0, add: true }); flash.color.set(col); flash.position.copy(p); flash.intensity = 50; }
+    if (w.scoppio && (hit || w.peso && b.t < 0)) { scoppia(p, w, n, col); } if (hit) { burst(cave, p, { n: 6, c: col, k: 3, sp: 4, up: 3, size: .04, life: .3 }); puffAt(cave, p.x, p.y, p.z, { c: col, size: .8, grow: 1.6, life: .14, o: .8, vy: 0, add: true }); flash.color.set(col); flash.position.copy(p); flash.intensity = 50; }
     if (hit || b.t < 0) b.o.visible = false;
   }
 }
@@ -271,6 +272,7 @@ const bank = z => mondo > 1 ? NIV.settore(z) : z > -21 ? 0 : z > DOOR ? 1 : 2, B
 function stepBug(b, dt, t) {
   if (b.s.corazza) return stepGuardiano(b, dt, t);
   if (b.q?.grande) { const qui = b.m.visible = b.q == H.q; if (!qui) return; }   // chi abita le caverne enormi si muove solo quando ci sei
+  if (b.rt > 0 && !b.air) { b.rt -= dt; if (Math.random() < dt * 7) puffAt(cave, b.x, b.y + b.h, b.z, { c: 0xcfeeff, size: b.S * 1.2, grow: 1.7, life: .8, o: .35, vy: .3 }); dt *= b.rk; }   // rallentato: per lui il tempo scorre piano
   const s = b.s, dx = H.p.x - b.x, dz = H.p.z - b.z, d = Math.hypot(dx, dz) || 1, same = b.q == H.q && (b.q || bank(H.p.z) == bank(b.z)) && !H.down, to = Math.atan2(-dx, -dz), off = Math.abs(wrap(to - b.yaw)); b.t += dt; b.cd -= dt; b.leap -= dt;
   b.look = d < 20 && b.st != 'agguato' ? b.eye.set(H.p.x, H.p.y + 1.3, H.p.z) : null;
   if (b.st == 'agguato') { if (!H.relic || H.dark > 1.2) return; b.m.visible = true; b.x = b.hx; b.z = b.hz; b.roll = Math.PI; b.y = roofH(b.x, b.z) - 2 * b.h; replant(b); drop(b); shriek(1); return; }

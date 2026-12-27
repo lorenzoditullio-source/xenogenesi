@@ -28,7 +28,7 @@ const NIV = {
   rinasci() {
     const [x, z] = NIV.campo(); stats.falls++; Object.assign(H, { hp: massimo(), tiro: false, down: 0, hurt: 1, ground: true, yaw: 0, lento: 0 }); posa(x, z); PN.freddo = 0;
     for (let i = bugs.length; i--;) { const b = bugs[i]; if (b.mother || b.scorta) { releaseSpider(b); bugs.splice(i, 1); continue; } if (b == PN.capo) continue; Object.assign(b, { x: b.hx, z: b.hz, st: 'terra', air: false, roll: 0, vx: 0, vy: 0, vz: 0, act: '', rage: 0, look: null, filo: 0 }); b.y = walkS(b.x, b.z); replant(b); }
-    const g = PN.capo; if (g) { const t = g.s.vita / 3; g.hp = Math.ceil(g.hp / t) * t; bugs.splice(bugs.indexOf(g), 1); PN.vitaCapo = g.hp; releaseSpider(g); PN.capo = null; }
+    const g = PN.capo; if (g) { const t = g.s.vita / 6;   /* un terzo intero era un muro: a difficile ci si fermava sempre a un passo dalla fine */ g.hp = Math.ceil(g.hp / t) * t; bugs.splice(bugs.indexOf(g), 1); PN.vitaCapo = g.hp; releaseSpider(g); PN.capo = null; }
     for (const r of reti) r.o.visible = false; marks.forEach(m => m.o.visible = false); say(g ? 'Armatura esaurita. Il Guardiano resta ferito: riparti dal braciere.' : 'Armatura esaurita. Riparti dall’ultimo braciere acceso.'); tanks();
   },
 };

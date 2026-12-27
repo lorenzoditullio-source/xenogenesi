@@ -23,8 +23,8 @@ const VOCI = {
 };
 const MASSIMO = 3, PER_VENA = 3;                                                 // livelli di un edificio, estrattori per ogni giacimento
 const virgola = n => String(n).replace('.', ',');
-/* valore di un edificio al suo livello, o a un altro */
-const val = (s, k, l = s.liv) => EDIFICI[s.kind][k]?.[l - 1] ?? 0;
+/* valore di un edificio al suo livello, o a un altro; al massimo conta anche la strada scelta */
+const val = (s, k, l = s.liv) => (l == MASSIMO && viaDi(s)?.[k]) || (EDIFICI[s.kind][k]?.[l - 1] ?? 0);
 
 /* ---------- le truppe che si addestrano ---------- */
 const TRUPPE = {

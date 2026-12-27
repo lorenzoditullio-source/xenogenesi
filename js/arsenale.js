@@ -25,8 +25,9 @@ const MIGLIORIE = {
   corazza: { di: 'loro', nome: 'Corazza', dice: 'Ogni livello: tutte le truppe resistono un quarto in più.' },
   torrette: { di: 'loro', nome: 'Munizioni', dice: 'Ogni livello: torrette, mortai e bastione colpiscono un terzo più forte.' },
 };
-/* mie, loro: armi già sbloccate    arma: in mano    dota: quella dei prossimi soldati */
-const AR = {}, nuovoAR = () => ({ punti: 0, mie: ['raggio'], loro: ['fucile'], arma: 'raggio', dota: 'fucile', liv: Object.fromEntries(Object.keys(MIGLIORIE).map(k => [k, 0])) });
+/* mie, loro: armi già sbloccate    arma: in mano    dota: quella dei prossimi soldati
+   strade: quella scelta per ogni arma    aperte: quelle già pagate    titani: abbattuti, ognuno porta un'ambra (vedi strade.js) */
+const AR = {}, nuovoAR = () => ({ punti: 0, mie: ['raggio'], loro: ['fucile'], arma: 'raggio', dota: 'fucile', strade: Object.fromEntries(Object.keys(ARMI).map(k => [k, ''])), aperte: [], titani: 0, liv: Object.fromEntries(Object.keys(MIGLIORIE).map(k => [k, 0])) });
 Object.assign(AR, nuovoAR());
 const forza = k => 1 + AR.liv[k] * .25, ritmo = () => 1 - AR.liv.cadenza * .13;
 
@@ -58,7 +59,7 @@ function migliora(k) {
 const suonaAcquisto = () => [440, 660, 990].forEach((f, i) => setTimeout(() => tone(.4, .11, f, f, 'triangle'), i * 80));
 function resetArsenale(s) {
   const n = nuovoAR(), sano = (l, m, d) => Array.isArray(l) ? [d, ...l.filter(k => k != d && Object.hasOwn(m, k))] : [d];
-  if (s) { n.punti = Math.max(0, Math.floor(s.punti) || 0); n.mie = sano(s.mie, ARMI, 'raggio'); n.loro = sano(s.loro, DOTAZIONI, 'fucile'); if (n.mie.includes(s.arma)) n.arma = s.arma; if (n.loro.includes(s.dota)) n.dota = s.dota; for (const k in n.liv) n.liv[k] = clamp(Math.floor(s.liv?.[k]) || 0, 0, COSTI.length); }
+  if (s) { n.titani = Math.max(0, Math.floor(s.titani) || 0); if (Array.isArray(s.aperte)) n.aperte = [...new Set(s.aperte)].filter(v => Object.hasOwn(VARIANTI, v)); for (const k in n.strade) if (n.aperte.includes(s.strade?.[k]) && Object.hasOwn(STRADE[k], s.strade[k])) n.strade[k] = s.strade[k]; n.punti = Math.max(0, Math.floor(s.punti) || 0); n.mie = sano(s.mie, ARMI, 'raggio'); n.loro = sano(s.loro, DOTAZIONI, 'fucile'); if (n.mie.includes(s.arma)) n.arma = s.arma; if (n.loro.includes(s.dota)) n.dota = s.dota; for (const k in n.liv) n.liv[k] = clamp(Math.floor(s.liv?.[k]) || 0, 0, COSTI.length); }
   Object.assign(AR, n); impugna(AR.arma); mostraPunti();
 }
 
@@ -71,10 +72,10 @@ function monta(g) { for (const [k, y] of [['ventaglio', .55], ['lancia', .72], [
 /* ---------- la schermata ---------- */
 const mostraPunti = () => { $('punti').textContent = AR.punti; };
 function disegnaArsenale() {
-  $('spendi').textContent = `${AR.punti} ${AR.punti == 1 ? 'punto' : 'punti'}`; const stato = c => AR.punti < c ? `Mancano ${c - AR.punti} punti` : `Sblocca con ${c} punti`;
+  $('spendi').innerHTML = `<span>${AR.punti} ${AR.punti == 1 ? 'punto' : 'punti'}</span><span>${foto('ambra')}${ambre(ambra())}</span>`; const stato = c => AR.punti < c ? `Mancano ${c - AR.punti} punti` : `Sblocca con ${c} punti`;
   for (const di of ['mie', 'loro']) {
     const usata = di == 'mie' ? AR.arma : AR.dota, m = di == 'mie' ? ARMI : DOTAZIONI;
-    $(di).innerHTML = Object.entries(m).map(([k, a]) => { const mia = AR[di].includes(k), in_uso = mia && usata == k; return `<button data-arma="${k}" aria-pressed="${in_uso}" class="${mia || AR.punti >= a.costo ? '' : 'manca'}">${foto(k)}<b>${a.nome}</b><span>${a.dice}</span><em>${in_uso ? 'In uso' : mia ? di == 'mie' ? 'Usa' : 'Assegna' : stato(a.costo)}</em></button>`; }).join('')
+    $(di).innerHTML = Object.entries(m).map(([k, a]) => { const mia = AR[di].includes(k), in_uso = mia && usata == k; return `<button data-arma="${k}" aria-pressed="${in_uso}" class="${mia || AR.punti >= a.costo ? '' : 'manca'}">${foto(k)}<b>${a.nome}</b><span>${a.dice}</span><em>${in_uso ? 'In uso' : mia ? di == 'mie' ? 'Usa' : 'Assegna' : stato(a.costo)}</em></button>${di == 'mie' && in_uso ? vieArma(k) : ''}`; }).join('')
       + Object.entries(MIGLIORIE).filter(([, a]) => a.di == di).map(([k, a]) => { const l = AR.liv[k], c = COSTI[l]; return `<button data-migliora="${k}" class="${c === undefined ? 'fatto' : AR.punti < c ? 'manca' : ''}">${foto(k)}<b>${a.nome}<i aria-label="livello ${l} di ${COSTI.length}">${COSTI.map((_, i) => `<u class="${i < l ? 'si' : ''}"></u>`).join('')}</i></b><span>${a.dice}</span><em>${c === undefined ? 'Al massimo' : AR.punti < c ? `Mancano ${c - AR.punti} punti` : `Migliora con ${c} punti`}</em></button>`; }).join('');
   }
   const n = crew.filter(u => u.tipo == 'fante' && u.sel).length; $('achi').textContent = n ? `L’arma va ai ${n > 1 ? `${n} soldati scelti` : 'soldati scelti'} e ai prossimi che addestri.` : 'L’arma va a tutti i soldati e ai prossimi che addestri.';
@@ -85,7 +86,7 @@ function apriArsenale() {
 }
 function chiudiArsenale() { if (fermo != 'arsenale') return; fermo = ''; $('arsenale').hidden = true; document.activeElement?.blur(); salva(); }
 $('apriArs').onclick = apriArsenale; $('chiudiArs').onclick = chiudiArsenale;
-for (const di of ['mie', 'loro']) $(di).onclick = e => { const b = e.target.closest('button'); if (!b) return; const { arma: a, migliora: m } = b.dataset; if (a ? scegliArma(di, a) : migliora(m)) { mostraPunti(); disegnaArsenale(); $(di).querySelector(a ? `[data-arma=${a}]` : `[data-migliora=${m}]`).focus({ preventScroll: true }); } else tone(.16, .1, 190, 120, 'square'); };
+for (const di of ['mie', 'loro']) $(di).onclick = e => { const b = e.target.closest('button'); if (!b) return; const { arma: a, migliora: m, via: v } = b.dataset; if (v ? prendiVia(AR.arma, v) : a ? scegliArma(di, a) : migliora(m)) { mostraPunti(); disegnaArsenale(); $(di).querySelector(v ? `[data-via=${v}]` : a ? `[data-arma=${a}]` : `[data-migliora=${m}]`).focus({ preventScroll: true }); } else tone(.16, .1, 190, 120, 'square'); };
 addEventListener('keydown', e => { if (fermo != 'arsenale' || e.ctrlKey || e.metaKey) return; e.stopImmediatePropagation(); if (['Escape', 'KeyR'].includes(e.code) && !e.repeat) { e.preventDefault(); chiudiArsenale(); } }, true);
 addEventListener('keydown', e => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; if (e.code == 'KeyR') return apriArsenale(); if (view != 'cave') return;
