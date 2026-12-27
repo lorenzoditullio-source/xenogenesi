@@ -6,7 +6,7 @@ const PROVA = { prima: 5, piu: 2, insieme: 14, ogni: .5, respiro: 3, vita: .1, c
 const VALORE = { piccolo: 5, straziatore: 20, corrosivo: 20, covatrice: 40, colosso: 120 };
 /* on: in corso   n: ondata   coda: specie che devono ancora arrivare   attesa: secondi prima del prossimo arrivo o della prossima ondata   punti   serie: abbattuti di fila   resta: secondi della serie   evitati: schivate già contate   foto: la partita da ritrovare alla fine */
 const SF = { on: false, n: 0, coda: [], attesa: 0, pausa: false, punti: 0, serie: 0, resta: 0, evitati: 0, foto: null, ri: null, angolo: 0, esito: null };
-const perSerie = () => Math.min(PROVA.massima, 1 + Math.floor(SF.serie / 4)), duro = () => SF.on ? 1 + PROVA.colpo * (SF.n - 1) : 1, sfidabile = () => Q.won && !SF.on;
+const perSerie = () => Math.min(PROVA.massima, 1 + Math.floor(SF.serie / 4)), duro = () => SF.on ? 1 + PROVA.colpo * (SF.n - 1) : 1, sfidabile = () => Q.won && !SF.on && !FILO.stato;
 
 /* chi arriva all'ondata n: ogni tre una Covatrice, ogni quattro i Colossi */
 function schieraOnda(n) {

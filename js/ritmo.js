@@ -38,7 +38,7 @@ function stepRitmo(dt, t) {
 }
 /* i ragni si calano dal soffitto davanti a chi corre. Mai mentre si impara, a corto di energia, vicino all'acido o su Nivalis, che ha i suoi */
 function agguato(v) {
-  if (impara() || mondo > 1 || Q.won || !H.ground || H.hp < 2.5 || v < RUN * .75 || bugs.length > 20) return;
+  if (!grottaMia() || impara() || mondo > 1 || Q.won || !H.ground || H.hp < 2.5 || v < RUN * .75 || bugs.length > 20) return;
   const dx = H.v.x / v, dz = H.v.z / v, x = H.p.x + dx * AGGUATO.davanti, z = H.p.z + dz * AGGUATO.davanti; if (z < DOOR + 6 && !H.q || pool(z) > 0 && !H.q || H.q && !H.q.grande) return;
   for (const s of [-2.2, 0, 2.2]) { const a = x - dz * s, b = z + dx * s; if ((stanza(a, b) || null) != (H.q || null) || !vuoto(a, floorH(a, b) + 1.6, b)) return; }
   const l = BRANCHI[H.caldo ? Math.min(2, 1 + RT.agguati % 2) : 0]; l.forEach((k, i) => { const s = (i - (l.length - 1) / 2) * 2.2, b = hatch(k, x - dz * s, 0, z + dx * s, Math.atan2(dx, dz), 'terra'); b.scorta = true; hang(b); drop(b); b.t = 0; puffAt(cave, b.x, b.y, b.z, { c: cave.dustC, size: 1.6, grow: 2, life: .9, o: .5, vy: -1 }); });

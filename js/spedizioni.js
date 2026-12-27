@@ -38,7 +38,8 @@ function libero(x, z) {
   for (let i = 0; i < 140; i++) { const a = i * 2.4, r = Math.sqrt(i) * 1.5, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; if (Math.hypot(X, Z) < CAMPO - 3 && Math.hypot(X - shaft.x, Z - shaft.z) > 5.5 && ![...sites, ...ROCCE].some(s => Math.hypot(s.x - X, s.z - Z) < s.r + 3)) return { x: X, z: Z }; } return { x, z };
 }
 function parte(k) {
-  if (ferma(k)) return false; const m = METE[k], l = pronti().sort((a, b) => (Math.hypot(a.x, a.z) > 30) - (Math.hypot(b.x, b.z) > 30) || (a.tipo == 'medico') - (b.tipo == 'medico') || b.hp - a.hp).slice(0, m.soldati);
+  if (ferma(k)) return false; if (!terraMia()) { comanda('parte', k); say('Ordine mandato: la squadra parte.', 3); return true; }
+  const m = METE[k], l = pronti().sort((a, b) => (Math.hypot(a.x, a.z) > 30) - (Math.hypot(b.x, b.z) > 30) || (a.tipo == 'medico') - (b.tipo == 'medico') || b.hp - a.hp).slice(0, m.soldati);
   SP.via.push({ k, fase: 'andata', t: m.tempo, truppe: l.map(u => [u.tipo, u.arma, u.hp]), esito: '' }); SP.partite++; const n = l.length, p = libero(l.reduce((s, u) => s + u.x, 0) / n, l.reduce((s, u) => s + u.z, 0) / n);
   l.forEach((u, i) => { crew.splice(crew.indexOf(u), 1); Object.assign(u, { sel: false, va: null, tg: 1e9, hp: 1e9, tx: p.x + Math.sin(i * 2.1) * 1.5, tz: p.z + Math.cos(i * 2.1) * 1.5, di: p }); imbarco.push(u); });
   manda({ ...p, sale: t => { for (let i = imbarco.length; i--;) { const u = imbarco[i]; if (u.di == p && (Math.hypot(u.x - p.x, u.z - p.z) < 2.6 || t > 6)) { imbarco.splice(i, 1); via(u); if (!land.hidden) { burst(land, { x: u.x, y: 1.2, z: u.z }, { n: 8, c: COL.ice, k: 2.5, sp: 2, up: 4, size: .07, life: .5 }); tone(.12, .08, 620, 880, 'sine'); } } } return !imbarco.some(u => u.di == p); } });
@@ -47,6 +48,7 @@ function parte(k) {
 
 /* ---------- viaggio, ordine, ritorno ---------- */
 function stepSpedizioni(dt, t) {
+  if (!terraMia()) { for (const v of SP.via) v.t = Math.max(0, v.t - dt); return; }
   for (const u of imbarco) stepUnit(u, dt, t);
   for (let i = 0; i < SP.via.length; i++) {
     const v = SP.via[i], m = METE[v.k]; if (v.fase == 'attesa' && !v.detto && sayT < .4) { v.detto = true; say(`${m.nome}: la squadra è arrivata e aspetta un tuo ordine.${view == 'cave' ? ' Risali alla colonia quando puoi.' : ' Tocca Decidi.'}`, 6); }   // se si sta leggendo altro, aspetta
@@ -58,13 +60,13 @@ function stepSpedizioni(dt, t) {
 }
 /* l'ordine: vero per rischiare */
 function ordina(v, rischia) {
-  if (v.fase != 'attesa') return; const m = METE[v.k], r = RISCHI[m.rischio]; Object.assign(v, { fase: 'ritorno', t: RITORNO, esito: rischia ? 'si' : 'no' }); if (!rischia) return;
+  if (v.fase != 'attesa') return; if (!terraMia()) return comanda('ordina', v.k, rischia); const m = METE[v.k], r = RISCHI[m.rischio]; Object.assign(v, { fase: 'ritorno', t: RITORNO, esito: rischia ? 'si' : 'no' }); if (!rischia) return;
   if (r.via) { stats.lost += r.via; v.truppe.length = Math.max(0, v.truppe.length - r.via); } if (r.vita) v.truppe.forEach(u => u[2] *= r.vita);
 }
 function rientra(v, p) {
   SP.via.splice(SP.via.indexOf(v), 1); const m = METE[v.k], si = v.esito == 'si', ore = v.esito == 'ripasso' ? ripasso(m) : si || m.punti ? 0 : m.ore, punti = v.esito == 'no' && m.punti || 0;
   v.truppe.forEach(([tipo, a, hp], i) => { const u = recruit(p.x + Math.sin(i * 2.1), p.z + Math.cos(i * 2.1), tipo); if (tipo == 'fante') arma(u, a); u.hp = clamp(hp, .5, vitaMax(u)); u.sel = true; u.tx = p.x + (i % 3 - 1) * 1.8; u.tz = p.z + 3.6 + (i / 3 | 0) * 1.8; });
-  C.ore += ore; if (punti) guadagna(punti, true); if (si) { SP.reperti.add(m.reperto); RISCHI[m.rischio].poi?.(); } salva(); if (view == 'cave' && sayT > 1.5) return;
+  C.ore += ore; if (punti) premia(punti); if (si) { SP.reperti.add(m.reperto); RISCHI[m.rischio].poi?.(); } salva(); if (view == 'cave' && sayT > 1.5) return;
   say(si ? `${REPERTI[m.reperto].nome}: ${REPERTI[m.reperto].dice[0].toLowerCase()}${REPERTI[m.reperto].dice.slice(1)}` : `La squadra è tornata con ${ore ? `${ore} cristalli` : `${punti} punti`}.`, si ? 8 : 5); (si ? [440, 554, 659, 880] : [523, 659]).forEach((f, k) => setTimeout(() => tone(.4, .11, f, f, 'triangle'), k * 120));
 }
 

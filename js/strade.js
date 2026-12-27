@@ -55,6 +55,7 @@ function prendiVia(k, v) {
 }
 /* per una difesa al livello 3 */
 function prendiStrada(s, v) {
+  if (s.via != v && !terraMia() && ORDINI.puoStrada(s, v)) { comanda('strada', chiS(s), v); return true; }
   if (s.liv < MASSIMO || !STRADE[s.kind] || !Object.hasOwn(STRADE[s.kind], v) || s.via == v) return false; if (!s.via && !ambra()) { say(doveAmbra(), 8); return false; } if (C.ore < PEDAGGIO.ore) { poveri(PEDAGGIO.ore); return false; }
   C.ore -= PEDAGGIO.ore; s.via = v; livella(s, s.liv, true); if (view == 'colony') { suonaAcquisto(); say(`${EDIFICI[s.kind].nome}, strada scelta: ${STRADE[s.kind][v].nome}.`, 4); } scheda(); hud(); return true;
 }
@@ -67,7 +68,7 @@ function vieArma(k) {
 
 /* ---------- effetti ---------- */
 /* il tempo di un ragno rallenta: k è la parte che ne resta */
-function rallenta(b, k, sec) { if (b.s.corazza) return; b.rk = b.rt > 0 ? Math.min(b.rk, k) : k; b.rt = Math.max(b.rt || 0, sec); }
+function rallenta(b, k, sec) { if (b.s.corazza) return; if (b.sc == cave && !grottaMia()) grida({ e: 'lento', i: b.id, k, s: sec }); b.rk = b.rt > 0 ? Math.min(b.rk, k) : k; b.rt = Math.max(b.rt || 0, sec); }
 /* un fuoco per terra: brucia solo i ragni. Usa le stesse chiazze delle pozze acide, di un altro colore */
 function brace(sc, x, z, [r, vita, danno], forte = 1) { const q = openPool(sc, x, z, r, vita); q.mio = danno * forte; q.m.material.u.uHit.value = 1; }
 /* una scossa fra due punti: tre tratti spezzati, da una riserva per ogni mondo */

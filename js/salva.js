@@ -20,7 +20,7 @@ function fotografa() {
 }
 /* tace se la memoria è piena o vietata: si gioca lo stesso */
 const conserva = (k, s) => { try { localStorage.setItem(k, JSON.stringify(s)); } catch { } };
-function salva() { salvaT = OGNI; if (pagina >= 0 || fermo == 'ripresa' || fermo == 'titoli' || C.over || SF.on) return; contaGiorno(); registra(); conserva(CHIAVE, fotografa()); }
+function salva() { salvaT = OGNI; if (pagina >= 0 || fermo == 'ripresa' || fermo == 'titoli' || C.over || SF.on) return; contaGiorno(); if (!terraMia()) return;   /* chi è ospite non salva: la partita è di chi ha aperto la stanza */ registra(); conserva(CHIAVE, fotografa()); }
 function cancella() { try { localStorage.removeItem(CHIAVE); localStorage.removeItem(ONDATA); } catch { } }
 /* una partita con tutti i pezzi al loro posto, altrimenti niente */
 function integra(s) {
@@ -34,7 +34,7 @@ function leggi() { try { return integra(JSON.parse(localStorage.getItem(CHIAVE))
 
 /* rimette tutto al suo posto partendo da una partita nuova */
 function ripristina(s) {
-  newGame(); const { C: c, H: h, Q: q } = s; resetArsenale(s.arsenale); resetAvventura(s.note);
+  newGame(); DU.nuova = 'resta'; const { C: c, H: h, Q: q } = s; resetArsenale(s.arsenale); resetAvventura(s.note);
   Object.assign(C, c, { hp: Math.max(40, c.hp), wave: Math.max(12, c.wave), v: Number.isFinite(c.v) ? c.v : Math.min(c.n, CRESCE.dopo) }); passo = s.passo; Object.assign(stats, s.stats); for (const k of s.met) met.add(k);   // un po' di respiro a chi torna
   const grado = l => clamp(Math.floor(l) || 1, 1, MASSIMO); const riprende = (b, v) => { if (b.liv == MASSIMO && typeof v == 'string' && Object.hasOwn(STRADE[b.kind] || {}, v)) { b.via = v; addobba(b); } }; for (const [k, x, z, l, v] of s.sites) riprende(place(k, x, z, false, grado(l)), v); sites.slice(0, 4).forEach((b, i) => { if (grado(s.livelli?.[i]) > 1) livella(b, grado(s.livelli[i])); riprende(b, s.strade?.[i]); }); resetPoteri(s.poteri); resetMissioni(s.missioni);   // i salvataggi di prima della 0.15 non hanno livelli, poteri e missioni
   for (const u of crew.splice(0)) { land.remove(u.g); u.g.skeleton.dispose(); u.g.material.dispose(); } for (const [x, z, hp, big, a, tipo] of s.crew) { const u = recruit(x, z, TRUPPE[tipo] ? tipo : big); if (u.tipo == 'fante') arma(u, AR.loro.includes(a) ? a : 'fucile'); u.hp = Math.min(hp, vitaMax(u)); u.sel = true; }

@@ -102,7 +102,7 @@ const stats = { t: 0, waves: 0, kills: 0, lost: 0, falls: 0 };   // per il riepi
 let gate = 0;   // membrana: 0 chiusa, 1 aperta. H.open dice se l'hai già bruciata, durante lo scontro si richiude
 function stepGate(dt) {
   if (H.open > 0 && H.open < 1 && (H.open = Math.min(1, H.open + dt * 1.2)) == 1) say('Oltre la membrana è tutto buio. Qualcosa respira.', 6);
-  const goal = H.open > 0 && (!Q.on || H.down > 0) ? 1 : 0, was = gate; gate += clamp(goal - gate, -dt * 3, dt * 1.3); const k = 1 - gate;
+  const goal = H.open > 0 && (!Q.on || H.down > 0 && !inPiedi() || inPiedi() && (H.down > 0 ? AL.p.z : Math.max(H.p.z, AL.p.z)) > DOOR - 1.5) ? 1 : 0, was = gate; gate += clamp(goal - gate, -dt * 3, dt * 1.3); const k = 1 - gate;
   if (was == 1 && gate < 1 || was == 0 && gate > 0) { noise(.5, .5, 500, 140, 3, 'lowpass'); clicks(.3, .7); }
   membrane.visible = k > .02; membrane.scale.set(k, .35 * (.5 + .5 * k), k);
 }
@@ -117,26 +117,27 @@ hero.A.q.onStep = (f, sp) => { if (cave.hidden) return; const k = clamp(sp / RUN
 const jump = () => { H.buf = .13; H.held = true; };
 /* n celle perse; x, z da dove arriva il colpo */
 function hurt(n, x, z) {
-  if (H.hurt > 0 || H.down > 0) return false; if (x !== undefined && SC.salvo > 0) { evitato(); return false; } n *= liv().danni * duro();
+  if (DU.finto) { grida({ e: 'colpo', n, x, z, i: DU.chi?.id }); return true; }
+  if (H.hurt > 0 || H.down > 0 || occupato()) return false; if (x !== undefined && SC.salvo > 0) { evitato(); return false; } n *= liv().danni * duro();
   H.quiete = 0; H.hp = Math.max(ultimaCella(), H.hp - n); H.hurt = n < 1 ? .8 : 1.1; shake = Math.max(shake, .3 + n * .35); noise(.3, .5 + n * .4, 500, 60, 1, 'lowpass'); hero.A.hurt = 1; hero.A.hurtX = 0;
   if (x !== undefined) { const dx = H.p.x - x, dz = H.p.z - z, d = Math.hypot(dx, dz) || 1; H.v.x += dx / d * 5 * n; H.v.z += dz / d * 5 * n; hero.A.hurtX = clamp((dx * Math.cos(H.yaw) - dz * Math.sin(H.yaw)) / d, -1, 1); }
-  if (H.hp <= 0) { H.down = 1.7; firing = false; tone(1.4, .25, 300, 40); }
+  if (H.hp <= 0) { H.down = inPiedi() ? aTerra() : 1.7; firing = false; tone(1.4, .25, 300, 40); }
   tanks(); return true;
 }
 function heal(n) { H.hp = Math.min(massimo(), H.hp + n); tanks(); }
 function respawn() {
-  if (SF.on) return chiudiSfida();
+  if (SF.on) return chiudiSfida(); const nessuno = nessunaInPiedi();   // in due i ragni tornano al loro posto solo se siete cadute tutte e due
   if (mondo > 1) return NIV.rinasci();
   const porta = H.open >= 1 && H.p.z < -36, z = porta ? DOOR + 5.5 : 0; stats.falls++;   // bruciata la membrana si riparte da lì
   H.hp = massimo(); H.tiro = false; H.down = 0; H.hurt = 1; H.p.set(0, porta ? floorH(0, z) : 0, z); H.v.set(0, 0, 0); H.ground = true; H.yaw = 0; hero.A.y = null; hero.A.q.fresh = true;
-  for (let i = bugs.length; i--;) { const b = bugs[i]; if (b.mother || b.scorta) { releaseSpider(b); bugs.splice(i, 1); continue; } if (b.st == 'agguato') continue; if (porta && !b.q && b.hz < -50) b.hz = -48; Object.assign(b, { x: b.hx, z: b.hz, st: 'terra', air: false, roll: 0, vx: 0, vy: 0, vz: 0, act: '', rage: 0, look: null, surf: walkS }); b.y = floorH(b.x, b.z); if (b.s.figli) b.brood = b.s.figli.dopo; replant(b); }
-  restQueen(); say(!porta ? 'Armatura esaurita. Riparti dal pozzo.' : queen?.phase > 1 && !Q.won ? 'Armatura esaurita. La Matriarca resta ferita: riparti dalla membrana.' : 'Armatura esaurita. Riparti dalla membrana.'); tanks();
+  if (nessuno) for (let i = bugs.length; i--;) { const b = bugs[i]; if (b.mother || b.scorta) { releaseSpider(b); bugs.splice(i, 1); continue; } if (b.st == 'agguato') continue; if (porta && !b.q && b.hz < -50) b.hz = -48; Object.assign(b, { x: b.hx, z: b.hz, st: 'terra', air: false, roll: 0, vx: 0, vy: 0, vz: 0, act: '', rage: 0, look: null, surf: walkS }); b.y = floorH(b.x, b.z); if (b.s.figli) b.brood = b.s.figli.dopo; replant(b); }
+  if (nessuno) restQueen(); say(!porta ? 'Armatura esaurita. Riparti dal pozzo.' : queen?.phase > 1 && !Q.won ? 'Armatura esaurita. La Matriarca resta ferita: riparti dalla membrana.' : 'Armatura esaurita. Riparti dalla membrana.'); tanks();
 }
 
 const wish = V(0, 0, 0), keys = {}, stick = { x: 0, y: 0 }; let firing = false;
 function stepHero(dt, t) {
   wish.set((keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + stick.x, 0, (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + stick.y);
-  if (wish.length() > 1) wish.normalize(); wish.applyAxisAngle(UPV, H.yaw); if (H.down > 0) { wish.set(0, 0, 0); if ((H.down -= dt) <= 0) respawn(); }
+  if (occupato()) { wish.set(0, 0, 0); firing = false; H.buf = 0; } if (wish.length() > 1) wish.normalize(); wish.applyAxisAngle(UPV, H.yaw); if (H.down > 0) { wish.set(0, 0, 0); if ((H.down -= dt) <= 0) respawn(); }
   const k = damp(H.ground ? wish.lengthSq() > .01 ? 12 : 15 : 4.5, dt); H.lento = Math.max(0, H.lento - dt); const passo = (mondo == 1 && H.p.y < LAGO ? RUN * .62 : H.ground ? RUN * andatura() : RUN) * (H.lento > 0 ? .42 : 1); H.v.x += (wish.x * passo - H.v.x) * k; H.v.z += (wish.z * passo - H.v.z) * k;
 
   stepSchivata(dt);
@@ -206,6 +207,7 @@ function shoot() {
     if (i) { const g = i * 1.047, s = w.largo * w.vel * (.55 + .45 * Math.random()); bC.set(Math.cos(H.yaw), 0, -Math.sin(H.yaw)); b.v.addScaledVector(bC, Math.cos(g) * s); b.v.y += Math.sin(g) * s; }
     if (w.peso) b.v.y += w.peso * Math.min(T0, 1.2) / 2; b.o.lookAt(bC.copy(bB).add(b.v)); b.o.visible = true;
   }
+  if (insieme()) grida({ e: 'sparo', a: AR.arma, c: +hot, p: tondo3(bB), v: tondo3(bC.subVectors(bA, bB).normalize()) });
   flash.color.set(c); flash.intensity = 60; flash.position.copy(bB); puffAt(cave, bB.x, bB.y, bB.z, { c, size: .75, grow: 1.5, life: .09, o: .9, vy: 0, add: true }); burst(cave, bB, { n: 3, c, k: 3, sp: 5, up: 1, size: .03, life: .16, g: 0, dir: bC.subVectors(bA, bB).normalize() }); shake = Math.max(shake, AR.arma == 'raggio' && !w.piena ? .05 : .2);
 }
 /* la granata scoppia: chi è al centro prende il colpo pieno, sul bordo la metà */
@@ -266,9 +268,12 @@ function notice(b, scream = true) {
   if (b.s.avviso && !met.has(b.kind)) { met.add(b.kind); say(b.s.avviso, 6); }
 }
 function strike(b, n, dx, dz) {
-  if (b.dead) return; if (b.s.corazza && !(b.sciolto > 0)) { n *= b.s.corazza; tell('ghiaccio', 'La corazza di ghiaccio assorbe quasi tutto. Attira il Guardiano vicino a un braciere acceso.', 7); } if (b.scop > 0) n *= SCATTO.forte; b.hp -= n / liv().resistenza; flinch(b, dx, dz, b.s.leggero ? 2 : 1); if (!b.air) { b.vx += dx * 1.6 / b.S; b.vz += dz * 1.6 / b.S; }
+  if (b.dead) return; if (!grottaMia()) return colpoLontano(b, n, dx, dz); if (b.s.corazza && !(b.sciolto > 0)) { n *= b.s.corazza; tell('ghiaccio', 'La corazza di ghiaccio assorbe quasi tutto. Attira il Guardiano vicino a un braciere acceso.', 7); } if (b.scop > 0) n *= SCATTO.forte; b.hp -= n / liv().resistenza; flinch(b, dx, dz, b.s.leggero ? 2 : 1); if (!b.air) { b.vx += dx * 1.6 / b.S; b.vz += dz * 1.6 / b.S; }
   if (b.hp > 0) { if (b.st == 'terra') notice(b); else if (b.st == 'soffitto') drop(b); return; }
-  bugs.splice(bugs.indexOf(b), 1); stats.kills++; GU.prede++; premiale(b, 2); vantaggio(b); if (b.s.corazza) caduto(b); if (b.st == 'soffitto') { b.air = true; b.vy = 0; } b.vx = b.vz = 0; killSpider(b, .4 + near01(b)); burst(cave, mid(b, bC), { n: b.s.leggero ? 10 : 22, c: b.s.pozza ? 0x8fc41a : 0x7a1018, sp: 4, up: 5, size: .09, life: .7 }); if (b.s.premio) dropOrb(b.x, Math.max(b.y, floorH(b.x, b.z)) + .8, b.z, b.s.premio);
+  soccombe(b);
+}
+function soccombe(b) {
+  bugs.splice(bugs.indexOf(b), 1); stats.kills++; if (grottaMia()) { if (insieme()) grida({ e: 'morto', i: b.id }); else if (!b.mother) grida({ e: 'preda', k: b.kind }); } GU.prede++; premiale(b, 2); vantaggio(b); if (b.s.corazza) caduto(b); if (b.st == 'soffitto') { b.air = true; b.vy = 0; } b.vx = b.vz = 0; killSpider(b, .4 + near01(b)); burst(cave, mid(b, bC), { n: b.s.leggero ? 10 : 22, c: b.s.pozza ? 0x8fc41a : 0x7a1018, sp: 4, up: 5, size: .09, life: .7 }); if (b.s.premio) dropOrb(b.x, Math.max(b.y, floorH(b.x, b.z)) + .8, b.z, b.s.premio);
 }
 const desti = () => { let n = 0; for (const b of bugs) if (b.m.visible) n++; return n; };   // quelli che si vedono e si muovono
 const bank = z => mondo > 1 ? NIV.settore(z) : z > -21 ? 0 : z > DOOR ? 1 : 2, BANKS = [[-19.7, 6], [-61, -36.4], [-101, DOOR - 2.5]], kids = m => { let n = 0; for (const b of bugs) if (b.mother == m) n++; return n; };
@@ -322,9 +327,9 @@ cave.onSplash = c => { flash.color.set(COL.acid); flash.position.set(c.x, c.y + 
 const tV = V(0, 0, 0), RELIC = V(0, 1.1, -47);
 function stepCave(dt, t) {
   if (Q.slow > 0) { Q.slow -= dt; dt *= .28; }   // il colpo finale, al rallentatore
-  stepGate(dt); stepHero(dt, t); stepBolts(dt); for (const b of [...bugs]) if (!b.gone) stepBug(b, dt, t); stepQueen(dt, t); stepOrbs(dt, t); if (SF.on) stepSfida(dt); else { stepAvventura(dt, t); stepCasse(dt, t); } stepCamera(dt);
+  stepGate(dt); stepHero(dt, t); stepBolts(dt); for (const b of [...bugs]) if (!b.gone) muoviRagno(b, dt, t); stepQueen(dt, t); stepOrbs(dt, t); if (SF.on) stepSfida(dt); else { stepAvventura(dt, t); stepCasse(dt, t); } stepCamera(dt);
   if (mondo > 1) return stepNivalis(dt, t); stepPortale(dt, t); if (mondo > 1) return;   // appena passati di là non valgono più le regole della grotta
-  if (Q.won && !SF.on && bugs.length && Math.random() < dt * 7) strike(bugs[0], 1e9, 0, 0);   // senza la Matriarca lo sciame si spegne
+  if (Q.won && !SF.on && grottaMia() && bugs.length && Math.random() < dt * 7) strike(bugs[0], 1e9, 0, 0);   // senza la Matriarca lo sciame si spegne
   /* reliquia e membrana */
   relic.rotation.y = t; halo.rotation.x = t * 1.3; relic.position.y = 2.6 + Math.sin(t * 2) * .12;
   if (!H.relic && H.p.distanceTo(RELIC) < 1.5) { H.relic = true; H.dark = 2.6; tone(2.4, .3, 180, 38); relic.visible = false; burst(cave, relic.position, { n: 26, c: COL.ice, k: 3, sp: 4, up: 4, size: .08, life: .9, g: 6 }); say('Hai la reliquia dei Primi, ma è spenta: portala alla colonia. Qualcosa si è svegliato.', 6); evo(); }

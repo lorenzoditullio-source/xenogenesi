@@ -25,7 +25,7 @@ function stepSchivata(dt) {
 }
 /* un colpo sarebbe arrivato durante lo scatto */
 function evitato() {
-  if (SC.preso) return; SC.preso = true; SC.buone++; SC.riposo = Math.min(SC.riposo, .25); tone(.18, .14, 900, 1500, 'sine'); noise(.12, .2, 3000, 5200, 2); if (!calm && !Q.won) Q.slow = Math.max(Q.slow, .09);
+  if (SC.preso) return; SC.preso = true; SC.buone++; SC.riposo = Math.min(SC.riposo, .25); tone(.18, .14, 900, 1500, 'sine'); noise(.12, .2, 3000, 5200, 2); if (!calm && !Q.won && !DU.on) Q.slow = Math.max(Q.slow, .09);
   tell('schivato', 'Schivato! Un ragno che manca il colpo resta scoperto per un secondo: sparagli adesso, fa il doppio.', 6);
 }
 /* un ragno ha mancato il colpo: per un attimo non sa difendersi */

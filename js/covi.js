@@ -14,8 +14,8 @@ const COVI = TANE.map(([x, z]) => ({ x, z, y: 0, h: 1.8, S: 2.6, r: 3, s: {}, co
 const covoVicino = (a, r, min = 0) => { for (const c of COVI) { if (!c.vivo) continue; const d = Math.hypot(c.x - a.x, c.z - a.z); if (d < r + c.r - .6 && d > min) return c; } return null; };
 const crolla = c => { const k = c.crollo; c.g.scale.set(1 + (1 - k) * .12, .16 + k * .84, 1 + (1 - k) * .12); c.fauci.visible = k > .3; };
 function ferisciCovo(c, n) {
-  if (!c.vivo) return; c.quiete = 0; c.hp -= n / liv().resistenza; if (!c.svegli) svegliaCovo(c); if (c.hp > 0) return;
-  c.vivo = false; c.hp = 0; C.ore += COVO.ore; guadagna(COVO.punti, true); const resta = COVI.filter(q => q.vivo).length;
+  if (!c.vivo || !terraMia()) return; c.quiete = 0; c.hp -= n / liv().resistenza; if (!c.svegli) svegliaCovo(c); if (c.hp > 0) return;
+  c.vivo = false; c.hp = 0; C.ore += COVO.ore; premia(COVO.punti); const resta = COVI.filter(q => q.vivo).length;
   if (!land.hidden) { shake = Math.max(shake, .7); noise(1.2, .4, 500, 40, 1, 'lowpass'); shriek(.9, .6); burst(land, { x: c.x, y: 1.5, z: c.z }, { n: 60, c: 0x8a1018, k: 1.5, sp: 9, up: 9, size: .16, life: 1.1 }); for (let i = 0; i < 9; i++) { const a = i * .7; puffAt(land, c.x + Math.cos(a) * 2, 1, c.z + Math.sin(a) * 2, { c: i % 2 ? land.dustC : 0x5a1a20, size: 3.4, grow: 2.2, life: 1.3, o: .6, vx: Math.cos(a) * 2, vz: Math.sin(a) * 2, vy: 1 }); } }
   if (view == 'colony') { say(`Covo distrutto: ${COVO.ore} cristalli e ${COVO.punti} punti. ${resta ? `Le ondate saranno più piccole. Nella tempesta ne ${resta > 1 ? `restano ${resta}` : 'resta uno'}.` : 'Era l’ultimo: ora lo sciame esce solo dal nido.'}`, 8); [523, 659, 784].forEach((f, k) => setTimeout(() => tone(.4, .1, f, f, 'triangle'), k * 120)); } salva();
 }
@@ -26,7 +26,10 @@ function svegliaCovo(c) {
 /* lo sputo: una palla di acido ad arco verso un soldato; dove cade resta una pozza. Chi si sposta in tempo la evita */
 const ARCO = 1.15;
 function sputa(c) {
-  let u = null, n = 0; for (const q of crew) if (Math.hypot(q.x - c.x, q.z - c.z) < COVO.gittata && Math.random() < 1 / ++n) u = q; if (!u) return; c.bx = u.x; c.bz = u.z; c.volo = 0; c.palla.visible = true;
+  let u = null, n = 0; for (const q of crew) if (Math.hypot(q.x - c.x, q.z - c.z) < COVO.gittata && Math.random() < 1 / ++n) u = q; if (!u) return; c.bx = u.x; c.bz = u.z; lanciaSputo(c);
+}
+function lanciaSputo(c) {
+  c.volo = 0; c.palla.visible = true; if (terraMia()) grida({ e: 'bava', i: COVI.indexOf(c), x: c.bx, z: c.bz });
   if (!land.hidden) { noise(.35, .16, 300, 900, 1, 'lowpass'); burst(land, { x: c.x, y: 2.4, z: c.z }, { n: 12, c: COL.acid, k: 1.4, sp: 4, up: 6, size: .08, life: .6 }); }
 }
 function stepSputo(c, dt) {
@@ -36,7 +39,7 @@ function stepSputo(c, dt) {
 function stepCovi(dt, t) {
   for (const c of COVI) {
     stepSputo(c, dt); if (!c.vivo) { if (c.crollo > 0 && !land.hidden) { c.crollo = Math.max(0, c.crollo - dt / 1.6); crolla(c); } continue; } if (Q.won) { c.vivo = false; continue; }
-    c.quiete += dt; if (c.quiete > 7) c.hp = Math.min(c.vita, c.hp + 6 * dt); if (!land.hidden) c.fauci.scale.setScalar(1 + Math.sin(t * 2.4 + c.x) * .07);
+    if (!terraMia()) continue; c.quiete += dt; if (c.quiete > 7) c.hp = Math.min(c.vita, c.hp + 6 * dt); if (!land.hidden) c.fauci.scale.setScalar(1 + Math.sin(t * 2.4 + c.x) * .07);
     let d = 1e9; for (const u of crew) d = Math.min(d, Math.hypot(u.x - c.x, u.z - c.z)); if (d > COVO.sveglia) { if (d > COVO.sveglia * 2.5) c.svegli = false; continue; } if (!c.svegli) svegliaCovo(c); if ((c.cd -= dt) < 0) { c.cd = COVO.sputo * (.8 + Math.random() * .4); sputa(c); }
     if ((c.t -= dt) > 0) continue; c.t = COVO.ogni; let n = 0; for (const f of foes) if (Math.hypot(f.x - c.x, f.z - c.z) < 18) n++; if (n < COVO.massimo && foes.length < CROWD) { const a = Math.random() * 6.28; rise(Math.random() < .25 ? 'corrosivo' : 'straziatore', c.x + Math.cos(a) * 4, c.z + Math.sin(a) * 4); }
   }

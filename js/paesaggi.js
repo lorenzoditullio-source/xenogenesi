@@ -76,7 +76,7 @@ function resetCasse(l) { PA.casse.clear(); if (Array.isArray(l)) for (const i of
 function stepCasse() {
   for (let i = 0; i < CASSE.length; i++) {
     const c = CASSE[i], si = c.g.visible = cassaQui(c, i); if (!si || H.down > 0 || Math.hypot(H.p.x - c.x, H.p.z - c.z) > 1.5 || Math.abs(H.p.y - c.y) > 2) continue;
-    PA.casse.add(i); c.g.visible = false; guadagna(PREMIO_CASSA, true); C.ore += ORE_CASSA; heal(1); burst(cave, c.g.position, { n: 20, c: 0xffc27a, k: 3, sp: 4, up: 4, size: .07, life: .8, g: 6 }); [440, 660, 880].forEach((f, k) => setTimeout(() => tone(.2, .1, f, f, 'triangle'), k * 90));
+    PA.casse.add(i); c.g.visible = false; premia(PREMIO_CASSA); incassa(ORE_CASSA); heal(1); burst(cave, c.g.position, { n: 20, c: 0xffc27a, k: 3, sp: 4, up: 4, size: .07, life: .8, g: 6 }); [440, 660, 880].forEach((f, k) => setTimeout(() => tone(.2, .1, f, f, 'triangle'), k * 90));
     say(`Cassa della squadra di Varga: ${PREMIO_CASSA} punti, ${ORE_CASSA} cristalli, un’ambra dei Primi e una cella di energia. Ne restano ${CASSE.length - PA.casse.size}.`, 5); salva();
   }
 }
@@ -85,10 +85,10 @@ function stepCasse() {
    nemici: escono dalla sabbia quando la squadra si avvicina */
 const TROVATI = [
   { nemici: ['straziatore', 'corrosivo', 'straziatore', 'straziatore'], dice: 'È il modulo di Varga, precipitato. Nella stiva restano 180 cristalli.', premio: () => { C.ore += 180; } },
-  { nemici: ['corrosivo', 'corrosivo', 'straziatore', 'covatrice'], dice: 'Pietre dei Primi, puntate verso una stella. Studiarle vale 25 punti per l’Arsenale.', premio: () => guadagna(25, true) },
+  { nemici: ['corrosivo', 'corrosivo', 'straziatore', 'covatrice'], dice: 'Pietre dei Primi, puntate verso una stella. Studiarle vale 25 punti per l’Arsenale.', premio: () => premia(25) },
   { nemici: ['straziatore', 'straziatore', 'corrosivo', 'corrosivo'], dice: 'Le ossa di un Colosso grande come la base. Chi l’ha ucciso? Fra le costole ci sono 120 cristalli.', premio: () => { C.ore += 120; } },
   { nemici: ['straziatore', 'covatrice', 'straziatore'], dice: 'Una capsula di salvataggio, chiusa dall’interno. Tre soldati sono ancora vivi e si uniscono a te.', premio: q => { for (let i = 0; i < 3 && tutti() < 40; i++) { const u = recruit(q.x - 2 + i * 2, q.z + 3); u.sel = true; } } },
-  { nemici: ['corrosivo', 'straziatore', 'straziatore'], dice: 'Un deposito della prima spedizione: 80 cristalli e 15 punti per l’Arsenale.', premio: () => { C.ore += 80; guadagna(15, true); } },
+  { nemici: ['corrosivo', 'straziatore', 'straziatore'], dice: 'Un deposito della prima spedizione: 80 cristalli e 15 punti per l’Arsenale.', premio: () => { C.ore += 80; premia(15); } },
 ];
 {
   const r = caso(83), p = [], scuri = [], luci = [], [A, B, D, E, F] = LUOGHI; r();
@@ -113,7 +113,7 @@ const TROVATI = [
 }
 function resetLuoghi(l) { PA.luoghi.clear(); PA.svegli.clear(); if (Array.isArray(l)) for (const i of l) if (LUOGHI[i]) { PA.luoghi.add(i); PA.svegli.add(i); } }
 function stepLuoghi() {
-  if (!crew.length || PA.luoghi.size == LUOGHI.length) return;
+  if (!terraMia() || !crew.length || PA.luoghi.size == LUOGHI.length) return;
   for (let i = 0; i < LUOGHI.length; i++) {
     if (PA.luoghi.has(i)) continue; const q = LUOGHI[i], v = TROVATI[i]; let d = 1e9; for (const u of crew) d = Math.min(d, Math.hypot(u.x - q.x, u.z - q.z));
     if (d < q.r + 10 && !PA.svegli.has(i)) { PA.svegli.add(i); if (!Q.won) { v.nemici.forEach((k, j) => { if (foes.length >= CROWD) return; const a = j * 1.7 + i, x = q.x + Math.cos(a) * (q.r - 1), z = q.z + Math.sin(a) * (q.r - 1); rise(k, x, z); if (!land.hidden) puffAt(land, x, .4, z, { c: land.dustC, size: 2.4, grow: 2, life: .9, o: .6, vy: .8 }); }); if (view == 'colony') { say('Qualcosa si muove sotto la sabbia.', 4); shriek(.5, 1.2); } } }

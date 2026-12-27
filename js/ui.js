@@ -17,7 +17,7 @@ function setView(v) {
 function swap() { if (SF.on || trans > 0 || C.over || !$('win').hidden) return; if (document.pointerLockElement) document.exitPointerLock(); $('epoch').hidden = true; trans = .001; swapped = false; }
 const ways = [['militare', '#2546c7', 'Un bastione pesante protegge la colonia. Le truppe resistono la metà in più.'], ['scientifica', '#8fdde8', 'Un osservatorio studia il pianeta. Gli estrattori rendono la metà in più.'], ['simbiosi', '#e8503f', 'Un germoglio alieno cresce nella base. Un ragno su quattro non attacca più.']];
 $('ways').innerHTML = ways.map(([k, c, d]) => `<button data-k="${k}" style="--k:${c}">${foto(k + 1)}<b>Via ${k == 'simbiosi' ? 'della simbiosi' : k}</b><span>${d}</span></button>`).join('');
-function evolve(k) { rafforza(() => { C.era = 2; C.way = k; }); place(k, 2, -13); $('epoch').hidden = true; H.caldo = true; evo(); trillo(); annuncia(`La colonia entra nella seconda epoca, via ${k}. La reliquia si è accesa: il tuo raggio ora brucia le membrane e colpisce il doppio.`, 9); }
+function evolve(k) { if (!terraMia()) { $('epoch').hidden = true; return comanda('evolvi', k); } rafforza(() => { C.era = 2; C.way = k; }); place(k, 2, -13); $('epoch').hidden = true; H.caldo = true; evo(); trillo(); annuncia(`La colonia entra nella seconda epoca, via ${k}. La reliquia si è accesa: il tuo raggio ora brucia le membrane e colpisce il doppio.`, 9); }
 $('ways').onclick = e => { const b = e.target.closest('button'); if (b) evolve(b.dataset.k); };
 
 /* ---------- vittoria e nuova partita ---------- */
@@ -28,6 +28,7 @@ function victory(fine) {   // fine: la conclusione scelta su Nivalis; senza, è 
   $('fine').textContent = fine ? fine.chiude : (FINALI[C.way] || 'La colonia può finalmente crescere.') + ' Dal fondo della sala, però, qualcuno sta trasmettendo.'; $('conti').innerHTML = righe.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''); $('win').hidden = false; mandaPunteggi(); [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(1.6, .12, f, f, 'sine'), i * 170));
 }
 function newGame() {
+  DU.nuova = true;
   for (const c of corpses) releaseSpider(c); corpses.length = 0; for (const sc of [cave, land]) { sc.fx.list.length = 0; for (const q of sc.fx.puffs) q.s.visible = false; }
   resetCave(); resetLand(); dimentica(); resetObiettivi(); resetGuida(imparata() ? LEZIONI.length : 0); $('win').hidden = $('over').hidden = $('epoch').hidden = true; trans = 0; swapped = false; tanks(); evo(); setView('cave');
 }
@@ -36,7 +37,7 @@ $('def').onclick = swap;
 for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, audio, true);   // su telefono vale solo il momento in cui il dito si stacca
 $('swap').onclick = e => { e.currentTarget.blur(); swap(); };
 const ray = new T.Raycaster(), flat = new T.Plane(V(0, 1, 0), 0), at = (x, y) => { ray.setFromCamera(new T.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), cam); return ray.ray.intersectPlane(flat, V(0, 0, 0)); };
-const order = p => { const s = crew.filter(u => u.sel), w = Math.ceil(Math.sqrt(s.length)); s.forEach((u, i) => { u.va = null; u.tx = clamp(p.x + (i % w - (w - 1) / 2) * 1.8, -CAMPO, CAMPO); u.tz = clamp(p.z + (Math.floor(i / w) - (w - 1) / 2) * 1.8, -CAMPO, CAMPO); }); if (s.length) fatto(2), burst(land, { x: p.x, y: .3, z: p.z }, { n: 10, c: COL.ice, k: 2, sp: 3, up: 2, size: .06, life: .45, g: 4 }); };
+const order = (p, s = crew.filter(u => u.sel)) => { if (!terraMia() && s.length) comanda('ordine', s.map(u => u.id), p.x, p.z); const w = Math.ceil(Math.sqrt(s.length)); s.forEach((u, i) => { u.va = null; u.tx = clamp(p.x + (i % w - (w - 1) / 2) * 1.8, -CAMPO, CAMPO); u.tz = clamp(p.z + (Math.floor(i / w) - (w - 1) / 2) * 1.8, -CAMPO, CAMPO); }); if (s.length) fatto(2), burst(land, { x: p.x, y: .3, z: p.z }, { n: 10, c: COL.ice, k: 2, sp: 3, up: 2, size: .06, life: .45, g: 4 }); };
 const cv = $('c'), ptr = new Map(); let drag = null, pinch = 0, dito = null, giro = 0;   // dito: quello che tiene premuto Spara    giro: ultimo scatto della rotella
 const locked = () => document.pointerLockElement == cv;
 cv.addEventListener('contextmenu', e => e.preventDefault());

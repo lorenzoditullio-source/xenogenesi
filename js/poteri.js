@@ -19,7 +19,7 @@ const colonna = add(land, new T.CylinderGeometry(1, 1, 60, 28, 1, true), new T.S
   fragmentShader: 'varying vec3 n,p;varying vec2 q;uniform float o,uT;void main(){float f=abs(dot(normalize(n),normalize(p)));gl_FragColor=vec4(mix(vec3(2.2,.5,.14),vec3(3.2,2.4,1.5),f*f)*f*o*(.8+.2*sin(q.y*60.-uT*40.)),1.);}',
 }), 0, 30, 0); colonna.castShadow = colonna.receiveShadow = colonna.visible = false;
 const mirino = add(land, new T.RingGeometry(.9, 1, 56), new T.MeshBasicMaterial({ color: new T.Color(3, .6, .3), side: 2, transparent: true, opacity: .9, depthWrite: false }), 0, .26, 0, -Math.PI / 2); mirino.castShadow = mirino.receiveShadow = mirino.visible = false;
-function colpisci(x, z) { colpo.t = 0; colpo.x = x; colpo.z = z; PO.orbita = ricarica('orbita'); if (!land.hidden) tone(.9, .16, 180, 900, 'sawtooth'); }
+function colpisci(x, z) { colpo.t = 0; colpo.x = x; colpo.z = z; PO.orbita = ricarica('orbita'); if (terraMia()) grida({ e: 'raggio', x, z }); if (!land.hidden) tone(.9, .16, 180, 900, 'sawtooth'); }
 function stepColpo(dt) {
   if (colpo.t < 0) return; const prima = colpo.t, r = largo('orbita'), t = colpo.t += dt, k = (t - AVVISO) / .9; mirino.visible = t < AVVISO; mirino.position.set(colpo.x, .26, colpo.z); mirino.scale.setScalar(r * lerp(1.6, 1, Math.min(1, t / AVVISO)));
   if (prima < AVVISO && t >= AVVISO) {
@@ -39,7 +39,7 @@ const capsula = fondi('capsula', () => {
   return p;
 }); capsula.visible = false; land.add(capsula);
 /* n: soldati nuovi da portare   sale: chi è a terra sale; dice se ci sono tutti, dati i secondi passati a terra   giu: che cosa fare appena atterrata   su: momento in cui è ripartita   coda: viaggi che aspettano il loro turno */
-const lancio = { t: -1, x: 0, z: 0, n: 0, sale: null, giu: null, su: 0, coda: [] }, CADUTA = 1.3, manda = q => lancio.coda.push(q);
+const lancio = { t: -1, x: 0, z: 0, n: 0, sale: null, giu: null, su: 0, coda: [] }, CADUTA = 1.3, manda = q => { lancio.coda.push(q); if (terraMia()) grida({ e: 'capsula', x: q.x, z: q.z }); };
 function chiamaRinforzi() {
   const p = consiglia('infermeria') || { x: 0, z: -9 }, s = crew.filter(u => u.sel), c = s.length ? s : crew; let x = p.x, z = p.z; if (c.length) { x = c.reduce((a, u) => a + u.x, 0) / c.length; z = c.reduce((a, u) => a + u.z, 0) / c.length; const l = Math.hypot(x, z) || 1; if (l < 9) { x = x / l * 9; z = z / l * 9; } }
   manda({ ...libero(x, z), n: POTERI.rinforzi.quanti }); PO.rinforzi = POTERI.rinforzi.attesa; if (view == 'colony') say('Rinforzi in arrivo: guarda il cielo.', 3);

@@ -27,9 +27,9 @@ const NIV = {
   riparo() { const { x, z } = H.p; return H.down > 0 || PN.capo || z < CREPA[0] + 2 && z > CREPA[1] - 2 ? NIV.campo() : [x, z]; },
   rinasci() {
     const [x, z] = NIV.campo(); stats.falls++; Object.assign(H, { hp: massimo(), tiro: false, down: 0, hurt: 1, ground: true, yaw: 0, lento: 0 }); posa(x, z); PN.freddo = 0;
-    for (let i = bugs.length; i--;) { const b = bugs[i]; if (b.mother || b.scorta) { releaseSpider(b); bugs.splice(i, 1); continue; } if (b == PN.capo) continue; Object.assign(b, { x: b.hx, z: b.hz, st: 'terra', air: false, roll: 0, vx: 0, vy: 0, vz: 0, act: '', rage: 0, look: null, filo: 0 }); b.y = walkS(b.x, b.z); replant(b); }
-    const g = PN.capo; if (g) { const t = g.s.vita / 6;   /* un terzo intero era un muro: a difficile ci si fermava sempre a un passo dalla fine */ g.hp = Math.ceil(g.hp / t) * t; bugs.splice(bugs.indexOf(g), 1); PN.vitaCapo = g.hp; releaseSpider(g); PN.capo = null; }
-    for (const r of reti) r.o.visible = false; marks.forEach(m => m.o.visible = false); say(g ? 'Armatura esaurita. Il Guardiano resta ferito: riparti dal braciere.' : 'Armatura esaurita. Riparti dall’ultimo braciere acceso.'); tanks();
+    const nessuno = nessunaInPiedi(); if (nessuno) for (let i = bugs.length; i--;) { const b = bugs[i]; if (b.mother || b.scorta) { releaseSpider(b); bugs.splice(i, 1); continue; } if (b == PN.capo) continue; Object.assign(b, { x: b.hx, z: b.hz, st: 'terra', air: false, roll: 0, vx: 0, vy: 0, vz: 0, act: '', rage: 0, look: null, filo: 0 }); b.y = walkS(b.x, b.z); replant(b); }
+    const g = nessuno && PN.capo; if (g) { const t = g.s.vita / 6;   /* un terzo intero era un muro: a difficile ci si fermava sempre a un passo dalla fine */ g.hp = Math.ceil(g.hp / t) * t; bugs.splice(bugs.indexOf(g), 1); PN.vitaCapo = g.hp; releaseSpider(g); PN.capo = null; }
+    if (nessuno) { for (const r of reti) r.o.visible = false; marks.forEach(m => m.o.visible = false); } say(g ? 'Armatura esaurita. Il Guardiano resta ferito: riparti dal braciere.' : 'Armatura esaurita. Riparti dall’ultimo braciere acceso.'); tanks();
   },
 };
 const acceso = f => PN.fuochi[FUOCHI.indexOf(f)];
@@ -139,10 +139,11 @@ const ARRIVO = [
   { luogo: 'cave', da: [2, 6, -64], a: [0, 7, -67], verso: [-9, 5, -76], titolo: 'Tre fari spenti', testo: 'Varga ha lasciato altri messaggi. Parla di una cittadella dietro un muro di ghiaccio, che cade solo quando i tre fari sono accesi. Se è ancora viva, è lì.' },
 ];
 function entra() { posa(0, 2); H.yaw = 0; H.pitch = -.04; PN.freddo = 0; PN.dentro = 0; setView('cave'); say('Il freddo sale: segui la luce fino al primo braciere.', 7); salva(); }
-function attraversa() {
+function attraversa(da) {
+  if (!da) grida({ e: 'mondo', m: 3 - mondo }); if (da && view != 'cave') { const m = 3 - mondo; cambiaMondo(m); if (m > 1) { PN.visto = true; if (grottaMia()) for (const [k, x, z] of PN.restano || ABITANTI) abita(k, x, z); posa(0, 2); H.yaw = 0; } else { posa(0, -94.5); H.yaw = Math.PI; } PN.dentro = 0; return; }   // chi è nella colonia ci arriverà scendendo
   tone(1.2, .2, 220, 880, 'sine'); noise(1.2, .4, 400, 3000, 2);
   if (mondo > 1) { cambiaMondo(1); posa(0, -94.5); H.yaw = Math.PI; PN.dentro = 0; veil = 1; setView('cave'); say('Sei di nuovo nella sala della Matriarca. Il portale resta aperto.', 6); return salva(); }
-  cambiaMondo(2); for (const [k, x, z] of PN.restano || ABITANTI) abita(k, x, z); firing = false; for (const k in keys) keys[k] = false; if (PN.visto) { entra(); veil = 1; } else { PN.visto = true; apriStoria(ARRIVO, entra); }
+  cambiaMondo(2); if (grottaMia()) for (const [k, x, z] of PN.restano || ABITANTI) abita(k, x, z); firing = false; for (const k in keys) keys[k] = false; if (PN.visto || DU.on) { PN.visto = true; entra(); veil = 1; } else { PN.visto = true; apriStoria(ARRIVO, entra); }
 }
 function abita(k, x, z, st = 'terra') { const b = hatch(k, x, walkS(x, z), z, z * 1.7, st); b.filo = 0; replant(b); return b; }
 function stepPortale(dt, t) {
@@ -150,12 +151,12 @@ function stepPortale(dt, t) {
 }
 
 /* ---------- freddo e ragnatele ---------- */
-const gela = n => { PN.freddo = Math.min(1, PN.freddo + n); };
+const gela = n => { if (DU.finto) return grida({ e: 'gelo', n }); if (occupato()) return; PN.freddo = Math.min(1, PN.freddo + n); };
 const caldo = (x, z) => { for (const f of FUOCHI) if (acceso(f) && Math.hypot(x - f.x, z - f.z) < GELO.caldo) return true; for (const [i, f] of FARI.entries()) if (PN.fari[i] >= 1 && Math.hypot(x - f.x, z - f.z) < GELO.caldo) return true; return PN.vinto && z < NIV.MURO; };
 const reti = Array.from({ length: 6 }, () => { const o = new T.Group(); for (let i = 1; i < 4; i++) add(o, G.tor(i * .2, .022, 4, 8), M.ice).castShadow = false; for (let i = 0; i < 4; i++) add(o, G.cyl(.02, .02, 1.3, 4), M.ice, 0, 0, 0, 0, 0, i * Math.PI / 4).castShadow = false; o.visible = false; cave.add(o); return { o, v: V(0, 0, 0), t: 0, lento: 0 }; }), nT = V(0, 0, 0);
 function tesse(b) { act(b, 'urlo'); b.filo = .5; clicks(.4 * near01(b), 1.8); }
 function lanciaRete(b) {
-  const r = reti.find(q => !q.o.visible); if (!r) return; r.o.position.set(b.x - Math.sin(b.yaw) * b.S, b.y + b.h + .2, b.z - Math.cos(b.yaw) * b.S); r.v.set(H.p.x, H.p.y + 1, H.p.z).sub(r.o.position).normalize().multiplyScalar(b.s.tela.velocita); r.t = 2.2; r.lento = b.s.tela.lento; r.o.visible = true; r.o.lookAt(H.p.x, H.p.y + 1, H.p.z); noise(.2, .3 * near01(b), 2600, 900, 3);
+  const r = reti.find(q => !q.o.visible); if (!r) return; r.o.position.set(b.x - Math.sin(b.yaw) * b.S, b.y + b.h + .2, b.z - Math.cos(b.yaw) * b.S); r.v.set(H.p.x, H.p.y + 1, H.p.z).sub(r.o.position).normalize().multiplyScalar(b.s.tela.velocita); r.t = 2.2; r.lento = b.s.tela.lento; r.o.visible = true; if (insieme()) grida({ e: 'rete', p: tondo3(r.o.position), v: tondo3(r.v), l: r.lento }); r.o.lookAt(H.p.x, H.p.y + 1, H.p.z); noise(.2, .3 * near01(b), 2600, 900, 3);
 }
 function stepReti(dt) {
   for (const r of reti) if (r.o.visible) {
@@ -170,9 +171,9 @@ function svegliaGuardiano() {
   const b = PN.capo = abita('guardiano', 0, -160, 'arrivo'); Object.assign(b, { yaw: Math.PI, sciolto: 0, salto: 3, tm: 0, hp: PN.vitaCapo || b.s.vita }); b.onda = Math.ceil(b.hp / b.s.vita * 3); b.y += 24; b.air = true; b.vy = -8; replant(b); shriek(1); shake = .8; say('Il Guardiano. Il ghiaccio lo protegge: mettiti accanto a un braciere e fatti saltare addosso, il fuoco lo scioglierà.', 9);
 }
 function atterra(b) {
-  b.air = false; b.y = walkS(b.x, b.z); b.vx = b.vz = b.vy = 0; b.act = ''; thud(b); shake = Math.max(shake, .8); ripple(b.x, b.z); burst(cave, { x: b.x, y: b.y + .3, z: b.z }, { n: 26, c: 0xdff2ff, k: 1.4, sp: 7, up: 6, size: .1, life: .8 }); const d = Math.hypot(H.p.x - b.x, H.p.z - b.z); if (d < COLPI.raggio && H.p.y - b.y < 2) { hurt(COLPI.danno, b.x, b.z); gela(.2); }
+  b.air = false; b.y = walkS(b.x, b.z); b.vx = b.vz = b.vy = 0; b.act = ''; thud(b); shake = Math.max(shake, .8); ripple(b.x, b.z); burst(cave, { x: b.x, y: b.y + .3, z: b.z }, { n: 26, c: 0xdff2ff, k: 1.4, sp: 7, up: 6, size: .1, life: .8 }); perTutti(() => { if (Math.hypot(H.p.x - b.x, H.p.z - b.z) < COLPI.raggio && H.p.y - b.y < 2) { hurt(COLPI.danno, b.x, b.z); gela(.2); } });
   const f = FUOCHI.find(f => f.arena && acceso(f) && Math.hypot(f.x - b.x, f.z - b.z) < COLPI.vicino); b.st = 'caccia'; b.t = 0;
-  if (f) { PN.fuochi[FUOCHI.indexOf(f)] = false; f.pausa = COLPI.spento; b.sciolto = COLPI.sciolto; b.st = 'stordito'; noise(1.2, .6, 5200, 700, .8, 'highpass'); burst(cave, { x: b.x, y: b.y + 2, z: b.z }, { n: 40, c: COL.ice, k: 2, sp: 6, up: 7, size: .14, life: 1.1 }); for (let i = 0; i < 6; i++) puffAt(cave, b.x + Math.sin(i) * 2, b.y + 1, b.z + Math.cos(i) * 2, { c: 0xe8f6ff, size: 2.4, grow: 2.4, life: 1.6, o: .4, vy: 2 }); say('Il ghiaccio si è sciolto: spara adesso!', 4); }
+  if (f) { PN.fuochi[FUOCHI.indexOf(f)] = false; grida({ e: 'spento', i: FUOCHI.indexOf(f) }); f.pausa = COLPI.spento; b.sciolto = COLPI.sciolto; b.st = 'stordito'; noise(1.2, .6, 5200, 700, .8, 'highpass'); burst(cave, { x: b.x, y: b.y + 2, z: b.z }, { n: 40, c: COL.ice, k: 2, sp: 6, up: 7, size: .14, life: 1.1 }); for (let i = 0; i < 6; i++) puffAt(cave, b.x + Math.sin(i) * 2, b.y + 1, b.z + Math.cos(i) * 2, { c: 0xe8f6ff, size: 2.4, grow: 2.4, life: 1.6, o: .4, vy: 2 }); say('Il ghiaccio si è sciolto: spara adesso!', 4); }
 }
 function stepGuardiano(b, dt, t) {
   const s = b.s, dx = H.p.x - b.x, dz = H.p.z - b.z, d = Math.hypot(dx, dz) || 1, to = Math.atan2(-dx, -dz), off = Math.abs(wrap(to - b.yaw)), fase = 3 - Math.ceil(clamp(b.hp / s.vita, .01, 1) * 3); b.t += dt; b.cd -= dt; b.salto -= dt; b.sciolto = Math.max(0, b.sciolto - dt); b.look = b.st == 'stordito' ? null : b.eye.set(H.p.x, H.p.y + 1.3, H.p.z);
@@ -202,8 +203,8 @@ const FINI = {
     { luogo: 'colony', da: [15, 4, -4], a: [13, 6, 2], verso: [0, 3, 0], titolo: 'Xenogenesi', testo: 'I Primi escono dal nido a centinaia, storditi dalla luce. La nave non partirà. Ma da oggi questo pianeta non è più un posto da cui scappare.' }] },
 };
 function apriBivio() { fermo = 'bivio'; firing = false; for (const k in keys) keys[k] = false; stick.x = stick.y = 0; if (document.pointerLockElement) document.exitPointerLock(); document.body.classList.add('racconto'); $('bivio').hidden = false; $('casa').focus({ preventScroll: true }); }
-function decidi(k) {
-  if (fermo != 'bivio') return; const f = FINI[k]; fermo = ''; PN.finita = k; $('bivio').hidden = true; bugs.forEach(releaseSpider); bugs.length = 0; if (k == 'primi') foes.forEach(f => f.hp = Math.min(f.hp, 1));
+function decidi(k, da) {
+  if (fermo != 'bivio' && !da) return; if (!da) grida({ e: 'finale', k }); const f = FINI[k]; fermo = ''; PN.finita = k; $('bivio').hidden = true; bugs.forEach(releaseSpider); bugs.length = 0; if (k == 'primi') foes.forEach(f => f.hp = Math.min(f.hp, 1));
   apriStoria(f.pagine, () => { const torna = () => { setView('cave'); posa(0, -164); H.yaw = 0; $('msg').hidden = true; }; torna(); salva(); apriTitoli(() => { torna(); victory(f); }); });
 }
 $('casa').onclick = () => decidi('casa'); $('primi').onclick = () => decidi('primi');
@@ -211,8 +212,8 @@ addEventListener('keydown', e => { if (fermo == 'bivio' && e.code != 'Tab' && !e
 
 /* ---------- un passo su Nivalis ---------- */
 const fonti = [...FUOCHI, ...FARI], usate = new Set();
-function accendi(i) {
-  const f = FUOCHI[i]; PN.fuochi[i] = true; noise(.7, .4, 500, 1800, 1); tone(.5, .1, 260, 520, 'sine'); burst(cave, { x: f.x, y: f.y + 1.3, z: f.z }, { n: 18, c: 0xff8a3c, k: 3, sp: 2, up: 5, size: .06, life: .9, g: 2 });
+function accendi(i, da) {
+  const f = FUOCHI[i]; PN.fuochi[i] = true; if (!da) grida({ e: 'fuoco', i }); noise(.7, .4, 500, 1800, 1); tone(.5, .1, 260, 520, 'sine'); burst(cave, { x: f.x, y: f.y + 1.3, z: f.z }, { n: 18, c: 0xff8a3c, k: 3, sp: 2, up: 5, size: .06, life: .9, g: 2 });
   if (f.arena) return; PN.campo = i; heal(2); tell('fuoco', 'Braciere acceso: ti scalda, ti ripara e se cadi riparti da qui.', 6); salva();
 }
 function stepNivalis(dt, t) {
@@ -221,7 +222,7 @@ function stepNivalis(dt, t) {
   FUOCHI.forEach((f, i) => { f.pausa = Math.max(0, f.pausa - dt); if (!PN.fuochi[i] && !f.pausa && !H.down && Math.hypot(H.p.x - f.x, H.p.z - f.z) < 3.2) accendi(i); const si = f.fiamma.visible = !!PN.fuochi[i]; if (si) { const k = 1 + .14 * Math.sin(t * 11 + i) + .08 * Math.sin(t * 23 + i * 2); f.fiamma.scale.set(1, k, 1); f.fiamma.rotation.y = t * .9; if (Math.random() < dt * 3 && Math.abs(H.p.z - f.z) < 25) burst(cave, { x: f.x, y: f.y + 1.6, z: f.z }, { n: 1, c: 0xff8a3c, k: 3, sp: .5, up: 2.4, size: .035, life: 1.1, g: -1 }); } });
   /* fari: si resta nel cerchio finché non sono carichi */
   FARI.forEach((f, i) => {
-    const k0 = PN.fari[i] || 0, vicino = Math.hypot(H.p.x - f.x, H.p.z - f.z) < (PN.onda ? 5 : 3) && !H.down; if (k0 < 1) { if (vicino) tell('faro', 'Resta nel cerchio finché il faro non si accende.'); const k = PN.fari[i] = clamp(k0 + (vicino ? dt / (PN.onda ? .8 : 2.5) : -dt / 5), 0, 1); if (k >= 1) faro(i); else if (vicino && Math.random() < dt * 9) tone(.08, .06, 400 + k * 900, 500 + k * 900, 'sine'); }
+    const k0 = PN.fari[i] || 0, vicino = Math.hypot(H.p.x - f.x, H.p.z - f.z) < (PN.onda ? 5 : 3) && !H.down; if (k0 < 1) { if (vicino) tell('faro', 'Resta nel cerchio finché il faro non si accende.'); const k = PN.fari[i] = clamp(k0 + (vicino ? dt / (PN.onda ? .8 : 2.5) : -dt / 5), 0, 1); if (k >= 1) { faro(i); grida({ e: 'faro', i }); } else if (vicino && Math.random() < dt * 9) tone(.08, .06, 400 + k * 900, 500 + k * 900, 'sine'); }
     const k = PN.fari[i]; f.lente.rotation.y = t * (.4 + k * 2); f.lente.material.color.lerpColors(SPENTO, ACCESO, k); f.lente.material.emissiveIntensity = .04 + k * k * 3.4; f.raggio.material.uniforms.o.value += ((k >= 1 ? .75 + .1 * Math.sin(t * 2 + i) : 0) - f.raggio.material.uniforms.o.value) * damp(2, dt); f.cerchio.visible = k < 1; f.cerchio.scale.setScalar((PN.onda ? 5 / 3 : 1) * (1 - k * .55));
     const s = SIGILLI[i], prima = s.k; s.k = k >= 1 ? Math.min(1, s.k + dt / .9) : 0; if (s.k == 1 && prima < 1) tone(1.4, .12, 1047, 1047, 'sine'); s.o.rotation.y = f.lente.rotation.y; s.o.material.color.copy(s.k == 1 ? ACCESO : SPENTO); s.o.material.emissiveIntensity = s.k == 1 ? 3.4 : .04;
     if (s.filo.visible = s.k > 0 && PN.muro > 0) { s.filo.scale.y = s.L * s.k; s.filo.position.copy(s.da).addScaledVector(s.via, s.L * s.k / 2); s.filo.material.opacity = PN.muro * (.6 + .12 * Math.sin(t * 3 + i)); }
@@ -236,8 +237,8 @@ function stepNivalis(dt, t) {
   /* crepaccio */
   if (H.p.y < -5 && !H.down) { H.tiro = false; H.hurt = 0; posa(0, H.p.z < -49 ? CREPA[1] - 2.6 : CREPA[0] + 2.6); hurt(1); say('Sei caduta nel crepaccio. Salta da un pilastro all’altro.'); }
   /* ragnatele, Guardiano, Varga */
-  for (const b of bugs) if (b.filo > 0 && (b.filo -= dt) <= 0) lanciaRete(b); stepReti(dt);
-  if (!PN.capo && !PN.vinto && PN.aperto && H.p.z < -132 && !H.down) svegliaGuardiano();
+  for (const b of bugs) if (b.filo > 0 && (b.filo -= dt) <= 0) { scambia(!!b.altra && inPiedi()); lanciaRete(b); scambia(false); } stepReti(dt);
+  if (!PN.capo && !PN.vinto && PN.aperto && grottaMia() && (H.p.z < -132 && !H.down || inPiedi() && AL.p.z < -132)) svegliaGuardiano();
   varga.visible = PN.vinto; if (PN.vinto) { posaV.yaw = Math.atan2(-(H.p.x - VARGA.x), -(H.p.z - VARGA.z)); posaV.aim.set(H.p.x, H.p.y + 1.4, H.p.z); animHero(varga, dt, t, posaV); if (!PN.finita && !H.down && Math.hypot(H.p.x - VARGA.x, H.p.z - VARGA.z) < 2.6) return apriBivio(); }
   /* luci: le cinque lampade seguono le fonti di calore più vicine */
   usate.clear(); lampsC.forEach((l, i) => {
@@ -250,7 +251,7 @@ function stepNivalis(dt, t) {
 }
 function faro(i) {
   const f = FARI[i], n = fariAccesi(); [392, 523, 784].forEach((v, k) => setTimeout(() => tone(1, .14, v, v, 'sine'), k * 140)); shake = Math.max(shake, .4); heal(1); guadagna(5);
-  AGGUATI[n - 1].forEach((k, j) => { if (bugs.length >= 14) return; const a = j * 1.5 - 1, x = f.x - Math.sign(f.x) * (6 + j), z = clamp(f.z + Math.sin(a) * 7, ...SETTORI[1]), b = abita(k, x, z, 'caccia'); b.scorta = true; neveSu(x, z); notice(b, !j); });
+  AGGUATI[n - 1].forEach((k, j) => { if (!grottaMia() || bugs.length >= 14) return; const a = j * 1.5 - 1, x = f.x - Math.sign(f.x) * (6 + j), z = clamp(f.z + Math.sin(a) * 7, ...SETTORI[1]), b = abita(k, x, z, 'caccia'); b.scorta = true; neveSu(x, z); notice(b, !j); });
   if (n == 3) { PN.aperto = true; say('I tre fari sono accesi. Il muro di ghiaccio sta crollando.', 8); } else say(`Faro acceso, ${n} su 3. Qualcosa si è svegliato sotto la neve.`, 6); salva();
 }
 

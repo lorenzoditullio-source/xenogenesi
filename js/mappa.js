@@ -56,6 +56,7 @@ function miniSotto(c) {
   CASSE.forEach((b, i) => { if (cassaQui(b, i) && (!neve || PN.aperto || b.z > NIV.MURO)) vedi(c, 'cassa', b.x, b.z, '#ffc27a', 1.3); }); MESSAGGI.forEach((m, i) => { if (nota(m, i) && nota2(i) && (!neve || PN.aperto || m.z > NIV.MURO)) vedi(c, 'nota', m.x, m.z, '#f1eadb', 1.2); });
   /* i ragni svegli. Chi aspetta a terra o sul soffitto non si vede */
   for (const b of bugs) if (b.m.visible && b.st != 'terra' && b.st != 'agguato' && b.st != 'soffitto' && dentro(b.x, b.z)) b.mother || b.s.corazza ? segno(c, 'ragno', MX(b.x), MY(b.z), '#ff6a4f', 1.9) : bollo(c, MX(b.x), MY(b.z), 8, '#ff6a4f'); if (queen && !Q.won && H.open >= 1) vedi(c, 'ragno', queen.x, queen.z, '#ff6a4f', 2.6);
+  if (insieme()) vedi(c, 'persona', AL.p.x, AL.p.z, '#ffd45e', 1.6);
   indicaTraguardo(c);
   /* l'esploratrice: la punta è dove guarda */
   c.save(); c.translate(MEZZO, MEZZO); c.rotate(-H.yaw); c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 74, -Math.PI / 2 - .5, -Math.PI / 2 + .5); c.closePath(); c.fillStyle = '#f1eadb38'; c.fill(); c.beginPath(); c.moveTo(0, -21); c.lineTo(15, 15); c.lineTo(0, 7); c.lineTo(-15, 15); c.closePath(); c.lineWidth = 7; c.lineJoin = 'round'; c.strokeStyle = '#0a2224'; c.stroke(); c.fillStyle = '#ffffff'; c.fill(); c.restore();
