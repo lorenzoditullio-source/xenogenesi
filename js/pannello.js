@@ -42,13 +42,13 @@ function valori(s) {
 }
 function scheda() {
   const s = scelto; anello.visible = !!s; if (!s) return; const e = EDIFICI[s.kind], l = s.liv, su = l < MASSIMO; anello.position.set(s.x, .23, s.z); anello.scale.setScalar(val(s, 'portata') || s.r + .8);
-  $('ritratto').innerHTML = foto(s.kind + Math.min(l + 1, MASSIMO)); $('chi').innerHTML = `${e.nome}<i role="img" aria-label="livello ${l} di ${MASSIMO}">${e.costo.map((_, i) => `<u class="${i < l ? 'si' : ''}"></u>`).join('')}</i>`; $('cosa').innerHTML = valori(s); $('serve').textContent = e.dice;
+  $('ritratto').innerHTML = foto(s.kind + Math.min(l + 1, MASSIMO)); $('chi').innerHTML = `${e.nome}<i role="img" aria-label="livello ${l} di ${MASSIMO}">${e.costo.map((_, i) => `<u class="${i < l ? 'si' : ''}"></u>`).join('')}</i>`; $('cosa').innerHTML = valori(s); $('serve').textContent = su && materiale(s.kind, l + 1)?.[1] || e.dice;
   $('bMigliora').hidden = !su; $('bSmonta').hidden = !smontabile(s); $('bSmonta').lastElementChild.textContent = `ridà ${rende(s)}`; $('bMigliora').firstChild.textContent = `Livello ${l + 1}`;
 }
-/* sale di livello: vero se c'erano i cristalli */
+/* sale di livello: vero se c'erano i cristalli e il materiale che serve */
 function sali(s) {
-  const c = EDIFICI[s.kind].costo[s.liv]; if (c === undefined) return false; if (C.ore < c) { poveri(c); return false; } C.ore -= c; const fai = () => livella(s, s.liv + 1, true); s.kind == 'barracks' ? rafforza(fai) : fai();
-  if (view == 'colony') { [330, 440, 660].forEach((f, i) => setTimeout(() => tone(.3, .1, f, f, 'triangle'), i * 90)); const n = EDIFICI[s.kind].sblocca?.[s.liv - 1]; say(`${EDIFICI[s.kind].nome} al livello ${s.liv}.${n ? ` Ora hai ${n}.` : ''}`, n ? 6 : 4); } scheda(); hud(); return true;
+  const c = EDIFICI[s.kind].costo[s.liv], no = materiale(s.kind, s.liv + 1); if (c === undefined) return false; if (no) { say(no[1], 7); return false; } if (C.ore < c) { poveri(c); return false; } C.ore -= c; const fai = () => livella(s, s.liv + 1, true); s.kind == 'barracks' ? rafforza(fai) : fai(); const legame = intreccia();
+  if (view == 'colony') { [330, 440, 660].forEach((f, i) => setTimeout(() => tone(.3, .1, f, f, 'triangle'), i * 90)); const n = EDIFICI[s.kind].sblocca?.[s.liv - 1]; const t = `${EDIFICI[s.kind].nome} al livello ${s.liv}.${n ? ` Ora hai ${n}.` : ''}`; legame ? annuncia(`${t} ${legame}`, 9) : say(t, n ? 6 : 4); } scheda(); hud(); return true;
 }
 function smonta(s) { if (!smontabile(s)) return; const r = rende(s); C.ore += r; land.remove(s.g); sites.splice(sites.indexOf(s), 1); for (let i = 0; i < 6; i++) puffAt(land, s.x + Math.sin(i) * s.r * .6, .8, s.z + Math.cos(i) * s.r * .6, { c: land.dustC, size: 2.4, grow: 2, life: 1, o: .6 }); say(`${EDIFICI[s.kind].nome} smontato: hai ripreso ${r} cristalli.`); scegli(null); hud(); }
 $('bMigliora').onclick = () => { if (scelto) sali(scelto); }; $('bSmonta').onclick = () => { if (scelto) smonta(scelto); }; $('bVia').onclick = () => { scegli(null); hud(); };
@@ -64,7 +64,8 @@ const PASSI = [
   ['bSo', 'Premi Soldato: esce dalla caserma e si unisce alla squadra.'],
   ['', coarse ? 'Tocca il terreno: la squadra ci va e spara da sola.' : 'Clicca sul terreno: la squadra ci va e spara da sola.'],
 ];
-let passo = 0; const fatto = i => { if (passo != i) return; passo++; if (passo == PASSI.length) say('Ora sai difendere la colonia. In alto trovi le missioni: una alla volta ti mostrano tutto il resto.', 8); hud(); };
+let passo = 0; const imparaBase = () => passo < PASSI.length && !Q.won && !(H.relic && C.era < 2);   // chi arriva con la reliquia prima la accende, poi impara il resto
+const fatto = i => { if (passo != i) return; passo++; if (passo == PASSI.length) say('Ora sai difendere la colonia. In alto trovi le missioni: una alla volta ti mostrano tutto il resto.', 8); hud(); };
 $('chiudi').onclick = () => { passo = PASSI.length; hud(); };
 
 /* ---------- la nuova epoca ---------- */
@@ -79,14 +80,14 @@ const PLURALI = { fante: ['soldato', 'soldati'], medico: ['medico', 'medici'], c
 const contate = l => Object.entries(PLURALI).map(([t, p]) => [l.filter(u => u.tipo == t).length, p]).filter(([n]) => n).map(([n, p]) => `${n} ${p[n > 1 ? 1 : 0]}`).join(', ');
 const minuti = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function pannello() {
-  if (scelto && !sites.includes(scelto)) scegli(null); const p = C.plan, w = p && POTERI[p.k], g = !p && !scelto && !Q.won && PASSI[passo], segno = g ? g[0] : !p && passo >= PASSI.length ? missione()?.casella : '';
+  if (scelto && !sites.includes(scelto)) scegli(null); const p = C.plan, w = p && POTERI[p.k], g = !p && !scelto && imparaBase() && PASSI[passo], segno = g ? g[0] : !p && !imparaBase() ? casellaOra() : '';
   $('guida').hidden = !g; if (g) scrivi($('passo'), `${passo + 1} di ${PASSI.length}. ${g[1]}`); $('lista').hidden = !!p || !!scelto; $('scheda').hidden = !scelto || !!p; $('posa').hidden = !p; $('sel').hidden = !!g || !!scelto;
   for (const i in CASELLE) { const b = $(i), k = CASELLE[i], c = prezzo(k), no = bloccato(k), pochi = !no && C.ore < c; b.classList.toggle('chiusa', !!no); b.classList.toggle('manca', pochi); b.classList.toggle('indica', segno == i); sottoscritta(b, no ? no[0] : pochi ? `mancano ${manca(c)}` : `${c} cristalli`); }
-  porta(segno || ''); if (scelto) { const c = EDIFICI[scelto.kind].costo[scelto.liv], b = $('bMigliora'); if (c !== undefined) { b.classList.toggle('manca', C.ore < c); sottoscritta(b, C.ore < c ? `mancano ${manca(c)}` : `${c} cristalli`); } }
+  porta(segno || ''); if (scelto) { const c = EDIFICI[scelto.kind].costo[scelto.liv], b = $('bMigliora'), no = materiale(scelto.kind, scelto.liv + 1); if (c !== undefined) { b.classList.toggle('manca', !!no || C.ore < c); b.classList.toggle('indica', !no && C.ore >= c && sitoOra() == scelto); sottoscritta(b, no ? no[0] : C.ore < c ? `mancano ${manca(c)}` : `${c} cristalli`); } }
   for (const k in POTERI) { const b = $('p' + k), si = livNucleo() >= POTERI[k].nucleo; b.hidden = !si || !!p; if (!si) continue; b.classList.toggle('manca', PO[k] > 0); b.classList.toggle('indica', segno == 'p' + k && PO[k] <= 0); b.style.setProperty('--q', PO[k] / ricarica(k)); sottoscritta(b, PO[k] > 0 ? minuti(Math.ceil(PO[k])) : 'pronto'); }
   { const b = $('pSp'), v = !!inAttesa(); b.hidden = !!p || !livRadar() && !SP.via.length; if (!b.hidden) scalda(); b.classList.toggle('viva', v); b.classList.toggle('indica', !v && segno == 'pSp'); scrivi(b.children[1], v ? 'Decidi' : 'Esplora'); }
   $('pRi').hidden = !!p || !crew.some(u => Math.hypot(u.tx, u.tz) > 26); sottoscritta($('pRi'), 'alla base'); $('poteri').hidden = !$('poteri').querySelector('.casella:not([hidden])');
-  if (p) { $('qui').hidden = p.x === undefined; scrivi($('qui'), w ? 'Colpisci il gruppo più fitto' : 'Costruisci nel punto consigliato'); }
+  if (p) { $('qui').hidden = p.x === undefined; scrivi($('qui'), !w ? 'Costruisci nel punto consigliato' : p.k == 'orbita' && ORA.t?.id == 'pozzo' ? 'Colpisci il pozzo' : 'Colpisci il gruppo più fitto'); }
   const n = crew.filter(u => u.sel), dito = coarse ? 'Tocca' : 'Clicca';
   $('sel').classList.toggle('info', !p); scrivi($('sel'), w ? `${w.dice} ${dito} il terreno.` : p ? ghost.ok ? `${EDIFICI[p.k].nome}: ${EDIFICI[p.k].portata ? 'il cerchio è la zona che copre' : p.k == 'extractor' ? 'va dentro un cerchio azzurro' : 'meglio vicino al Nucleo'}. ${dito} il terreno per scegliere il punto.` : ghost.perche : n.length ? `Squadra: ${contate(n)}` : 'Nessuno scelto: vanno tutti dove indichi');
 }

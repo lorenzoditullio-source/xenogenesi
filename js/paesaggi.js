@@ -59,8 +59,8 @@ const neutra = (c, kind = 'metal', o = {}) => mat(c, { kind, vertexColors: true,
 }
 
 /* ---------- le casse della squadra di Varga ----------
-   in una stanza (u, d) oppure in un punto del mondo (x, z). Danno punti e un po' di energia */
-const PREMIO_CASSA = 12, CASSE = [
+   in una stanza (u, d) oppure in un punto del mondo (x, z). Danno punti, cristalli e un po' di energia */
+const PREMIO_CASSA = 12, ORE_CASSA = 40, CASSE = [
   { stanza: 3, u: 30, d: -7 }, { stanza: 3, u: 45, d: 7 }, { stanza: 3, u: 54, d: -4 }, { stanza: 4, u: 22, d: -9 }, { stanza: 4, u: 36, d: 9 }, { stanza: 4, u: 53, d: 0 },
   { mondo: 2, x: 12, z: -18 }, { mondo: 2, x: -12, z: -28 }, { mondo: 2, x: -17, z: -83 }, { mondo: 2, x: 17, z: -100 }, { mondo: 2, x: 19, z: -140 },
 ];
@@ -76,8 +76,8 @@ function resetCasse(l) { PA.casse.clear(); if (Array.isArray(l)) for (const i of
 function stepCasse() {
   for (let i = 0; i < CASSE.length; i++) {
     const c = CASSE[i], si = c.g.visible = cassaQui(c, i); if (!si || H.down > 0 || Math.hypot(H.p.x - c.x, H.p.z - c.z) > 1.5 || Math.abs(H.p.y - c.y) > 2) continue;
-    PA.casse.add(i); c.g.visible = false; guadagna(PREMIO_CASSA, true); heal(1); burst(cave, c.g.position, { n: 20, c: 0xffc27a, k: 3, sp: 4, up: 4, size: .07, life: .8, g: 6 }); [440, 660, 880].forEach((f, k) => setTimeout(() => tone(.2, .1, f, f, 'triangle'), k * 90));
-    say(`Cassa della squadra di Varga: ${PREMIO_CASSA} punti e una cella di energia. Ne restano ${CASSE.length - PA.casse.size}.`, 5); salva();
+    PA.casse.add(i); c.g.visible = false; guadagna(PREMIO_CASSA, true); C.ore += ORE_CASSA; heal(1); burst(cave, c.g.position, { n: 20, c: 0xffc27a, k: 3, sp: 4, up: 4, size: .07, life: .8, g: 6 }); [440, 660, 880].forEach((f, k) => setTimeout(() => tone(.2, .1, f, f, 'triangle'), k * 90));
+    say(`Cassa della squadra di Varga: ${PREMIO_CASSA} punti, ${ORE_CASSA} cristalli e una cella di energia. Ne restano ${CASSE.length - PA.casse.size}.`, 5); salva();
   }
 }
 

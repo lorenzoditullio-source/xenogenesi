@@ -6,10 +6,10 @@ module.exports = prova => [
 
   prova('avventura: l’obiettivo segue la partita, tappa dopo tappa, e non torna indietro', async p => {
     const r = await p.evaluate(() => {
-      clearFoes(); only(() => false); const l = [], dico = () => l.push(oppure(tappa()?.testo) || ''); dico(); stand(0, -38); dico(); H.relic = true; stand(0, -5); dico(); H.rampino = true; dico(); H.tuta = true; dico(); H.celle = 3; dico(); H.open = 1; dico(); Q.won = true; dico(); AV.note.add(6); dico(); cambiaMondo(2); posa(0, 2); dico(); PN.fuochi[0] = true; dico(); posa(0, -62); dico(); PN.aperto = true; dico(); PN.vinto = true; dico(); PN.finita = 'casa'; dico();
-      newGame(); H.relic = true; H.open = 1; return { l, salto: tappa().testo, atteso: TAPPE[6].testo };
+      clearFoes(); only(() => false); const l = [], dico = () => l.push(oppure(tappa()?.testo) || ''); dico(); stand(0, -38); dico(); H.relic = true; stand(0, -5); dico(); H.caldo = true; dico(); H.rampino = true; dico(); H.corrente = true; dico(); H.strappata = true; dico(); H.strappata = false; H.tuta = true; dico(); H.celle = 3; dico(); H.open = 1; dico(); Q.won = true; dico(); AV.note.add(6); dico(); cambiaMondo(2); posa(0, 2); dico(); PN.fuochi[0] = true; dico(); posa(0, -62); dico(); PN.aperto = true; dico(); PN.vinto = true; dico(); PN.finita = 'casa'; dico();
+      newGame(); H.relic = true; H.open = 1; return { l, salto: tappa().id };
     });
-    assert.equal(new Set(r.l).size, 15, r.l.join(' | ')); assert.equal(r.l.at(-1), ''); assert.equal(r.salto, r.atteso);
+    assert.equal(new Set(r.l).size, 18, r.l.join(' | ')); assert.equal(r.l.at(-1), ''); assert.equal(r.salto, 'matriarca');
   }),
 
   prova('avventura: ogni messaggio si raggiunge a piedi, si sente una volta e finisce nel diario', async p => {

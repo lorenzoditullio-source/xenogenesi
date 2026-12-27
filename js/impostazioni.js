@@ -26,7 +26,7 @@ applica();
 /* ---------- pausa ---------- */
 function pausa() {
   if (fermo || pagina >= 0 || C.over || !$('win').hidden) return; fermo = 'pausa'; for (const k in keys) keys[k] = false; firing = H.held = false; stick.x = stick.y = 0; if (document.pointerLockElement) document.exitPointerLock();
-  lascia(false); mostraMeta(); $('ripeti').hidden = view == 'colony' && Q.won; $('menu').hidden = false; $('menu').scrollTop = 0; document.activeElement?.blur(); salva();
+  lascia(false); $('obiettivo').textContent = riepilogo(); $('ripeti').hidden = view == 'colony' && Q.won; $('menu').hidden = false; $('menu').scrollTop = 0; document.activeElement?.blur(); salva();
 }
 function continua() { if (fermo != 'pausa') return; fermo = ''; $('menu').hidden = true; document.activeElement?.blur(); }
 function lascia(si) { $('uscita').hidden = !si; $('ricomincia').hidden = si; }

@@ -12,12 +12,12 @@ function setView(v) {
   document.body.classList.toggle('cave', c); document.body.classList.toggle('colony', !c);
   for (const i of ['col', 'energia', 'aim', 'keys', 'touch']) $(i).hidden = !c; for (const i of ['res', 'sotto', 'tags']) $(i).hidden = c;
   $('swap').innerHTML = ico(c ? 'colonia' : mondo > 1 ? 'freddo' : 'caverne') + '<span>' + (mondo > 1 ? c ? 'Vai alla colonia' : 'Torna su Nivalis' : c ? 'Sali alla colonia' : 'Scendi nelle caverne') + '</span><kbd>V</kbd>'; firing = false; C.plan = null; mostraGhost(); scegli(null); resize();
-  if (insegna()) { sayT = 0; $('msg').hidden = true; } else say(c ? (mondo > 1 ? 'Il freddo non aspetta: resta vicino ai fuochi.' : Q.won ? 'La grotta è silenziosa.' : Q.on ? 'La Matriarca non se n’è andata.' : H.open ? 'La Matriarca ti aspetta oltre la membrana.' : H.relic ? 'Spara alla membrana corallo in fondo alla grotta.' : 'Supera l’acido e raggiungi la reliquia. Guarda anche il soffitto.') : Q.won ? 'Lo sciame si è spento. La colonia può crescere in pace.' : resoconto() ? resoconto() : coarse ? 'Trascina il dito per spostare la vista.' : 'Clicca il terreno per mandarci la squadra. WASD sposta la vista, la rotella la avvicina.', 6);
+  if (insegna()) { sayT = 0; $('msg').hidden = true; } else { const s = benvenuta(c); if (s) say(s, 6); else { sayT = 0; $('msg').hidden = true; } }
 }
 function swap() { if (trans > 0 || C.over || !$('win').hidden) return; if (document.pointerLockElement) document.exitPointerLock(); $('epoch').hidden = true; trans = .001; swapped = false; }
 const ways = [['militare', '#2546c7', 'Un bastione pesante protegge la colonia. Le truppe resistono la metà in più.'], ['scientifica', '#8fdde8', 'Un osservatorio studia il pianeta. Gli estrattori rendono la metà in più.'], ['simbiosi', '#e8503f', 'Un germoglio alieno cresce nella base. Un ragno su quattro non attacca più.']];
 $('ways').innerHTML = ways.map(([k, c, d]) => `<button data-k="${k}" style="--k:${c}">${foto(k + 1)}<b>Via ${k == 'simbiosi' ? 'della simbiosi' : k}</b><span>${d}</span></button>`).join('');
-function evolve(k) { rafforza(() => { C.era = 2; C.way = k; }); place(k, 2, -13); $('epoch').hidden = true; evo(); say(`La colonia entra nella seconda epoca, via ${k}.`); }
+function evolve(k) { rafforza(() => { C.era = 2; C.way = k; }); place(k, 2, -13); $('epoch').hidden = true; H.caldo = true; evo(); trillo(); annuncia(`La colonia entra nella seconda epoca, via ${k}. La reliquia si è accesa: il tuo raggio ora brucia le membrane e colpisce il doppio.`, 9); }
 $('ways').onclick = e => { const b = e.target.closest('button'); if (b) evolve(b.dataset.k); };
 
 /* ---------- vittoria e nuova partita ---------- */
@@ -29,7 +29,7 @@ function victory(fine) {   // fine: la conclusione scelta su Nivalis; senza, è 
 }
 function newGame() {
   for (const c of corpses) releaseSpider(c); corpses.length = 0; for (const sc of [cave, land]) { sc.fx.list.length = 0; for (const q of sc.fx.puffs) q.s.visible = false; }
-  resetCave(); resetLand(); dimentica(); resetGuida(imparata() ? LEZIONI.length : 0); $('win').hidden = $('over').hidden = $('epoch').hidden = true; trans = 0; swapped = false; tanks(); evo(); setView('cave');
+  resetCave(); resetLand(); dimentica(); resetObiettivi(); resetGuida(imparata() ? LEZIONI.length : 0); $('win').hidden = $('over').hidden = $('epoch').hidden = true; trans = 0; swapped = false; tanks(); evo(); setView('cave');
 }
 $('again2').onclick = () => { cancella(); newGame(); }; $('stay').onclick = () => { $('win').hidden = true; say(mondo > 1 ? 'Nivalis è silenziosa. Puoi restare quanto vuoi.' : 'In fondo alla sala si è acceso un portale. Raggiungilo per seguire il segnale.', 8); };
 $('def').onclick = swap;
@@ -60,7 +60,7 @@ function up(e) {
   ptr.delete(e.pointerId); if (ptr.size < 2) pinch = 0; if (e.pointerType == 'mouse' || e.pointerId == dito) { firing = false; dito = null; } $('box').hidden = true; const d = drag; if (!d || ptr.size) return; drag = null; if (view != 'colony' || e.type == 'pointercancel') return;
   const p = at(e.clientX, e.clientY); if (C.plan) { if (p && !(d.touch && d.moved)) buildAt(p); return; }
   if (d.moved) { if (d.touch) return; const [x0, x1] = [d.x, e.clientX].sort((a, b) => a - b), [y0, y1] = [d.y, e.clientY].sort((a, b) => a - b); crew.forEach(u => { const [x, y] = scr(u.x, .8, u.z); u.sel = x >= x0 && x <= x1 && y >= y0 && y <= y1; }); return; }
-  if (!p) return; if (Math.hypot(p.x - shaft.x, p.z - shaft.z) < 3) return swap(); const u = near(p, crew, 1.6); if (u) return crew.forEach(o => o.sel = o == u || d.touch && o.sel); const q = edificioIn(e.clientX, e.clientY); if (q) scegli(q == scelto ? null : q); else { if (scelto) scegli(null); if (!crew.some(o => o.sel)) crew.forEach(o => o.sel = true); order(p); }
+  if (!p) return; if (Math.hypot(p.x - shaft.x, p.z - shaft.z) < 3) return tappa()?.id == 'pozzo' && pronto('orbita') ? plan('orbita') : swap(); const u = near(p, crew, 1.6); if (u) return crew.forEach(o => o.sel = o == u || d.touch && o.sel); const q = edificioIn(e.clientX, e.clientY); if (q) scegli(q == scelto ? null : q); else { if (scelto) scegli(null); if (!crew.some(o => o.sel)) crew.forEach(o => o.sel = true); order(p); }
 }
 addEventListener('pointerup', up); addEventListener('pointercancel', up);
 cv.addEventListener('wheel', e => { e.preventDefault(); if (view == 'cave' && !fermo && e.deltaY && e.timeStamp - giro > 180) { giro = e.timeStamp; scorri(Math.sign(e.deltaY)); } if (view == 'colony') C.d = clamp(C.d * (1 + e.deltaY * .001), 20, 70); }, { passive: false });
@@ -81,7 +81,7 @@ function mostraArrivo() {
   const n = {}; for (const q of swarm(C.n + 1)) n[q] = (n[q] || 0) + 1; $('arrivo').innerHTML = Object.entries(n).map(([q, c]) => `<span role="img" aria-label="${c} ${SPECIE[q].nome}">${foto(q)}${c}</span>`).join('');
 }
 function hud() {
-  const at = C.alarm > 0; $('alarm').hidden = view != 'cave' || !at; if (at && view == 'cave' && !C.rang) { tone(.5, .2, 620, 410, 'square'); setTimeout(() => tone(.5, .2, 620, 410, 'square'), 600); } C.rang = at; mostraGuida(); scrivi($('quantaC'), `${Math.ceil(C.hp)}%`); $('barraC').style.width = C.hp + '%'; $('col').classList.toggle('poca', C.hp < 35 || at); $('inMano').hidden = view != 'cave' || coarse || AR.mie.length < 2; if ($('inMano').dataset.k != AR.arma) { $('inMano').dataset.k = AR.arma; $('inMano').innerHTML = ico(AR.arma) + `<span>${ARMI[AR.arma].nome}</span>`; }
+  const at = C.alarm > 0; $('alarm').hidden = view != 'cave' || !at; if (at && view == 'cave' && !C.rang) { tone(.5, .2, 620, 410, 'square'); setTimeout(() => tone(.5, .2, 620, 410, 'square'), 600); } C.rang = at; compito(); mostraGuida(); scrivi($('quantaC'), `${Math.ceil(C.hp)}%`); $('barraC').style.width = C.hp + '%'; $('col').classList.toggle('poca', C.hp < 35 || at); $('inMano').hidden = view != 'cave' || coarse || AR.mie.length < 2; if ($('inMano').dataset.k != AR.arma) { $('inMano').dataset.k = AR.arma; $('inMano').innerHTML = ico(AR.arma) + `<span>${ARMI[AR.arma].nome}</span>`; }
   const boss = view == 'cave' && (Q.on && queen || PN.capo); $('boss').hidden = !boss; document.body.classList.toggle('fight', !!boss); if (boss) { if ($('nomeB').textContent != boss.s.nome) { $('nomeB').textContent = boss.s.nome; $('boss').setAttribute('aria-label', `Vita: ${boss.s.nome}`); } const k = clamp(boss.hp / boss.s.vita, 0, 1); $('vita').style.width = k * 100 + '%'; $('boss').setAttribute('aria-valuenow', Math.round(k * 100)); }
   $('freddo').hidden = view != 'cave' || mondo == 1; $('brina').style.opacity = view == 'cave' && mondo > 1 ? PN.freddo ** 2 : 0; if (mondo > 1) { $('gelo').style.width = PN.freddo * 100 + '%'; $('freddo').classList.toggle('male', PN.freddo > .75); } if (view == 'cave') mostraMeta(); $('hook').hidden = !H.rampino; $('hook').classList.toggle('pronto', !!H.gancio); if (view == 'cave') return;
   const quando = Number.isFinite(C.wave) ? ` in <b>${minuti(Math.ceil(C.wave / (1 - ritardo() / 100)))}</b>` : '';

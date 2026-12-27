@@ -6,13 +6,13 @@ module.exports = prova => [
 
   ...[[3, 'foresta'], [4, 'necropoli']].map(([n, nome]) => prova(`mappe: la ${nome} si attraversa a piedi fino all’oggetto e si torna indietro`, async p => {
     const r = await p.evaluate(n => {
-      only(() => false); clearFoes(); C.wave = 1e9; H.hurt = 1e9; const q = STANZE[n], P = (u, d = 0) => posto(q, u, d); H.relic = n == 4; q.aperta = q.porta = 1; q.piena = true; stand(0, q.z0); const via = n == 3 ? [[1], [8], [15, 1], [22, 2.5], [31, 1], [39, -2], [46, -3], [53]] : [[1], [8], [20], [32], [44], [53]];
+      only(() => false); clearFoes(); C.wave = 1e9; H.hurt = 1e9; const q = STANZE[n], P = (u, d = 0) => posto(q, u, d); H.relic = H.caldo = n == 4; q.aperta = q.porta = 1; q.piena = true; stand(0, q.z0); const via = n == 3 ? [[1], [8], [15, 1], [22, 2.5], [31, 1], [39, -2], [46, -3], [53]] : [[1], [8], [20], [32], [44], [53]];
       const andata = go(via.map(v => P(...v)), 40), o = q.dono; stand(...P(q.L - 6)); H.p.y = o.y; run(.2); const dono = preso(n); const ritorno = go([...via].reverse().map(v => P(...v)).concat([[0, q.z0]]), 40); __x.draw(); return { andata, dono, ritorno, fuori: !H.q, errore: R.getContext().getError() };
     }, n); assert.deepEqual(r, { andata: true, dono: true, ritorno: true, fuori: true, errore: 0 });
   })),
 
   prova('mappe: la necropoli resta chiusa finché non si ha il raggio termico', async p => {
-    const r = await p.evaluate(() => { only(() => false); clearFoes(); const q = STANZE[4]; q.piena = true; const spara = () => { stand(q.s * 2, q.z0); H.yaw = -q.s * Math.PI / 2; H.pitch = 0; run(.3); firing = true; run(1); firing = false; run(1.5); return q.porta; }; const prima = spara(); H.relic = true; return [prima, spara()]; }); assert.deepEqual(r, [0, 1]);
+    const r = await p.evaluate(() => { only(() => false); clearFoes(); const q = STANZE[4]; q.piena = true; const spara = () => { stand(q.s * 2, q.z0); H.yaw = -q.s * Math.PI / 2; H.pitch = 0; run(.3); firing = true; run(1); firing = false; run(1.5); return q.porta; }; const prima = spara(); H.relic = H.caldo = true; return [prima, spara()]; }); assert.deepEqual(r, [0, 1]);
   }),
 
   prova('mappe: i ragni delle caverne enormi si muovono solo quando ci sei', async p => {

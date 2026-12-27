@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 /* porta la partita su Nivalis senza passare dal portale; vuoto: senza ragni */
-const arriva = (p, vuoto = true) => p.evaluate(v => { clearFoes(); H.relic = H.rampino = true; H.open = gate = 1; Q.won = true; PN.visto = true; cambiaMondo(2); if (!v) for (const a of ABITANTI) abita(...a); entra(); run(.2); }, vuoto);
+const arriva = (p, vuoto = true) => p.evaluate(v => { clearFoes(); H.relic = H.rampino = H.caldo = H.corrente = true; H.open = gate = 1; Q.won = true; PN.visto = true; cambiaMondo(2); if (!v) for (const a of ABITANTI) abita(...a); entra(); run(.2); }, vuoto);
 
 module.exports = prova => [
 

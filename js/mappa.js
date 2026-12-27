@@ -26,22 +26,14 @@ const PIANTA = {
 };
 /* un disegno nel punto x, y della mappa, con un bordo scuro che lo stacca dal fondo */
 function segno(c, k, x, y, colore, m = 1.5) { c.save(); c.translate(x, y); c.scale(m, m); c.translate(-12, -12); c.lineWidth = 6 / m; c.lineJoin = 'round'; c.strokeStyle = '#0a2224'; c.stroke(SEGNI[k]); c.fillStyle = colore; c.fill(SEGNI[k], 'evenodd'); c.restore(); }
-function punto(c, x, y, r, colore) { c.beginPath(); c.arc(x, y, r, 0, 7); c.lineWidth = 4; c.strokeStyle = '#0a2224'; c.stroke(); c.fillStyle = colore; c.fill(); }
+function bollo(c, x, y, r, colore) { c.beginPath(); c.arc(x, y, r, 0, 7); c.lineWidth = 4; c.strokeStyle = '#0a2224'; c.stroke(); c.fillStyle = colore; c.fill(); }
 
 const MX = x => MEZZO + (x - H.p.x) * PASSO_M, MY = z => MEZZO + (z - H.p.z) * PASSO_M, dentro = (x, z) => Math.max(Math.abs(x - H.p.x), Math.abs(z - H.p.z)) < MEZZO / PASSO_M + 2;
 const vedi = (c, k, x, z, colore, m) => { if (dentro(x, z)) segno(c, k, MX(x), MY(z), colore, m); };
-/* dove si va nella grotta. Su Nivalis lo dice la tappa */
-const DOVE = { x: 0, z: 0, k: '' };
-function traguardo() {
-  const d = DOVE, t = (x, z, k) => { d.x = x; d.z = z; d.k = k; return d; };
-  if (mondo > 1) { const g = tappa()?.meta?.(); return g ? t(g.x, g.z, '') : null; }
-  if (!H.relic) return t(0, -47, 'cristallo'); const q = !H.rampino ? STANZE[0] : !H.tuta ? STANZE[1] : !H.celle ? STANZE[2] : null;
-  if (q) return H.q == q ? t(q.dono.x, q.dono.z, 'cristallo') : t(q.s * q.x0, q.z0, ''); if (!H.open) return t(0, DOOR, ''); return Q.won ? t(0, -100, 'portale') : null;
-}
 /* il traguardo ha un cerchio che batte; se è fuori dalla mappa sta sul bordo, con una punta che dice da che parte */
 function indicaTraguardo(c) {
-  const g = traguardo(); if (!g) return; const dx = MX(g.x) - MEZZO, dy = MY(g.z) - MEZZO, k = Math.max(Math.abs(dx), Math.abs(dy)) / (MEZZO - 34), via = k > 1, x = MEZZO + dx / Math.max(1, k), y = MEZZO + dy / Math.max(1, k);
-  if (g.k) segno(c, g.k, x, y, '#bdf6ff', via ? 1.2 : 1.5); else if (via) punto(c, x, y, 9, '#e8503f');
+  const g = segnaposto(); if (!g) return; const dx = MX(g.x) - MEZZO, dy = MY(g.z) - MEZZO, k = Math.max(Math.abs(dx), Math.abs(dy)) / (MEZZO - 34), via = k > 1, x = MEZZO + dx / Math.max(1, k), y = MEZZO + dy / Math.max(1, k);
+  if (via) bollo(c, x, y, 9, '#e8503f');
   c.lineWidth = 6; c.strokeStyle = '#e8503f'; c.beginPath(); c.arc(x, y, via ? 21 : 24 + (calm ? 0 : Math.sin(time * 5) * 3), 0, 7); c.stroke();
   if (via) { c.save(); c.translate(x, y); c.rotate(Math.atan2(dy, dx)); c.beginPath(); c.moveTo(37, 0); c.lineTo(23, -10); c.lineTo(23, 10); c.fillStyle = '#e8503f'; c.fill(); c.restore(); }
 }
@@ -60,20 +52,20 @@ function miniSotto(c) {
   }
   c.restore();
   if (neve) { FUOCHI.forEach(f => { if (!f.arena || PN.aperto) vedi(c, 'fuoco', f.x, f.z, acceso(f) ? '#ff9a3d' : '#8fa6ba'); }); FARI.forEach((f, i) => vedi(c, 'faro', f.x, f.z, PN.fari[i] >= 1 ? '#5affd8' : '#f1eadb', 1.7)); if (PN.vinto && !PN.finita) vedi(c, 'persona', VARGA.x, VARGA.z, '#ff8a6b'); vedi(c, 'portale', 0, 9, '#8fdde8'); }
-  else { for (const q of STANZE) if (q.dono && H.q == q && !preso(q.n)) vedi(c, 'cristallo', q.dono.x, q.dono.z, '#bdf6ff'); if (Q.won) vedi(c, 'portale', 0, -100, '#8fdde8'); }
+  else { for (const q of STANZE) if (q.dono && (H.q == q || q.piena) && !preso(q.n)) vedi(c, 'cristallo', q.dono.x, q.dono.z, '#bdf6ff'); if (!H.relic) vedi(c, 'cristallo', 0, -47, '#bdf6ff'); if (Q.won) vedi(c, 'portale', 0, -100, '#8fdde8'); }
   CASSE.forEach((b, i) => { if (cassaQui(b, i) && (!neve || PN.aperto || b.z > NIV.MURO)) vedi(c, 'cassa', b.x, b.z, '#ffc27a', 1.3); }); MESSAGGI.forEach((m, i) => { if (nota(m, i) && nota2(i) && (!neve || PN.aperto || m.z > NIV.MURO)) vedi(c, 'nota', m.x, m.z, '#f1eadb', 1.2); });
   /* i ragni svegli. Chi aspetta a terra o sul soffitto non si vede */
-  for (const b of bugs) if (b.m.visible && b.st != 'terra' && b.st != 'agguato' && b.st != 'soffitto' && dentro(b.x, b.z)) b.mother || b.s.corazza ? segno(c, 'ragno', MX(b.x), MY(b.z), '#ff6a4f', 1.9) : punto(c, MX(b.x), MY(b.z), 8, '#ff6a4f'); if (queen && !Q.won && H.open >= 1) vedi(c, 'ragno', queen.x, queen.z, '#ff6a4f', 2.6);
+  for (const b of bugs) if (b.m.visible && b.st != 'terra' && b.st != 'agguato' && b.st != 'soffitto' && dentro(b.x, b.z)) b.mother || b.s.corazza ? segno(c, 'ragno', MX(b.x), MY(b.z), '#ff6a4f', 1.9) : bollo(c, MX(b.x), MY(b.z), 8, '#ff6a4f'); if (queen && !Q.won && H.open >= 1) vedi(c, 'ragno', queen.x, queen.z, '#ff6a4f', 2.6);
   indicaTraguardo(c);
   /* l'esploratrice: la punta è dove guarda */
   c.save(); c.translate(MEZZO, MEZZO); c.rotate(-H.yaw); c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 74, -Math.PI / 2 - .5, -Math.PI / 2 + .5); c.closePath(); c.fillStyle = '#f1eadb38'; c.fill(); c.beginPath(); c.moveTo(0, -21); c.lineTo(15, 15); c.lineTo(0, 7); c.lineTo(-15, 15); c.closePath(); c.lineWidth = 7; c.lineJoin = 'round'; c.strokeStyle = '#0a2224'; c.stroke(); c.fillStyle = '#ffffff'; c.fill(); c.restore();
 }
 function miniSopra(c) {
   const P = v => 150 + v * SCALA; c.fillStyle = '#b86f58'; c.fillRect(0, 0, 300, 300); c.fillStyle = '#c98268'; c.beginPath(); c.arc(150, 150, 24 * SCALA, 0, 7); c.fill();
-  c.fillStyle = '#8b4c42'; for (const q of ROCCE) { c.beginPath(); c.arc(P(q.x), P(q.z), q.r * SCALA, 0, 7); c.fill(); } for (const [x, z] of vene) segno(c, 'cristallo', P(x), P(z), '#5fe0e6', .8); for (const f of FRAMMENTI) if (!f.preso) punto(c, P(f.x), P(f.z), 5, '#bdf6ff'); for (const q of COVI) if (q.vivo) segno(c, 'ragno', P(q.x), P(q.z), '#ff6a4f', 1.1);
-  c.drawImage(velo, P(-TE.m), P(-TE.m), 2 * TE.m * SCALA, 2 * TE.m * SCALA); LUOGHI.forEach((q, i) => { const si = PA.luoghi.has(i); if (si) punto(c, P(q.x), P(q.z), 5, '#a05a4a'); else { punto(c, P(q.x), P(q.z), 13, '#ffe9b0'); c.fillStyle = '#12302f'; c.font = '700 20px Saira, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', P(q.x), P(q.z) + 1); } });
+  c.fillStyle = '#8b4c42'; for (const q of ROCCE) { c.beginPath(); c.arc(P(q.x), P(q.z), q.r * SCALA, 0, 7); c.fill(); } for (const [x, z] of vene) segno(c, 'cristallo', P(x), P(z), '#5fe0e6', .8); for (const f of FRAMMENTI) if (!f.preso) bollo(c, P(f.x), P(f.z), 5, '#bdf6ff'); for (const q of COVI) if (q.vivo) segno(c, 'ragno', P(q.x), P(q.z), '#ff6a4f', 1.1);
+  c.drawImage(velo, P(-TE.m), P(-TE.m), 2 * TE.m * SCALA, 2 * TE.m * SCALA); LUOGHI.forEach((q, i) => { const si = PA.luoghi.has(i); if (si) bollo(c, P(q.x), P(q.z), 5, '#a05a4a'); else { bollo(c, P(q.x), P(q.z), 13, '#ffe9b0'); c.fillStyle = '#12302f'; c.font = '700 20px Saira, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', P(q.x), P(q.z) + 1); } });
   segno(c, 'ragno', P(nest.x), P(nest.z), '#ff6a4f', 1.6); for (const s of sites) if (s.kind != 'hub') { const r = 6; c.fillStyle = '#0a2224'; c.fillRect(P(s.x) - r - 2, P(s.z) - r - 2, r * 2 + 4, r * 2 + 4); c.fillStyle = EDIFICI[s.kind]?.difesa || s.kind == 'turret' ? '#8fdde8' : '#f1eadb'; c.fillRect(P(s.x) - r, P(s.z) - r, r * 2, r * 2); }
-  segno(c, 'cupola', P(0), P(0), '#ffffff', 1.5); segno(c, 'pozzo', P(shaft.x), P(shaft.z), '#d4f03c', 1); for (const u of crew) punto(c, P(u.x), P(u.z), 5, '#4f74ff'); for (const f of foes) punto(c, P(f.x), P(f.z), f.s.corazza ? 9 : 6, '#ff6a4f');
+  segno(c, 'cupola', P(0), P(0), '#ffffff', 1.5); segno(c, 'pozzo', P(shaft.x), P(shaft.z), '#d4f03c', 1); for (const u of crew) bollo(c, P(u.x), P(u.z), 5, '#4f74ff'); for (const f of foes) bollo(c, P(f.x), P(f.z), f.s.corazza ? 9 : 6, '#ff6a4f');
   c.strokeStyle = '#ffffff'; c.lineWidth = 3; const w = C.d * SCALA * Math.min(cam.aspect, 1.6) * .75, h = C.d * SCALA * .78; c.strokeRect(P(C.tx) - w / 2, P(C.tz) - h / 2, w, h);
 }
 function mini() { view == 'cave' ? miniSotto(m2) : miniSopra(m2); }
@@ -88,7 +80,7 @@ const LEGENDA = {
 function voce(k, colore) {
   const e = document.createElement('canvas'), c = e.getContext('2d'); e.width = e.height = 56; if (SEGNI[k]) segno(c, k, 28, 28, colore, 1.6);
   else if (k == 'meta') { c.lineWidth = 7; c.strokeStyle = '#e8503f'; c.beginPath(); c.arc(28, 28, 19, 0, 7); c.stroke(); } else if (k == '-') { c.lineWidth = 10; c.lineCap = 'round'; c.strokeStyle = colore; c.beginPath(); c.moveTo(9, 28); c.lineTo(47, 28); c.stroke(); }
-  else if (k == '#') { c.fillStyle = colore; c.fillRect(12, 12, 32, 32); c.lineWidth = 2; c.strokeStyle = '#a9ded6'; c.strokeRect(12, 12, 32, 32); } else { punto(c, 28, 28, k == '?' ? 17 : 11, colore); if (k == '?') { c.fillStyle = '#12302f'; c.font = '700 27px Saira, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 28, 29); } } return e;
+  else if (k == '#') { c.fillStyle = colore; c.fillRect(12, 12, 32, 32); c.lineWidth = 2; c.strokeStyle = '#a9ded6'; c.strokeRect(12, 12, 32, 32); } else { bollo(c, 28, 28, k == '?' ? 17 : 11, colore); if (k == '?') { c.fillStyle = '#12302f'; c.font = '700 27px Saira, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 28, 29); } } return e;
 }
 function apriCarta() {
   if (fermo || pagina >= 0 || C.over || trans > 0 || H.down > 0 || !$('win').hidden || !$('epoch').hidden) return; fermo = 'carta'; for (const k in keys) keys[k] = false; firing = H.held = false; stick.x = stick.y = 0; if (document.pointerLockElement) document.exitPointerLock();

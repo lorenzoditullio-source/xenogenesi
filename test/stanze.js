@@ -3,14 +3,14 @@
 const assert = require('node:assert/strict');
 
 /* porta l'esploratrice dentro una stanza, a u metri dall'imbocco, senza ragni in giro */
-const dentro = (p, n, u) => p.evaluate(([n, u]) => { const q = STANZE[n]; only(() => false); H.relic = true; relic.visible = false; q.piena = true; if (!q.aperta) { q.aperta = q.porta = 1; } stand(q.s * (q.x0 + u), q.z0); H.yaw = -q.s * Math.PI / 2; run(.3); }, [n, u]);
+const dentro = (p, n, u) => p.evaluate(([n, u]) => { const q = STANZE[n]; only(() => false); H.relic = H.caldo = H.corrente = true; relic.visible = false; q.piena = true; if (!q.aperta) { q.aperta = q.porta = 1; } stand(q.s * (q.x0 + u), q.z0); H.yaw = -q.s * Math.PI / 2; run(.3); }, [n, u]);
 
 module.exports = prova => [
 
   prova('stanze: la membrana della cripta si apre solo con il raggio termico', async p => {
     const r = await p.evaluate(() => {
       only(() => false); const q = STANZE[0]; q.piena = true; const spara = () => { stand(q.s * 2, q.z0); H.yaw = -q.s * Math.PI / 2; H.pitch = 0; run(.3); firing = true; run(1); firing = false; run(1.5); return q.porta; }, entra = () => { stand(q.s * 4, q.z0); H.yaw = -q.s * Math.PI / 2; keys.KeyW = true; run(3); keys.KeyW = false; return H.p.x * q.s - q.x0; };
-      const prima = spara(), fuori = entra(); H.relic = true; const dopo = spara(), interno = entra(); __x.draw(); return { prima, fuori, dopo, interno, errore: R.getContext().getError() };
+      const prima = spara(), fuori = entra(); H.relic = H.caldo = true; const dopo = spara(), interno = entra(); __x.draw(); return { prima, fuori, dopo, interno, errore: R.getContext().getError() };
     });
     assert.equal(r.prima, 0); assert.ok(r.fuori < .2, `entra con la membrana chiusa: ${r.fuori}`); assert.equal(r.dopo, 1); assert.ok(r.interno > 5, `non entra: ${r.interno}`); assert.equal(r.errore, 0);
   }),
@@ -22,18 +22,18 @@ module.exports = prova => [
 
   prova('rampino: porta alla galleria alta, che a piedi e saltando non si raggiunge', async p => {
     const r = await p.evaluate(() => {
-      only(() => false); const q = STANZE[1]; q.piena = true; const prova = () => { stand(q.s * 2, q.z0); H.yaw = -q.s * Math.PI / 2; H.pitch = .35; run(.4); }; prova(); keys.KeyW = true; for (let i = 0; i < 6; i++) { jump(); run(.6); } keys.KeyW = false; const saltando = H.p.y;
+      H.corrente = true; only(() => false); const q = STANZE[1]; q.piena = true; const prova = () => { stand(q.s * 2, q.z0); H.yaw = -q.s * Math.PI / 2; H.pitch = .35; run(.4); }; prova(); keys.KeyW = true; for (let i = 0; i < 6; i++) { jump(); run(.6); } keys.KeyW = false; const saltando = H.p.y;
       prova(); lancia(); run(1.5); const senza = H.p.y; H.rampino = true; prova(); const mira = !!H.gancio; lancia(); run(1.5); return { saltando, senza, mira, con: H.p.y, base: q.base, u: H.p.x * q.s - q.x0 };
     });
     assert.ok(r.saltando < r.base - 1 && r.senza < r.base - 1, JSON.stringify(r)); assert.ok(r.mira, 'nessun aggancio nel mirino'); assert.ok(r.con > r.base - .4 && r.u > .5, JSON.stringify(r));
   }),
 
   prova('rampino: dentro la galleria serve un secondo aggancio per la tuta', async p => {
-    await dentro(p, 1, 9); const r = await p.evaluate(() => { const q = STANZE[1], o = q.dono; H.tuta = false; keys.KeyW = true; for (let i = 0; i < 8; i++) { jump(); run(.6); } keys.KeyW = false; const prima = H.tuta; H.rampino = true; stand(q.s * (q.x0 + 11), q.z0); H.pitch = .3; run(.3); lancia(); run(2.5); return [prima, H.tuta, H.p.y > q.base + 2]; }); assert.deepEqual(r, [false, true, true]);
+    await dentro(p, 1, 9); const r = await p.evaluate(() => { const q = STANZE[1], o = q.dono; H.tuta = H.strappata = false; keys.KeyW = true; for (let i = 0; i < 8; i++) { jump(); run(.6); } keys.KeyW = false; const prima = H.strappata; H.rampino = true; stand(q.s * (q.x0 + 11), q.z0); H.pitch = .3; run(.3); lancia(); run(2.5); return [prima, H.strappata, H.p.y > q.base + 2]; }); assert.deepEqual(r, [false, true, true]);
   }),
 
   prova('rampino: attraversa il lago agganciandosi agli anelli', async p => {
-    const r = await p.evaluate(() => { only(() => false); H.rampino = true; stand(0, -18); H.yaw = 0; H.pitch = .3; run(.3); let lanci = 0, t = 0; keys.KeyW = true; while (t < 8 && H.p.z > -37) { if (H.gancio && !H.tiro && H.gancio.z < H.p.z - 2 && H.gancio.z > -36) { lancia(); lanci++; } __x.step(1 / 60); t += 1 / 60; } keys.KeyW = false; return { z: H.p.z, hp: H.hp, lanci }; });
+    const r = await p.evaluate(() => { only(() => false); H.rampino = H.corrente = true; stand(0, -18); H.yaw = 0; H.pitch = .3; run(.3); let lanci = 0, t = 0; keys.KeyW = true; while (t < 8 && H.p.z > -37) { if (H.gancio && !H.tiro && H.gancio.z < H.p.z - 2 && H.gancio.z > -36) { lancia(); lanci++; } __x.step(1 / 60); t += 1 / 60; } keys.KeyW = false; return { z: H.p.z, hp: H.hp, lanci }; });
     assert.ok(r.z <= -36.9 && r.hp == 6 && r.lanci >= 1, JSON.stringify(r));
   }),
 
@@ -65,17 +65,17 @@ module.exports = prova => [
   }),
 
   prova('rampino: sul telefono compare il pulsante solo quando lo hai', async p => {
-    assert.ok(!await p.locator('#hook').isVisible()); await p.evaluate(() => { only(() => false); H.rampino = true; stand(0, -18); H.yaw = 0; H.pitch = .3; run(.3); hud(); }); assert.ok(await p.locator('#hook').isVisible()); await p.tap('#hook'); assert.ok(await p.evaluate(() => { run(.3); return !!H.tiro || H.p.y > 1; }));
+    assert.ok(!await p.locator('#hook').isVisible()); await p.evaluate(() => { only(() => false); H.rampino = H.corrente = true; stand(0, -18); H.yaw = 0; H.pitch = .3; run(.3); hud(); }); assert.ok(await p.locator('#hook').isVisible()); await p.tap('#hook'); assert.ok(await p.evaluate(() => { run(.3); return !!H.tiro || H.p.y > 1; }));
     for (const [width, height] of [[390, 780], [852, 393], [667, 375]]) { await p.setViewportSize({ width, height }); const [a, b] = [await p.locator('#hook').boundingBox(), await p.locator('#btns').boundingBox()]; assert.ok(a.y > b.y + b.height && a.x + a.width <= width, `${width}`); }
   }, true),
 
   prova('stanze: si percorrono tutte giocando, dalla reliquia alle celle di energia', async p => {
     const r = await p.evaluate(() => {
-      const [a, g, f] = STANZE, P = (q, u, d = 0) => [q.s * (q.x0 + u), q.z0 + d], o = [], tappa = (n, ok) => o.push([n, !!ok, H.hp, stats.falls]); only(() => false); C.wave = 1e9; H.relic = true; relic.visible = false;
+      const [a, g, f] = STANZE, P = (q, u, d = 0) => [q.s * (q.x0 + u), q.z0 + d], o = [], tappa = (n, ok) => o.push([n, !!ok, H.hp, stats.falls]); only(() => false); C.wave = 1e9; H.relic = H.caldo = H.corrente = true; relic.visible = false;
       stand(-3, a.z0); H.yaw = Math.PI / 2; H.pitch = 0; run(.3); firing = true; run(1); firing = false; run(1); tappa('membrana', a.porta == 1);
       esplora([P(a, 2), P(a, 9)], 60); esplora([P(a, a.L - 8.2)], 60); for (let t = 0; t < 4 && !H.rampino; t += .5) { mira(a.dono); keys.KeyW = true; jump(); run(.5); } keys.KeyW = false; tappa('rampino', H.rampino);
       esplora([P(a, 9, 2), P(a, 1), [0, a.z0 + 1], [0, g.z0]], 60); mira(ANELLI[2]); run(.3); lancia(); run(1.5); tappa('galleria', H.q == g);
-      esplora([P(g, 4), P(g, 11)], 60); mira(ANELLI[3]); run(.3); lancia(); run(1.5); tappa('tuta', H.tuta);
+      esplora([P(g, 4), P(g, 11)], 60); mira(ANELLI[3]); run(.3); lancia(); run(1.5); tappa('tuta', H.strappata); H.strappata = false; H.tuta = true; veste();
       esplora([P(g, 9), P(g, 1), P(g, -3)], 60); esplora([[0, -38], [0, f.z0], P(f, 1), P(f, 10), P(f, 14)], 90); esplora([P(f, f.L - 8.2)], 60); for (let t = 0; t < 4 && !H.celle; t += .5) { mira(f.dono); keys.KeyW = true; jump(); run(.5); } keys.KeyW = false; tappa('celle', H.celle == 3); return o;
     });
     if (process.env.LIVELLI) console.log(JSON.stringify(r)); for (const [n, ok] of r) assert.ok(ok, `${n}: ${JSON.stringify(r)}`);

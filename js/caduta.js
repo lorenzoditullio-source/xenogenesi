@@ -39,8 +39,9 @@ function schiera() {
 /* ---------- che cosa è mancato: le righe vere, dalla più importante; a ogni caduta di fila si passa alla seguente. Foto, titolo, spiegazione ---------- */
 function consiglio() {
   const n = C.n, ore = Math.floor(C.ore), torri = sites.filter(s => s.kind == 'turret'), lontane = crew.filter(u => Math.hypot(u.x, u.z) > GUARDIA.posto + GUARDIA.raggio).length, vivi = COVI.filter(c => c.vivo).length, potere = ['orbita', 'scudo', 'rinforzi'].find(pronto), costa = (k, l = 1) => `Costa ${EDIFICI[k].costo[l - 1]} cristalli.`;
+  const su = livNucleo() + 1, serve = materiale('hub', su)?.[1];   // il materiale che manca per far crescere il Nucleo
   const spesa = !bloccato('mortaio') && !sites.some(s => s.kind == 'mortaio') ? ['mortaio1', `Un mortaio ne costa ${prezzo('mortaio')} e colpisce da lontano gruppi interi.`] : !bloccato('turret') ? ['turret1', `Una torretta ne costa ${prezzo('turret')}, un soldato ${prezzo('fante')}.`]
-    : livNucleo() < MASSIMO ? [`hub${livNucleo() + 1}`, `Con il Nucleo al livello ${livNucleo() + 1} puoi avere più difese.`] : ['turret3', 'Porta al massimo le difese che hai: tocca un edificio per migliorarlo.'];
+    : su <= MASSIMO ? [`hub${su}`, serve || `Con il Nucleo al livello ${su} puoi avere più difese.`] : ['turret3', 'Porta al massimo le difese che hai: tocca un edificio per migliorarlo.'];
   if (RI.volte % 3 == 0 && RI.volte && imp.livello != 'facile') return ['scudo', 'Questa ondata è troppo dura?', 'In Pausa puoi scegliere la difficoltà facile: ragni più deboli, in numero minore e più distanti.'];
   const righe = [
     [difese() < 2 && ore < 300, 'turret1', 'Servono più torrette', 'Sparano da sole. Premi Torretta e poi «punto consigliato»: finiscono fra la base e il nido.'],
@@ -48,7 +49,7 @@ function consiglio() {
     [ore >= 300, spesa[0], `Avevi ${ore} cristalli da spendere`, spesa[1]],
     [lontane > 2, 'squadra', `${lontane} truppe erano lontane dalla base`, 'Quando sta per uscire un’ondata tocca Richiama: tornano a difenderla.'],
     [fuori() > 2, 'bussola', `${fuori()} soldati erano in spedizione`, 'Falli partire quando la base può reggere anche senza di loro.'],
-    [livNucleo() < 2 && n > 3, 'hub2', 'Porta il Nucleo al livello 2', `Subisce il ${EDIFICI.hub.danni[1]}% dei danni in meno e sblocca ${EDIFICI.hub.sblocca[1]}. ${costa('hub', 2)}`],
+    [livNucleo() < 2 && n > 3, 'hub2', 'Porta il Nucleo al livello 2', serve || `Subisce il ${EDIFICI.hub.danni[1]}% dei danni in meno e sblocca ${EDIFICI.hub.sblocca[1]}. ${costa('hub', 2)}`],
     [foes.some(f => f.kind == 'titano'), 'titano', 'Un Titano non si ferma con poco', 'Servono raggio orbitale, mortai e tutta la squadra insieme.'],
     [torri.every(s => s.liv < 2), 'turret2', 'Migliora le torrette', `Al livello 2 il danno passa da ${virgola(EDIFICI.turret.danno[0])} a ${virgola(EDIFICI.turret.danno[1])} e tirano più lontano. ${costa('turret', 2)}`],
     [!sites.some(s => s.kind == 'infermeria'), 'infermeria1', 'Costruisci un’infermeria', `Cura le truppe vicine e ripara la colonia da sola. ${costa('infermeria')}`],

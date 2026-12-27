@@ -49,10 +49,10 @@ const tiro = { a: null, k: 0, T: 0, x: 0, y: 0, z: 0, ex: 0, ey: 0, ez: 0 }, sA 
 /* l'anello più vicino al centro dello sguardo, se è a tiro */
 function cercaGancio() {
   H.gancio = null; if (!H.rampino || H.tiro || H.down > 0 || riposo > 0) return; let best = coarse ? .75 : .5; cam.getWorldDirection(sA);
-  for (const a of ANELLI) { if ((a.mondo || 1) != mondo || a.q != H.q && !(a.fuori && !H.q)) continue; const d = Math.hypot(a.x - H.p.x, a.y - H.p.y - 1.2, a.z - H.p.z); if (d < 2.6 || d > RAGGIO) continue; const g = sB.set(a.x, a.y, a.z).sub(cam.position).normalize().angleTo(sA); if (g < best) { best = g; H.gancio = a; } }
+  for (const a of ANELLI) { if ((a.mondo || 1) != mondo || !a.mondo && !H.corrente || a.q != H.q && !(a.fuori && !H.q)) continue; const d = Math.hypot(a.x - H.p.x, a.y - H.p.y - 1.2, a.z - H.p.z); if (d < 2.6 || d > RAGGIO) continue; const g = sB.set(a.x, a.y, a.z).sub(cam.position).normalize().angleTo(sA); if (g < best) { best = g; H.gancio = a; } }
 }
 function lancia() {
-  if (!H.rampino || H.tiro || H.down > 0) return; const a = H.gancio; if (!a) { if (view == 'cave') tell('gancio', 'Il rampino si aggancia agli anelli azzurri: guardane uno da vicino.'); return; }
+  if (!H.rampino || H.tiro || H.down > 0) return; const a = H.gancio; if (!a) { if (view != 'cave') return; if (mondo == 1 && !H.corrente) say('Gli anelli sono spenti: la corrente arriva dal Nucleo della colonia, al livello 2.', 5); else tell('gancio', 'Il rampino si aggancia agli anelli azzurri: guardane uno da vicino.'); return; }
   const ex = a.ax ?? a.x, ey = a.ay ?? a.y - 2.1, ez = a.az ?? a.z; Object.assign(tiro, { a, k: 0, x: H.p.x, y: H.p.y, z: H.p.z, ex, ey, ez }); tiro.T = Math.max(.28, Math.hypot(ex - H.p.x, ey - H.p.y, ez - H.p.z) / VOLO); H.tiro = true; H.ground = false; hero.A.hold = tiro.T + .2; tone(.18, .18, 420, 1500, 'square'); noise(.2, .3, 3200, 900, 2);
 }
 /* prima si sale, poi si avanza: così si scavalca il bordo */
@@ -86,21 +86,21 @@ eye.corto = 1;
 
 /* ---------- oggetti, membrana, abitanti ---------- */
 const DONI = [
-  () => { H.rampino = true; say(coarse ? 'Rampino trovato. Guarda un anello azzurro e premi Rampino: ce n’è uno in alto sulla parete di fronte, verso il lago.' : 'Rampino trovato. Guarda un anello azzurro e premi E o il tasto destro: ce n’è uno in alto sulla parete di fronte, verso il lago.', 9); },
-  () => { H.tuta = true; veste(); say('Tuta sigillata trovata. Ora l’acido non ti ferma: nel lago, a sinistra, si apre un passaggio.', 9); },
-  () => { H.celle = 3; H.hp = massimo(); tanks(); say('Tre celle di energia in più. Ora puoi reggere la Matriarca.', 8); },
-  () => { H.spore = true; say('Spore vive trovate. Quando nessuno ti colpisce per un po’, l’energia torna da sola.', 8); },
-  () => { H.stivali = true; say('Stivali dei Primi trovati. Premi Salta una seconda volta mentre sei in aria.', 9); },
+  () => { H.rampino = true; C.ore += DOTE; say(`Hai il rampino, la lega dei Primi e ${DOTE} cristalli. Gli anelli del rampino sono spenti: porta la lega al Nucleo della colonia.`, 9); },
+  () => { H.strappata = true; say('Una tuta contro l’acido, ma è strappata: può ricucirla un’infermeria della colonia. Con lei c’è un cristallo gelido, per il Pilone.', 9); },
+  () => { H.celle = 3; H.hp = massimo(); tanks(); say('Tre celle di energia in più: ora puoi reggere la Matriarca. Hai anche il veleno del lago: la colonia può costruire il Mortaio.', 9); },
+  () => { H.spore = true; say('Spore vive: quando nessuno ti colpisce per un po’, l’energia torna da sola. Le fibre servono alla Caserma, per il livello 3.', 9); },
+  () => { H.stivali = true; say('Stivali dei Primi: premi Salta una seconda volta mentre sei in aria. Il sigillo serve al Nucleo, per il livello 3.', 9); },
 ];
 const pelleHero = hero.material.u.uRim.value.clone(), veste = () => hero.material.u.uRim.value.copy(pelleHero).lerp(tintaTuta, H.tuta ? .75 : 0), tintaTuta = new T.Color(COL.acid);
-const preso = n => [H.rampino, H.tuta, H.celle > 0, H.spore, H.stivali][n];
+const preso = n => [H.rampino, H.tuta || H.strappata, H.celle > 0, H.spore, H.stivali][n], spentoM = mat(0x24383c, { roughness: .5 });
 function popola(q) { q.piena = true; for (const [k, u, d, st] of q.tana) { const [x, z] = posto(q, u, d), b = hatch(k, x, 0, z, q.s * Math.PI / 2, st); if (st == 'soffitto') hang(b); else { b.y = floorH(x, z); replant(b); } } }
-function mostraStanze() { for (const q of STANZE) { q.dono.g.visible = !preso(q.n); if (q.pelle) { const k = 1 - q.porta; q.pelle.visible = k > .02; q.pelle.scale.set(2.65 * k, .5 * (.4 + .6 * k), 2.65 * k); } } }
+function mostraStanze() { for (const a of ANELLI) if (!a.mondo) a.o.material = H.corrente ? M.ice : spentoM; for (const q of STANZE) { q.dono.g.visible = !preso(q.n); if (q.pelle) { const k = 1 - q.porta; q.pelle.visible = k > .02; q.pelle.scale.set(2.65 * k, .5 * (.4 + .6 * k), 2.65 * k); } } }
 function resetStanze() { for (const q of STANZE) { q.aperta = q.porta = q.membrana ? 0 : 1; q.piena = false; } riposo = 0; fune.visible = false; veste(); mostraStanze(); }
 resetStanze();
 function stepStanze(dt, t) {
   for (const q of STANZE) { const via = mondo > 1 || H.p.z < DOOR - 4 || q.grande && Math.abs(H.p.z - q.z0) > 42; if (via != !!q.via) { q.via = via; for (const o of q.pezzi) o.visible = !via; } if (q.arredo) q.arredo.visible = H.q == q || !via && q.porta > 0 && Math.hypot(H.p.x - q.s * q.x0, H.p.z - q.z0) < 17; }   // da lontano non si vedono
-  riposo -= dt; cercaGancio(); for (const a of ANELLI) { const k = a == H.gancio; a.o.rotation.y = t * (k ? 4 : .8); a.o.scale.setScalar(k ? 1.35 + .12 * Math.sin(t * 9) : 1); }
+  riposo -= dt; cercaGancio(); for (const a of ANELLI) { const k = a == H.gancio; a.o.rotation.y = a.mondo || H.corrente ? t * (k ? 4 : .8) : 0; a.o.scale.setScalar(k ? 1.35 + .12 * Math.sin(t * 9) : 1); }
   fune.visible = H.tiro; if (H.tiro) { const a = tiro.a; sA.copy(pose.muzzle); if (sA.distanceToSquared(H.p) > 9) sA.set(H.p.x, H.p.y + 1.4, H.p.z); sB.set(a.x, a.y, a.z); fune.position.copy(sA).lerp(sB, .5); fune.lookAt(sB); fune.scale.set(1, 1, sA.distanceTo(sB)); }
   if (mondo > 1) return;
   for (const q of STANZE) {
@@ -108,7 +108,8 @@ function stepStanze(dt, t) {
     if (q == H.q && !q.piena) popola(q); const o = q.dono; if (!o.g.visible) continue; o.g.rotation.y = t * .9; o.g.position.y = o.y + 1.3 + Math.sin(t * 2 + q.n) * .1;
     if (Math.hypot(H.p.x - o.x, H.p.z - o.z) < 1.5 && Math.abs(H.p.y - o.y) < 1.2) { burst(cave, o.g.position, { n: 26, c: q.n == 1 ? COL.acid : COL.ice, k: 3, sp: 4, up: 4, size: .08, life: .9, g: 6 }); [523, 784, 1047].forEach((f, i) => setTimeout(() => tone(.7, .14, f, f, 'sine'), i * 130)); DONI[q.n](); mostraStanze(); salva(); }
   }
-  if (sayT <= 0 && !H.q && Math.abs(H.p.z - STANZE[3].z0) < 5 && H.p.x > 4) tell('foresta', 'Da questa apertura arriva aria calda. Dietro c’è una caverna enorme.'); if (sayT <= 0 && !H.q && H.relic && !STANZE[4].aperta && Math.abs(H.p.z - STANZE[4].z0) < 5 && H.p.x < -4) tell('necropoli', 'Questa membrana ora può bruciare.');
-  if (H.relic && !H.rampino && !H.dark && Math.hypot(H.p.x - STANZE[0].s * STANZE[0].x0, H.p.z - STANZE[0].z0) < 9 && sayT <= 0) tell('cripta', 'Anche quella membrana, sulla parete, può bruciare.');
+  if (sayT <= 0 && !H.q && Math.abs(H.p.z - STANZE[3].z0) < 5 && H.p.x > 4) tell('foresta', 'Da questa apertura arriva aria calda. Dietro c’è una caverna enorme.'); if (sayT <= 0 && !H.q && H.caldo && !STANZE[4].aperta && Math.abs(H.p.z - STANZE[4].z0) < 5 && H.p.x < -4) tell('necropoli', 'Questa membrana ora può bruciare.');
+  if (sayT <= 0 && H.gancio && !H.gancio.mondo) tell('anello', coarse ? 'Tieni l’anello azzurro davanti a te e tocca Rampino.' : 'Tieni l’anello azzurro davanti a te e premi E o il tasto destro.');
+  if (H.caldo && !H.rampino && !H.dark && Math.hypot(H.p.x - STANZE[0].s * STANZE[0].x0, H.p.z - STANZE[0].z0) < 9 && sayT <= 0) tell('cripta', 'La membrana su questa parete ora può bruciare: sparale.');
   if (H.tuta && H.p.y < LAGO && Math.random() < dt * (Math.hypot(H.v.x, H.v.z) > 1 ? 16 : 4)) puffAt(cave, H.p.x + Math.random() - .5, -.9, H.p.z + Math.random() - .5, { c: 0xb8dc50, size: .5, grow: 2.4, life: .7, o: .3, vy: .9 });
 }

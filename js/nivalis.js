@@ -3,7 +3,7 @@
 
 /* ---------- misure ---------- */
 const CREPA = [-41, -57], ARENA = -150;                                                     // orli del crepaccio, centro della cittadella
-const PN = { freddo: 0, fuochi: [], fari: [], muro: 1, aperto: false, capo: null, vinto: false, finita: '', visto: false, campo: -1, restano: null, morso: 0, fiato: 0, dentro: 0, ricorda: 0 };   // fuochi: accesi, fari: da 0 a 1, campo: ultimo braciere acceso, restano: chi abita ancora qui quando torni nelle caverne, ricorda: secondi prima di ripetere a che cosa serve il muro
+const PN = { freddo: 0, fuochi: [], fari: [], onda: false, muro: 1, aperto: false, capo: null, vinto: false, finita: '', visto: false, campo: -1, restano: null, morso: 0, fiato: 0, dentro: 0, ricorda: 0 };   // fuochi: accesi, fari: da 0 a 1, onda: il radar della colonia li aiuta, si accendono prima e da più lontano, campo: ultimo braciere acceso, restano: chi abita ancora qui quando torni nelle caverne, ricorda: secondi prima di ripetere a che cosa serve il muro
 /* x, z. Gli ultimi tre stanno nella cittadella: si spengono quando sciolgono il Guardiano */
 const FUOCHI = [[4, -15], [-5, -35], [5, -62], [-3, -86], [4, -117], [-11, -143], [11, -150], [-4, -161]].map(([x, z], i) => ({ x, z, arena: i > 4, pausa: 0 }));
 const FARI = [[-9, -76], [9, -96], [-9, -110]].map(([x, z]) => ({ x, z }));
@@ -221,8 +221,8 @@ function stepNivalis(dt, t) {
   FUOCHI.forEach((f, i) => { f.pausa = Math.max(0, f.pausa - dt); if (!PN.fuochi[i] && !f.pausa && !H.down && Math.hypot(H.p.x - f.x, H.p.z - f.z) < 3.2) accendi(i); const si = f.fiamma.visible = !!PN.fuochi[i]; if (si) { const k = 1 + .14 * Math.sin(t * 11 + i) + .08 * Math.sin(t * 23 + i * 2); f.fiamma.scale.set(1, k, 1); f.fiamma.rotation.y = t * .9; if (Math.random() < dt * 3 && Math.abs(H.p.z - f.z) < 25) burst(cave, { x: f.x, y: f.y + 1.6, z: f.z }, { n: 1, c: 0xff8a3c, k: 3, sp: .5, up: 2.4, size: .035, life: 1.1, g: -1 }); } });
   /* fari: si resta nel cerchio finché non sono carichi */
   FARI.forEach((f, i) => {
-    const k0 = PN.fari[i] || 0, vicino = Math.hypot(H.p.x - f.x, H.p.z - f.z) < 3 && !H.down; if (k0 < 1) { if (vicino) tell('faro', 'Resta nel cerchio finché il faro non si accende.'); const k = PN.fari[i] = clamp(k0 + (vicino ? dt / 2.5 : -dt / 5), 0, 1); if (k >= 1) faro(i); else if (vicino && Math.random() < dt * 9) tone(.08, .06, 400 + k * 900, 500 + k * 900, 'sine'); }
-    const k = PN.fari[i]; f.lente.rotation.y = t * (.4 + k * 2); f.lente.material.color.lerpColors(SPENTO, ACCESO, k); f.lente.material.emissiveIntensity = .04 + k * k * 3.4; f.raggio.material.uniforms.o.value += ((k >= 1 ? .75 + .1 * Math.sin(t * 2 + i) : 0) - f.raggio.material.uniforms.o.value) * damp(2, dt); f.cerchio.visible = k < 1; f.cerchio.scale.setScalar(1 - k * .55);
+    const k0 = PN.fari[i] || 0, vicino = Math.hypot(H.p.x - f.x, H.p.z - f.z) < (PN.onda ? 5 : 3) && !H.down; if (k0 < 1) { if (vicino) tell('faro', 'Resta nel cerchio finché il faro non si accende.'); const k = PN.fari[i] = clamp(k0 + (vicino ? dt / (PN.onda ? .8 : 2.5) : -dt / 5), 0, 1); if (k >= 1) faro(i); else if (vicino && Math.random() < dt * 9) tone(.08, .06, 400 + k * 900, 500 + k * 900, 'sine'); }
+    const k = PN.fari[i]; f.lente.rotation.y = t * (.4 + k * 2); f.lente.material.color.lerpColors(SPENTO, ACCESO, k); f.lente.material.emissiveIntensity = .04 + k * k * 3.4; f.raggio.material.uniforms.o.value += ((k >= 1 ? .75 + .1 * Math.sin(t * 2 + i) : 0) - f.raggio.material.uniforms.o.value) * damp(2, dt); f.cerchio.visible = k < 1; f.cerchio.scale.setScalar((PN.onda ? 5 / 3 : 1) * (1 - k * .55));
     const s = SIGILLI[i], prima = s.k; s.k = k >= 1 ? Math.min(1, s.k + dt / .9) : 0; if (s.k == 1 && prima < 1) tone(1.4, .12, 1047, 1047, 'sine'); s.o.rotation.y = f.lente.rotation.y; s.o.material.color.copy(s.k == 1 ? ACCESO : SPENTO); s.o.material.emissiveIntensity = s.k == 1 ? 3.4 : .04;
     if (s.filo.visible = s.k > 0 && PN.muro > 0) { s.filo.scale.y = s.L * s.k; s.filo.position.copy(s.da).addScaledVector(s.via, s.L * s.k / 2); s.filo.material.opacity = PN.muro * (.6 + .12 * Math.sin(t * 3 + i)); }
   });
@@ -255,9 +255,9 @@ function faro(i) {
 }
 
 /* ---------- salvataggio ---------- */
-const fotoNivalis = () => ({ fuochi: FUOCHI.map((f, i) => !!PN.fuochi[i] && !f.arena), fari: FARI.map((f, i) => PN.fari[i] >= 1), vinto: PN.vinto, finita: PN.finita, visto: PN.visto, campo: PN.campo, restano: mondo == 1 ? PN.restano : null, vitaCapo: PN.capo?.hp || PN.vitaCapo || 0 });
+const fotoNivalis = () => ({ fuochi: FUOCHI.map((f, i) => !!PN.fuochi[i] && !f.arena), fari: FARI.map((f, i) => PN.fari[i] >= 1), onda: PN.onda, vinto: PN.vinto, finita: PN.finita, visto: PN.visto, campo: PN.campo, restano: mondo == 1 ? PN.restano : null, vitaCapo: PN.capo?.hp || PN.vitaCapo || 0 });
 function resetNivalis(s) {
-  const l = v => Array.isArray(v) ? v : []; PN.fuochi = FUOCHI.map((f, i) => !!l(s?.fuochi)[i]); PN.fari = FARI.map((f, i) => l(s?.fari)[i] ? 1 : 0); PN.aperto = PN.fari.every(k => k); PN.muro = PN.aperto ? 0 : 1; muro.position.y = 0;
+  const l = v => Array.isArray(v) ? v : []; PN.fuochi = FUOCHI.map((f, i) => !!l(s?.fuochi)[i]); PN.fari = FARI.map((f, i) => l(s?.fari)[i] ? 1 : 0); PN.onda = !!s?.onda; PN.aperto = PN.fari.every(k => k); PN.muro = PN.aperto ? 0 : 1; muro.position.y = 0;
   Object.assign(PN, { freddo: 0, capo: null, vinto: !!s?.vinto, finita: FINI[s?.finita] ? s.finita : '', visto: !!s?.visto, campo: FUOCHI[s?.campo] ? s.campo : -1, restano: Array.isArray(s?.restano) ? s.restano.filter(b => SPECIE[b[0]] && Number.isFinite(b[1]) && Number.isFinite(b[2])) : null, vitaCapo: s?.vitaCapo > 0 ? s.vitaCapo : 0, morso: 0, dentro: 0, ricorda: 0 }); SIGILLI.forEach((q, i) => q.k = PN.fari[i]); for (const f of FUOCHI) f.pausa = 0; for (const r of reti) r.o.visible = false;
 }
 resetNivalis();

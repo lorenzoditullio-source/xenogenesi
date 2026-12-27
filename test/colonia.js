@@ -1,7 +1,8 @@
 // Prove della colonia che cresce: livelli, edifici nuovi, truppe, poteri, missioni, foto, salvataggio
 
 const assert = require('node:assert/strict');
-const su = p => p.evaluate(() => { swap(); run(2); clearFoes(); passo = 9; C.ore = 1e5; hud(); });
+/* in superficie, con tutto ciò che le caverne danno alla colonia già trovato */
+const su = p => p.evaluate(() => { Object.assign(H, { rampino: true, corrente: true, tuta: true, celle: 3, spore: true, stivali: true, open: 1 }); swap(); run(2); clearFoes(); passo = 9; C.ore = 1e5; hud(); });
 
 module.exports = prova => [
 
@@ -56,10 +57,10 @@ module.exports = prova => [
   }),
 
   prova('colonia: le missioni vanno una alla volta, premiano e saltano ciò che è già fatto', async p => {
-    await p.evaluate(() => { swap(); run(2); clearFoes(); hud(); }); assert.equal(await p.evaluate(() => { livella(sites[3], 2); run(1.2); return MI.fatte.size; }), 0, 'prima viene la guida'); await p.evaluate(() => { $('chiudi').click(); C.ore = 0; MI.t = 0; });
+    await p.evaluate(() => { swap(); run(2); clearFoes(); hud(); }); assert.equal(await p.evaluate(() => { livella(sites[3], 2); run(1.2); return MI.fatte.size; }), 0, 'prima viene la guida'); await p.evaluate(() => { $('chiudi').click(); C.ore = 0; MI.t = 0; OB.zitto = 0; Object.assign(H, { relic: true, caldo: true, rampino: true, corrente: true, tuta: true, celle: 3, spore: true, stivali: true, open: 1 }); });
     const r = await p.evaluate(() => { const dopo = () => { const a = [C.ore, AR.punti]; run(.7); hud(); return [[...MI.fatte].pop(), Math.round(C.ore - a[0]), AR.punti - a[1]]; }, o = [dopo()]; const ind = $('bIn').classList.contains('indica'); place('infermeria', -8, -8, false); o.push(dopo()); PA.luoghi.add(3); o.push(dopo()); const meta = ($('msg').hidden = true, sayT = 0, hud(), $('meta').textContent); place('radar', -9, 14, false); o.push(dopo()); return { o, ind, meta, esplora: $('pSp').classList.contains('indica') }; });
     assert.equal(r.o[0][0], 'torretta'); assert.ok(r.o[0][1] >= 50 && r.o[0][1] < 60, JSON.stringify(r.o)); assert.ok(r.ind, 'l’infermeria è in evidenza'); assert.equal(r.o[1][0], 'infermeria'); assert.deepEqual([r.o[2][0], r.o[2][2]], ['segnale', 10]); assert.match(r.meta, /radar.*60 cristalli/); assert.equal(r.o[3][0], 'radar'); assert.ok(r.esplora, 'poi si accende Esplora');
-    const tutte = await p.evaluate(() => { livella(sites[0], 3); livella(sites[1], 2); place('mortaio', 20, 0, false); usati.add('orbita'); recruit(0, 9, 'medico'); recruit(0, 9, 'camminatore'); recruit(0, 9, 'camminatore'); for (let i = 0; i < 4; i++) place('extractor', 10 + i, 14, false, 3); LUOGHI.forEach((_, i) => PA.luoghi.add(i)); COVI.forEach(c => c.vivo = false); SP.partite = 1; for (const k in REPERTI) SP.reperti.add(k); run(10); hud(); return [MI.fatte.size, MISSIONI.length, new Set(MISSIONI.map(m => m.id)).size, missione()]; }); assert.equal(tutte[0], tutte[1]); assert.equal(tutte[2], tutte[1]); assert.equal(tutte[3], undefined);
+    const tutte = await p.evaluate(() => { mondo = 2; livella(sites.find(s => s.kind == 'radar'), 2); livella(sites[0], 3); livella(sites[1], 2); place('mortaio', 20, 0, false); usati.add('orbita'); recruit(0, 9, 'medico'); recruit(0, 9, 'camminatore'); recruit(0, 9, 'camminatore'); for (let i = 0; i < 4; i++) place('extractor', 10 + i, 14, false, 3); LUOGHI.forEach((_, i) => PA.luoghi.add(i)); COVI.forEach(c => c.vivo = false); SP.partite = 1; for (const k in REPERTI) SP.reperti.add(k); run(25); hud(); return [MI.fatte.size, MISSIONI.length, new Set(MISSIONI.map(m => m.id)).size, missione()]; }); assert.equal(tutte[0], tutte[1]); assert.equal(tutte[2], tutte[1]); assert.equal(tutte[3], undefined);
   }),
 
   prova('colonia: il salvataggio ricorda livelli, poteri, missioni e medici, e apre anche quelli vecchi', async p => {
