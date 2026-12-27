@@ -19,6 +19,10 @@ module.exports = prova => [
     assert.deepEqual(r, [true, 1, false, true, 2, 'Varga', true, 0]);
   }),
 
+  prova('voce: in pausa il messaggio e la voce restano fermi dove erano', async p => {
+    const r = await p.evaluate(() => { only(() => false); clearFoes(); parla('Varga', 'Una frase abbastanza lunga da restare qualche secondo sullo schermo.'); say('Un avviso.', 3); run(.5); pausa(); run(20); continua(); run(.1); return [$('voce').hidden, $('msg').hidden, $('msg').textContent]; }); assert.deepEqual(r, [false, false, 'Un avviso.']);
+  }),
+
   prova('voce: sul telefono sta nello schermo e non copre comandi, mappa, messaggi, barra del nemico', async p => {
     for (const [width, height] of [[390, 780], [320, 568], [852, 393], [667, 375]]) {
       await p.setViewportSize({ width, height }); const r = await p.evaluate(() => {
