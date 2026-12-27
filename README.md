@@ -24,6 +24,18 @@ Un gioco 3D che si apre nel browser oppure si installa su Windows. Unisce tre id
 | Aprire la mappa con il significato dei segni | M | tocca la mappa (nelle caverne) o Pausa |
 | Avvicinare e allontanare | rotella | due dita |
 
+## Giocare in due
+
+Da Pausa, «Gioca in due». Uno crea una stanza e manda il codice di quattro lettere, l'altro lo scrive e tocca Entra: si ritrova nella partita di chi l'ha invitato. Non serve registrarsi e non c'è una chat.
+
+- Il mondo è uno solo: stessi ragni, stessi cristalli, stessa colonia, stessa storia. Ognuno sta dove vuole, insieme nelle caverne oppure uno sotto e uno in superficie, e cambia quando vuole.
+- Chi cade resta a terra finché l'altro gli resta accanto un paio di secondi. Se cadono tutti e due si riparte dal riparo.
+- Chi è alla colonia può mandare energia a chi esplora, con il pulsante «Energia».
+- La reliquia, i messaggi, le casse, gli edifici e la vittoria valgono per tutti e due. Le armi e i punti dell'Arsenale restano di ciascuno.
+- In due il mondo non si ferma: con un menu aperto nessuno può colpirti, ma lo sciame va avanti.
+- La partita è di chi ha aperto la stanza e si salva sul suo dispositivo. Chi è ospite, quando esce, ritrova la propria dov'era.
+- Se la rete cade il gioco si ricollega da solo. Senza rete si gioca da soli come sempre.
+
 ## I primi passi
 
 Chi comincia trova una guida in sei passi: guardarsi intorno, correre, sparare al primo ragno, attraversare l'acido, seguire la mappa fino alla reliquia, salire alla colonia. Dice un comando alla volta, lo fa pulsare sullo schermo e va avanti quando l'hai usato. Una freccia indica il ragno, la colonna o la reliquia, e se sono alle spalle dice da che parte girarsi. Chi sa già giocare non viene trattenuto: i passi superati si saltano da soli.
@@ -264,7 +276,11 @@ Per farlo comparire:
 | `js/aggiorna.js` | la ricerca della versione nuova e il momento giusto per passarci |
 | `js/numeri.js` | il contatore anonimo di chi gioca ogni giorno |
 | `js/comune.js` | la classifica di tutti i telefoni, solo per chi sceglie di partecipare |
-| `servizio/` | il servizio in rete della classifica di tutti: Worker di Cloudflare e tabella del database |
+| `js/filo.js` | il collegamento fra i due telefoni e chi comanda che cosa |
+| `js/compagno.js` | in due nelle caverne: l'altra esploratrice, i ragni e la Matriarca condivisi |
+| `js/insieme.js` | in due alla colonia: ordini, truppe ed edifici tenuti in pari, energia a chi esplora |
+| `js/due.js` | la schermata con il codice, il mondo passato all'ospite, i messaggi |
+| `servizio/` | il servizio in rete: classifica di tutti, contatore, stanze per giocare in due |
 | `js/voce.js` | i messaggi di Varga come sottotitoli, una frase per volta |
 | `js/ritmo.js` | passo lungo dove non c'è pericolo, agguati a chi cammina in pace, cerchio di ritorno dalle grandi caverne |
 | `js/schivata.js` | lo scatto che evita i colpi, i ragni che restano scoperti, l'avviso di chi attacca da dietro |

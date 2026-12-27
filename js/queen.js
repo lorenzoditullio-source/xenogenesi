@@ -227,6 +227,7 @@ const eyeAt = v => v.copy(queen.eyeP);
 
 /* agonia: le uova scoppiano una dopo l'altra, poi si rovescia */
 function stepDeath(q, dt, t) {
+  q.t += dt; q.eye.set(H.p.x, H.p.y + 1.3, H.p.z); q.look = q.eye;
   if (q.air) { if (!falling(q, dt)) q.t = 0; return; }
   steer(q, dt, 0, 0, q.yaw, 0); shake = Math.max(shake, .25);
   if ((q.pop -= dt) < 0 && q.t < 3.2) { q.pop = .14 + Math.random() * .16; const a = Math.random() * TAU, r = .75 * q.S, x = q.sacP.x + Math.cos(a) * r, y = q.sacP.y + Math.random() * r * .7, z = q.sacP.z + Math.sin(a) * r; burst(cave, { x, y, z }, { n: 16, c: 0xff7a2c, k: 1.4, sp: 5, up: 5, size: .12, life: .8 }); puffAt(cave, x, y, z, { c: 0xff6a20, size: 2.6, grow: 1.6, life: .3, o: .7, add: true }); noise(.18, .5, 900, 120, 1.4, 'lowpass'); flash.color.set(0xff6a20); flash.position.set(x, y, z); flash.intensity = 120; q.sac.v += 3; }

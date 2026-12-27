@@ -38,7 +38,7 @@ function finisci(perche) {
   const era = DU.on, ospite = era && !DU.capo; taglia(); Object.assign(AL, { qui: false, sotto: false, down: 0, eta: 0, nome: '' }); scambia(false); Object.assign(DU, { on: false, guida: true, capo: false, ev: [], colpi: [], contata: false }); socia.visible = false; $('socio').hidden = true; for (const b of colpiA) b.o.visible = false; document.body.classList.remove('indue');
   if (H.down > 1.7) H.down = 1.7; for (const b of bugs) b.r = null; for (const l of [crew, foes]) for (const u of l) u.r = null;
   if (ospite && DU.mia) { const { f, ri } = DU.mia; DU.mia = null; if (TC.t >= 0) { TC.t = -1; $('titoli').hidden = true; } saltaStoria(); fermo = ''; for (const i of ['bivio', 'incontro', 'menu', 'carta', 'arsenale', 'spedizioni', 'classifica', 'coppia', 'epoch', 'over', 'win']) $(i).hidden = true; ripristina(f); Object.assign(RI, ri); veil = 1; salva(); }
-  if (fermo == 'coppia') disegnaCoppia(perche); else if (perche) say(perche, 8); else if (era) say(ospite ? 'Sei tornato alla tua partita.' : 'Ora giochi da solo.', 5);
+  if (fermo == 'coppia') disegnaCoppia(perche); else if (perche) say(perche, 8); else if (era) say(ospite ? 'Eccoti di nuovo nella tua partita.' : 'Ora la partita continua senza compagnia.', 5);
 }
 
 /* ---------- i messaggi ---------- */
@@ -46,9 +46,9 @@ const ascolto = {
   stato(p) { if (p) finisci(p); else if (DU.on) say('La rete è caduta: mi ricollego da solo.', 5); if (fermo == 'coppia' && FILO.stato) disegnaCoppia(); },
   messaggio(m) {
     if (m.s == 'dentro') { spedisci({ t: 'ciao', nome: albo.nome, ep: DU.on ? DU.ep : 0 }); if (fermo == 'coppia') disegnaCoppia(); return; } if (m.s == 'entrato') { spedisci({ t: 'ciao', nome: albo.nome, ep: DU.on ? DU.ep : 0 }); return; }
-    if (m.s == 'uscito') { if (!DU.on) return; AL.qui = false; say(`${nomeA()} si è scollegato.${DU.capo ? '' : ' Se non torna, dalla pausa puoi riprendere la tua partita.'}`, 7); return; }
+    if (m.s == 'uscito') { if (!DU.on) return; AL.qui = false; say(`${nomeA()} non è più in linea.${DU.capo ? '' : ' Se non torna, dalla pausa puoi riprendere la tua partita.'}`, 7); return; }
     if (m.t == 'fine') { if (DU.on || FILO.ruolo == 'ospite') finisci(`${nomeA()} ha chiuso la partita in due.`); return; }
-    if (m.t == 'ciao') { AL.nome = pulito(m.nome); if (FILO.ruolo != 'capo') return; const nuovo = !DU.on; if (nuovo) { if (pagina >= 0) saltaStoria(); avvia(true); } AL.qui = true; AL.eta = 0; if (nuovo && fermo == 'coppia') chiudiCoppia(); if (nuovo || m.ep != DU.ep) { mandaMondo(); say(`${nomeA()} è entrato nella tua partita.`, 5); } else { DU.tuttoT = DU.terraT = 0; lentaPrima = DU.bandPrima = ''; say(`${nomeA()} è tornato.`, 4); } return; }
+    if (m.t == 'ciao') { AL.nome = pulito(m.nome); if (FILO.ruolo != 'capo') return; const nuovo = !DU.on; if (nuovo) { if (pagina >= 0) saltaStoria(); avvia(true); } AL.qui = true; AL.eta = 0; if (nuovo && fermo == 'coppia') chiudiCoppia(); if (nuovo || m.ep != DU.ep) { mandaMondo(); say(`${nomeA()} gioca con te, nella tua partita.`, 5); } else { DU.tuttoT = DU.terraT = 0; lentaPrima = DU.bandPrima = ''; say(`${nomeA()} è di nuovo in linea.`, 4); } return; }
     if (m.t == 'mondo') { if (FILO.ruolo != 'ospite') return; AL.nome = pulito(m.nome); AL.qui = true; AL.eta = 0; AL.sotto = !!m.sotto; return prendiMondo(m); }
     if (m.t == 'giro' && DU.on && m.ep == DU.ep) ricevi(m);
   },
@@ -73,8 +73,8 @@ function invia() {
 /* ---------- a ogni passo ---------- */
 let eraSotto = false;
 function stepDue(dt) {
-  if (DU.invito && !fermo && pagina < 0 && !trans && !FILO.stato && !DU.on) { const c = DU.invito; DU.invito = ''; apriCoppia(); $('codiceDue').value = c; } if (!DU.on) return;
-  if ((AL.eta += dt) > RITMO2.silenzio && AL.qui) { AL.qui = false; say(`${nomeA()} non risponde: aspetto che torni.`, 5); } if (DU.nuova && DU.capo) mandaMondo();
+  if (DU.invito && !fermo && pagina < 0 && !trans && !FILO.stato && !DU.on) { const c = DU.invito; DU.invito = ''; history.replaceState(null, '', location.pathname); apriCoppia(); $('codiceDue').value = c; } if (!DU.on) return;
+  if ((AL.eta += dt) > RITMO2.silenzio && AL.qui) { AL.qui = false; say(`${nomeA()} non risponde: aspetto.`, 5); } if (DU.nuova && DU.capo) mandaMondo();
   seguiAltra(dt); turni(); aiuta(dt); if (view == 'cave') stepColpiA(dt); const s = sonoSotto(); if (eraSotto && !s) { DU.saluto = true; DU.batte = 0; } eraSotto = s; DU.passo = insieme() && s ? RITMO2.vicini : RITMO2.lontani; if ((DU.batte -= dt) <= 0) { DU.batte = DU.passo; invia(); }
 }
 
@@ -90,5 +90,5 @@ $('entraDue').onsubmit = e => { e.preventDefault(); const c = $('codiceDue').val
 $('esciDue').onclick = () => { spedisci({ t: 'fine' }); finisci(''); if (fermo == 'coppia') { disegnaCoppia(); chiudiCoppia(); } };
 $('invitaDue').onclick = async () => { const text = `Giochiamo insieme a Xenogenesi! Apri il gioco, tocca Pausa e poi «Gioca in due». Il codice è ${FILO.codice}.`, url = `${SITO}?stanza=${FILO.codice}`, b = $('invitaDue'); try { if (navigator.share) await navigator.share({ title: 'Xenogenesi', text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); b.textContent = 'Copiato: incollalo in un messaggio'; } } catch (e) { if (e?.name != 'AbortError') b.textContent = 'Detta il codice al tuo amico'; } };
 addEventListener('keydown', e => { if (fermo != 'coppia' || e.ctrlKey || e.metaKey) return; e.stopImmediatePropagation(); if (e.code == 'Escape' && !e.repeat) chiudiCoppia(); }, true);
-/* chi apre il gioco dall'invito trova il codice già scritto */
-{ const c = new URLSearchParams(location.search).get('stanza')?.toUpperCase(); if (/^[A-Z]{4}$/.test(c || '')) { DU.invito = c; history.replaceState(null, '', location.pathname); } }
+/* chi apre il gioco dall'invito trova il codice già scritto. Resta nell'indirizzo finché non serve: se il gioco si aggiorna all'avvio non va perso */
+{ const c = new URLSearchParams(location.search).get('stanza')?.toUpperCase(); if (/^[A-Z]{4}$/.test(c || '')) DU.invito = c; }

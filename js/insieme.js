@@ -2,12 +2,12 @@
 
 const ENERGIA = { costo: 40, attesa: 30 };                                      // il pulsante che manda energia a chi è nelle caverne: cristalli, secondi
 const chiS = s => { const i = sites.indexOf(s); return i < 4 ? -1 - i : s.id; }, sitoDi = n => n < 0 ? sites[-1 - n] : sites.find(s => s.id && s.id == n), truppe = l => Array.isArray(l) ? crew.filter(u => u.id && l.includes(u.id)) : [];
-const comanda = (k, ...a) => { if (!AL.qui) return say(`${nomeA()} non è collegato: la colonia lo aspetta.`, 4); grida({ e: 'ordine', k, a }); };
+const comanda = (k, ...a) => { if (!AL.qui) return say(`${nomeA()} non è in linea: la colonia aspetta.`, 4); grida({ e: 'ordine', k, a }); };
 
 /* gli ordini che l'ospite può dare: chi ha la colonia li controlla di nuovo, perché intanto può essere cambiato qualcosa */
 const ORDINI = {
   puoStrada: (s, v) => s.liv == MASSIMO && !!STRADE[s.kind] && Object.hasOwn(STRADE[s.kind], v) && (!!s.via || ambra() > 0) && C.ore >= PEDAGGIO.ore,
-  costruisci(k, x, z) { if (!EDIFICI[k] || !Number.isFinite(x) || !Number.isFinite(z) || bloccato(k) || vieta(k, x, z) || C.ore < prezzo(k)) return; C.ore -= prezzo(k); place(k, x, z); avvisa(`${nomeA()} costruisce: ${EDIFICI[k].nome}.`); },
+  costruisci(k, x, z) { if (!Object.hasOwn(EDIFICI, k) || !Number.isFinite(x) || !Number.isFinite(z) || bloccato(k) || vieta(k, x, z) || C.ore < prezzo(k)) return; C.ore -= prezzo(k); place(k, x, z); avvisa(`${nomeA()} costruisce: ${EDIFICI[k].nome}.`); },
   addestra(k) { if (!Object.hasOwn(TRUPPE, k) || bloccato(k) || C.ore < TRUPPE[k].costo) return; arruola(k); },
   sali(n) { const s = sitoDi(n); if (s && EDIFICI[s.kind].costo[s.liv] <= C.ore && !materiale(s.kind, s.liv + 1)) sali(s); }, smonta(n) { const s = sitoDi(n); if (s) smonta(s); }, strada(n, v) { const s = sitoDi(n); if (s && ORDINI.puoStrada(s, v)) prendiStrada(s, v); },
   ordine(l, x, z) { if (Number.isFinite(x) && Number.isFinite(z)) order({ x, z }, truppe(l)); }, dota(k, l) { if (!Object.hasOwn(DOTAZIONI, k)) return; if (!AR.loro.includes(k)) AR.loro.push(k); AR.dota = k; for (const u of truppe(l)) if (u.tipo == 'fante') arma(u, k); },
@@ -40,10 +40,10 @@ function leggiTerra(g) {
   if (!g || !Array.isArray(g.c) || !Array.isArray(g.f) || ![g.o, g.p, g.h, g.w, g.n, g.v, g.a].every(Number.isFinite)) return; C.ore = g.o + DU.dato - g.p; C.hp = g.h; C.wave = g.w < 0 ? Infinity : g.w; C.n = g.n; C.v = g.v; C.alarm = g.a; if (Array.isArray(g.po)) Object.keys(PO).forEach((k, i) => { if (Number.isFinite(g.po[i])) PO[k] = g.po[i]; });
   allinea(crew, g.c.filter(r => Object.hasOwn(TRUPPE, r[1]) && r.slice(2, 7).every(Number.isFinite)), (u, r) => u.tipo == r[1], r => { const u = recruit(r[2], r[3], r[1]); u.sel = true; return u; }, (u, r) => {
     u.r = [r[2], r[3]]; if (!(u.mio > time)) { u.tx = r[4]; u.tz = r[5]; } u.hp = r[6]; if (u.arma != r[7] && u.tipo == 'fante' && Object.hasOwn(DOTAZIONI, r[7]) && !(u.mio > time)) arma(u, r[7]); }, (u, i) => { crew.splice(i, 1); licenzia(u); });
-  allinea(foes, g.f.filter(r => SPECIE[r[1]] && r.slice(2, 6).every(Number.isFinite)), (f, r) => f.kind == r[1], r => foes.length < 70 ? rise(r[1], r[2], r[3], undefined, r[4]) : null, (f, r) => { f.r = [r[2], r[3]]; f.hp = r[5]; f.vita = Math.max(f.vita || 0, f.hp); }, (f, i) => { foes.splice(i, 1); releaseSpider(f); });
+  allinea(foes, g.f.filter(r => Object.hasOwn(SPECIE, r[1]) && r.slice(2, 6).every(Number.isFinite)), (f, r) => f.kind == r[1], r => foes.length < 70 ? rise(r[1], r[2], r[3], undefined, r[4]) : null, (f, r) => { f.r = [r[2], r[3]]; f.hp = r[5]; f.vita = Math.max(f.vita || 0, f.hp); }, (f, i) => { foes.splice(i, 1); releaseSpider(f); });
   const l = g.l; if (!l || !Array.isArray(l.s)) return;
   const quali = new Set(l.s.map(r => r[0])); l.s.forEach(([id, kind, x, z, liv, v], i) => {
-    if (!EDIFICI[kind] || ![x, z, liv].every(Number.isFinite)) return; liv = clamp(Math.floor(liv), 1, MASSIMO); let s = i < 4 ? sites[i] : sites.find((s, j) => j > 3 && (s.id == id || !s.id && s.kind == kind && Math.hypot(s.x - x, s.z - z) < .5)) || place(kind, x, z, true, liv); s.id = id; if (s.liv != liv) livella(s, liv, true); if (s.via != v && (!v || Object.hasOwn(STRADE[kind] || {}, v))) { s.via = v || ''; livella(s, liv, true); if (v) { s.via = v; } }
+    if (!Object.hasOwn(EDIFICI, kind) || ![x, z, liv].every(Number.isFinite)) return; liv = clamp(Math.floor(liv), 1, MASSIMO); let s = i < 4 ? sites[i] : sites.find((s, j) => j > 3 && (s.id == id || !s.id && s.kind == kind && Math.hypot(s.x - x, s.z - z) < .5)) || place(kind, x, z, true, liv); s.id = id; if (s.liv != liv) livella(s, liv, true); if (s.via != v && (!v || Object.hasOwn(STRADE[kind] || {}, v))) { s.via = v || ''; livella(s, liv, true); if (v) { s.via = v; } }
   });
   for (let i = sites.length; i-- > 4;) { const s = sites[i]; if (quali.has(s.id)) continue; land.remove(s.g); sites.splice(i, 1); if (scelto == s) scegli(null); }
   const elenco = (l, si) => (Array.isArray(l) ? l : []).filter(si); MI.fatte.clear(); for (const k of elenco(l.m, k => MISSIONI.some(m => m.id == k))) MI.fatte.add(k); for (const k of elenco(l.u, k => Object.hasOwn(POTERI, k))) usati.add(k); if (fermo != 'incontro') resetSpedizioni(l.sp); FRAMMENTI.forEach((f, i) => f.preso = elenco(l.fr, () => true).includes(i));

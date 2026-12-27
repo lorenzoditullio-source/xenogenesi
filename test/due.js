@@ -113,4 +113,17 @@ module.exports = prova => [
   prova('in due: dalla colonia si manda energia a chi esplora', con(async o => {
     const { a, b, insieme } = o; await insieme(.5); await calma(o); await a.evaluate(() => { setView('colony'); passo = 9; C.ore = 200; }); await b.evaluate(() => { H.hp = 1; }); await insieme(1); assert.ok(await a.isVisible('#pAi')); await a.click('#pAi'); await insieme(.6); assert.equal(await b.evaluate(() => H.hp), 3); assert.ok(await a.evaluate(() => C.ore < 175)); assert.match(await a.textContent('#pAi'), /\d/);
   })),
+
+  prova('in due: chi apre il link dell’invito trova il codice già scritto', async p => {
+    await p.evaluate(() => { apriCoppia(); FILO.codice = 'LUPO'; }); const url = await p.evaluate(async () => { let u; navigator.share = async d => { u = d.url; }; await $('invitaDue').onclick(); return u; }); assert.match(url, /\?stanza=LUPO$/); await p.goto(p.url().split('?')[0] + new URL(url).search); await p.waitForFunction(() => window.__x && document.getElementById('load').hidden);
+    const r = await p.evaluate(() => { if (pagina >= 0) chiudiStoria(); if (fermo == 'ripresa') chiudiRipresa(); for (let i = 0; i < 9; i++) __x.step(1 / 60); return [fermo, $('codiceDue').value, location.search, FILO.stato]; }); assert.deepEqual(r, ['coppia', 'LUPO', '', '']);
+  }),
+
+  prova('in due: un messaggio rovinato non rompe la partita', con(async o => {
+    const { a, b, insieme } = o; await insieme(.5); const r = await tutti(o, () => {
+      const a = [1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 5, 5, 0, 1, 'raggio', 0, 0], giro = x => ascolto.messaggio({ t: 'giro', ep: DU.ep, giro: DU.giro, gu: 0, a, ...x }); const ko = [];
+      for (const x of [{ a: null }, { a: ['x'] }, { a: a.map(() => null) }, { ev: 5 }, { ev: [null, 1, { e: 'constructor' }, { e: 'toString' }, { e: 'colpo' }, { e: 'sparo', a: 'x' }, { e: 'sparo', a: 'raggio', p: [1], v: 'z' }, { e: 'ordine', k: 'constructor', a: [] }, { e: 'ordine', k: 'costruisci', a: ['toString', 1, 1] }, { e: 'ordine', k: 'addestra', a: [null] }, { e: 'preda', k: 'zzz' }, { e: 'sputo' }, { e: 'rete' }, { e: 'spento', i: 99 }, { e: 'bava', i: -1 }, { e: 'finale', k: 'x' }, { e: 'regina', n: 'a' }, { e: 'mondo', m: 7 }, { e: 'lento' }] }, { k: [null, ['a'], [1, null]] }, { b: { h: [1, 2] } }, { b: 7 }, { g: { m: 1, l: 1 } }, { g: { m: 1, l: [1], r: [null, [1, 'x']], s: [null], q: [1] } }, { c: { c: [null], f: [] } }, { d: 'x' }]) try { giro(x); } catch (e) { ko.push(JSON.stringify(x).slice(0, 60) + e.message); }
+      for (const m of [{}, { t: 'giro' }, { t: 'ciao', nome: { a: 1 }, ep: DU.ep }]) try { ascolto.messaggio(m); } catch (e) { ko.push(e.message); } return [ko, DU.on, Number.isFinite(H.p.x) && Number.isFinite(C.ore) && Number.isFinite(H.hp)]; });
+    assert.deepEqual(r, [[[], true, true], [[], true, true]]); await insieme(.5);
+  })),
 ];

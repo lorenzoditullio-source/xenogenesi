@@ -18,22 +18,22 @@ function seguiAltra(dt) {
 /* nome e vita sopra la testa. Se è a terra dice che cosa fare */
 function mostraAltra() {
   const e = $('socio'), si = socia.visible && !fermo && pagina < 0 && !trans; if (!si) { e.hidden = true; return; } tV2.set(AL.p.x, AL.p.y + (AL.down > 0 ? 1.1 : 2.3), AL.p.z).project(cam); const via = tV2.z > 1 || Math.abs(tV2.x) > 1.05 || Math.abs(tV2.y) > 1.05; e.hidden = via; if (via) return;
-  e.style.transform = `translate(${(tV2.x + 1) / 2 * innerWidth}px,${(1 - tV2.y) / 2 * innerHeight}px) translate(-50%,-100%)`; const giu = AL.down > 0; e.classList.toggle('giu', giu); scrivi($('nomeSocio'), giu ? DU.soccorso > 0 ? 'Resta qui' : `Raggiungi ${nomeA()} per rialzarlo` : nomeA()); $('vitaSocio').style.width = `${giu ? DU.soccorso / AIUTO.tempo * 100 : clamp(AL.hp / AL.max, 0, 1) * 100}%`;
+  e.style.transform = `translate(${(tV2.x + 1) / 2 * innerWidth}px,${(1 - tV2.y) / 2 * innerHeight}px) translate(-50%,-100%)`; const giu = AL.down > 0; e.classList.toggle('giu', giu); scrivi($('nomeSocio'), giu ? DU.soccorso > 0 ? 'Resta qui' : `${nomeA()} è a terra: vai a dare una mano` : nomeA()); $('vitaSocio').style.width = `${giu ? DU.soccorso / AIUTO.tempo * 100 : clamp(AL.hp / AL.max, 0, 1) * 100}%`;
 }
 
 /* ---------- cadere e rialzarsi ---------- */
-function aTerra() { say(`Sei a terra. ${nomeA()} può rialzarti restandoti accanto.`, 7); return AIUTO.terra; }
+function aTerra() { say(`Sei a terra. ${nomeA()} può aiutarti venendoti accanto.`, 7); return AIUTO.terra; }
 function aiuta(dt) {
   if (H.down > 1.7 && !inPiedi()) { DU.giu = insieme(); H.down = 1.7; }   // nessuno può arrivare: si riparte
   if (view != 'cave' || !insieme() || !(AL.down > 0) || H.down > 0 || AL.p.distanceTo(H.p) > AIUTO.vicino) { DU.soccorso = 0; return; }
   if ((DU.soccorso += dt) < AIUTO.tempo) return; DU.soccorso = 0; AL.down = 0; grida({ e: 'rialza' }); [523, 659, 880].forEach((f, k) => setTimeout(() => tone(.25, .1, f, f, 'triangle'), k * 90));
 }
-function rialzata() { if (!(H.down > 0)) return; H.down = 0; H.hp = Math.min(massimo(), AIUTO.vita); H.hurt = 2; veil = 0; tanks(); say(`${nomeA()} ti ha rialzato.`, 3); [523, 659, 880].forEach((f, k) => setTimeout(() => tone(.25, .1, f, f, 'triangle'), k * 90)); }
+function rialzata() { if (!(H.down > 0)) return; H.down = 0; H.hp = Math.min(massimo(), AIUTO.vita); H.hurt = 2; veil = 0; tanks(); say(`${nomeA()} ti ha rimesso in piedi.`, 3); [523, 659, 880].forEach((f, k) => setTimeout(() => tone(.25, .1, f, f, 'triangle'), k * 90)); }
 
 /* ---------- i suoi colpi: si vedono, ma il danno arriva per messaggio ---------- */
 const colpiA = Array.from({ length: 14 }, () => { const o = add(cave, boltG, M.bolt); o.castShadow = o.visible = false; return { o, v: V(0, 0, 0), t: 0, peso: 0 }; });
 function sparoAltra({ a, c, p, v }) {
-  const w = ARMI[a]; if (view != 'cave' || !w || !numeri3(p) || !numeri3(v)) return; socia.A.hold = 1.3; socia.A.rec = 1;
+  const w = Object.hasOwn(ARMI, a) && ARMI[a]; if (view != 'cave' || !w || !numeri3(p) || !numeri3(v)) return; socia.A.hold = 1.3; socia.A.rec = 1;
   for (let i = 0; i < Math.min(w.colpi, 5); i++) {
     const b = colpiA.find(q => !q.o.visible); if (!b) break; b.o.geometry = w.peso ? granG : boltG; b.o.material = c ? M.hot : tinte[a]; b.o.scale.set(1, 1, w.colpi > 1 ? .5 : 1); b.o.position.set(...p); b.v.set(...v).multiplyScalar(w.vel); if (i) { b.v.x += (Math.random() - .5) * w.largo * w.vel * 2; b.v.y += (Math.random() - .5) * w.largo * w.vel; b.v.z += (Math.random() - .5) * w.largo * w.vel * 2; }
     b.t = w.vita; b.peso = w.peso || 0; b.o.lookAt(tV2.copy(b.o.position).add(b.v)); b.o.visible = true;
@@ -77,7 +77,7 @@ const STATI = new Set(['terra', 'agguato', 'soffitto', 'caduta', 'caccia', 'balz
 function leggiGrotta(g) {
   if (!g || g.m != mondo || !Array.isArray(g.l) || !Array.isArray(g.r)) return; const vivi = new Set(g.l);
   for (const r of g.r) {
-    if (!Array.isArray(r) || r.length < 19 || !SPECIE[r[1]] || r[1] == 'matriarca' || !STATI.has(r[9]) || ![0, 2, 3, 4, 5, 6, 7, 8, 11, 12, 14, 15].every(i => Number.isFinite(r[i]))) continue; const [id, kind, x, y, z, yaw, roll, vx, vz, st, a, at, hp, aria, hx, hz, madre, scorta, sciolto] = r;
+    if (!Array.isArray(r) || r.length < 19 || !Object.hasOwn(SPECIE, r[1]) || r[1] == 'matriarca' || !STATI.has(r[9]) || ![0, 2, 3, 4, 5, 6, 7, 8, 11, 12, 14, 15].every(i => Number.isFinite(r[i]))) continue; const [id, kind, x, y, z, yaw, roll, vx, vz, st, a, at, hp, aria, hx, hz, madre, scorta, sciolto] = r;
     let b = bugs.find(q => q.id == id); if (!b) { if (bugs.length > 60) continue; b = hatch(kind, x, y, z, yaw, st); Object.assign(b, { id, roll, filo: 0 }); if (st == 'agguato') b.m.visible = false; if (b.s.corazza) { PN.capo = b; b.salto = 3; b.onda = Math.ceil(hp / b.s.vita * 3); } replant(b); }
     if (b.st != st && st == 'caccia' && b.st == 'terra' && b.s.avviso && !met.has(kind)) { met.add(kind); say(b.s.avviso, 6); }
     Object.assign(b, { st, air: !!aria, hp, hx, hz, scorta: !!scorta, sciolto, mother: madre == -1 ? queen : madre ? bugs.find(q => q.id == madre) || b.mother : undefined, rage: st == 'terra' ? 0 : 1 }); b.r = { x, y, z, yaw, roll, vx, vz };
@@ -106,7 +106,7 @@ const FATTI = {
   colpo({ n, x, z, i }) { if (view != 'cave' || !Number.isFinite(n)) return; if (i) { const b = bugs.find(q => q.id == i); if (b && Math.hypot(b.x - H.p.x, b.z - H.p.z) > b.S * 2.4 + 3) { DU.colto = false; return; } } DU.colto = hurt(n, Number.isFinite(x) ? x : undefined, Number.isFinite(z) ? z : undefined); },   // se qui si è già lontani, il colpo è andato a vuoto
   gelo({ n }) { if (DU.colto && view == 'cave' && mondo > 1 && Number.isFinite(n)) gela(n); },
   morto({ i }) { const b = bugs.find(q => q.id == i); if (b && view == 'cave') soccombe(b); },
-  preda({ k }) { if (SPECIE[k]) { stats.kills++; premiale({ s: SPECIE[k] }, 2); } },
+  preda({ k }) { if (Object.hasOwn(SPECIE, k)) { stats.kills++; premiale({ s: SPECIE[k] }, 2); } },
   lento({ i, k, s }) { const b = bugs.find(q => q.id == i); if (b && k > 0 && k < 1 && s > 0) rallenta(b, k, Math.min(s, 9)); },
   regina({ n, p, x, z }) { if (DU.guida && n > 0 && Object.hasOwn(PASSA, p)) woundQueen(Math.min(n, 999), p, x, z); },
   fase() { if (queen && view == 'cave' && queen.phase < 3) nuovaFase(queen); },
@@ -116,7 +116,7 @@ const FATTI = {
   rete({ p, v, l }) { const r = reti.find(q => !q.o.visible); if (view != 'cave' || !r || !numeri3(p) || !numeri3(v)) return; r.o.position.set(...p); r.v.set(...v); r.t = 2.2; r.lento = l; r.o.visible = true; },
   spento({ i }) { const f = FUOCHI[i]; if (!f) return; PN.fuochi[i] = false; f.pausa = COLPI.spento; if (view == 'cave') say('Il ghiaccio si è sciolto: spara adesso!', 4); },
   fuoco({ i }) { if (FUOCHI[i] && !PN.fuochi[i]) accendi(i, true); }, faro({ i }) { if (FARI[i] && !(PN.fari[i] >= 1)) { PN.fari[i] = 1; faro(i); } },
-  mondo({ m }) { if (m == mondo || m != 1 && m != 2 || m == 2 && !Q.won && !DU.on) return; if (H.down > 0) { H.down = 0; H.hp = Math.max(1, H.hp); } attraversa(true); if (view == 'cave') say(`${nomeA()} ha attraversato il portale e siete passati insieme.`, 5); },
+  mondo({ m }) { if (m == mondo || m != 1 && m != 2 || m == 2 && !Q.won && !DU.on) return; if (H.down > 0) { H.down = 0; H.hp = Math.max(1, H.hp); } attraversa(true); if (view == 'cave') say(`${nomeA()} ha attraversato il portale: ci siete tutti e due.`, 5); },
   finale({ k }) { if (Object.hasOwn(FINI, k) && PN.finita != k) { PN.vinto = true; decidi(k, true); } },
   punti({ n }) { if (n > 0 && n < 500) guadagna(n, true); }, energia() { if (H.down > 0) return rialzata(); heal(2); say(`Dalla colonia ${nomeA()} ti manda energia.`, 4); tone(.5, .12, 520, 1040, 'sine'); burst(cave, H.p, { n: 16, c: COL.ice, k: 3, sp: 2, up: 5, size: .06, life: .8 }); },
 };
