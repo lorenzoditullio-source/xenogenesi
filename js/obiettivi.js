@@ -22,7 +22,7 @@ const TAPPE = [
 const TAPPE2 = [
   { testo: 'Il freddo ti consuma: raggiungi il primo braciere', fatto: () => PN.fuochi[0], meta: () => suiFuochi[0] },
   { testo: 'Attraversa il crepaccio saltando sui pilastri', fatto: () => H.p.z < -60 || PN.fuochi[2], meta: () => suiFuochi[2] },
-  { testo: () => inCarica() ? 'Resta nel cerchio finché il faro non si accende' : `Accendi i tre fari: il muro cadrà (${fariAccesi()} su 3)`, fatto: () => PN.aperto, meta: () => piuVicino(suiFari, spento) },
+  { testo: () => inCarica() ? 'Resta nel cerchio finché il faro non si accende' : `Accendi i tre fari e il muro cadrà (${fariAccesi()} su 3)`, fatto: () => PN.aperto, meta: () => piuVicino(suiFari, spento) },
   { testo: 'Oltre il muro di ghiaccio, raggiungi la cittadella', fatto: () => !!PN.capo || PN.vinto, meta: () => cittadella },
   { testo: 'Attira il Guardiano vicino a un braciere acceso, poi colpiscilo', fatto: () => PN.vinto, meta: () => PN.capo && !(PN.capo.sciolto > 0) ? piuVicino(suiFuochi, esca) : null, dice: 'Attiralo qui' },
   { testo: 'Raggiungi Varga, accanto al Cuore', fatto: () => PN.finita, meta: () => suVarga },

@@ -45,7 +45,7 @@ module.exports = prova => [
       }
       return l;
     });
-    const resta = 'Resta nel cerchio finché il faro non si accende', perche = 'Il muro cade quando i tre fari sono accesi. ', a = (n, ...sigilli) => ({ mentre: n ? resta : '', striscia: [false, `Accendi i tre fari: il muro cadrà (${n} su 3)`], detto: `${perche}${['Mancano tutti e tre', 'Ne mancano due', 'Ne manca uno'][n]}: segui la freccia.`, zitto: true, sigilli });
+    const resta = 'Resta nel cerchio finché il faro non si accende', perche = 'Il muro cade quando i tre fari sono accesi. ', a = (n, ...sigilli) => ({ mentre: n ? resta : '', striscia: [false, `Accendi i tre fari e il muro cadrà (${n} su 3)`], detto: `${perche}${['Mancano tutti e tre', 'Ne mancano due', 'Ne manca uno'][n]}: segui la freccia.`, zitto: true, sigilli });
     assert.deepEqual(r, [a(0, false, false, false), a(1, true, false, false), a(2, true, true, false), { mentre: resta, striscia: [false, 'Oltre il muro di ghiaccio, raggiungi la cittadella'], detto: '', zitto: true, sigilli: [true, true, true] }]);
   }),
 
