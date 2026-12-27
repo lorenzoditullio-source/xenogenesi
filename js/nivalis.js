@@ -8,7 +8,7 @@ const PN = { freddo: 0, fuochi: [], fari: [], onda: false, muro: 1, aperto: fals
 const FUOCHI = [[4, -15], [-5, -35], [5, -62], [-3, -86], [4, -117], [-11, -143], [11, -150], [-4, -161]].map(([x, z], i) => ({ x, z, arena: i > 4, pausa: 0 }));
 const FARI = [[-9, -76], [9, -96], [-9, -110]].map(([x, z]) => ({ x, z }));
 const AGGUATI = [['brinato', 'brinato'], ['brinato', 'tessitrice', 'brinato'], ['brinato', 'tessitrice', 'brinato', 'brinato']];
-const ABITANTI = [['brinato', -4, -25], ['brinato', 5, -31], ['tessitrice', -5, -70], ['brinato', 4, -76], ['tessitrice', 6, -90], ['brinato', -5, -101], ['brinato', 4, -106]];
+const ABITANTI = [['brinato', -6, -14], ['brinato', -4, -25], ['brinato', 5, -31], ['tessitrice', -5, -70], ['brinato', 4, -76], ['tessitrice', 6, -90], ['brinato', -5, -101], ['brinato', 4, -106]];
 const GELO = { tempo: 45, caldo: 7, scalda: .45, ogni: 3, danno: .5 };                       // secondi per congelarsi, raggio del calore, recupero al secondo, ogni quanto fa male e quanto
 const VARGA = { x: 3.2, z: -168.5 }, SETTORI = [[-38.5, 5], [-121, -60], [-168, -128]];
 const NIV = {

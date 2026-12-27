@@ -258,6 +258,7 @@ Per farlo comparire:
 | `js/queen.js` | lo scontro con la Matriarca: mosse, fasi, segni a terra, morte. I numeri da regolare sono in cima |
 | `js/nivalis.js` | il secondo pianeta: canyon, freddo, bracieri, fari, Guardiano, finali |
 | `js/avventura.js` | messaggi di Varga, diario |
+| `js/ritmo.js` | passo lungo dove non c'è pericolo, agguati a chi cammina in pace, cerchio di ritorno dalle grandi caverne |
 | `js/schivata.js` | lo scatto che evita i colpi, i ragni che restano scoperti, l'avviso di chi attacca da dietro |
 | `js/strade.js` | le due strade di armi e difese, l'ambra, fuochi, scosse e rallentamenti |
 | `js/obiettivi.js` | i materiali che legano caverne e colonia, le tappe della storia, la striscia che dice che cosa fare, la freccia nella scena |

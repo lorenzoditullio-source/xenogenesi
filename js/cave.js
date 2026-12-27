@@ -128,7 +128,7 @@ function respawn() {
   if (mondo > 1) return NIV.rinasci();
   const porta = H.open >= 1 && H.p.z < -36, z = porta ? DOOR + 5.5 : 0; stats.falls++;   // bruciata la membrana si riparte da lì
   H.hp = massimo(); H.tiro = false; H.down = 0; H.hurt = 1; H.p.set(0, porta ? floorH(0, z) : 0, z); H.v.set(0, 0, 0); H.ground = true; H.yaw = 0; hero.A.y = null; hero.A.q.fresh = true;
-  for (let i = bugs.length; i--;) { const b = bugs[i]; if (b.mother) { releaseSpider(b); bugs.splice(i, 1); continue; } if (b.st == 'agguato') continue; if (porta && !b.q && b.hz < -50) b.hz = -48; Object.assign(b, { x: b.hx, z: b.hz, st: 'terra', air: false, roll: 0, vx: 0, vy: 0, vz: 0, act: '', rage: 0, look: null, surf: walkS }); b.y = floorH(b.x, b.z); if (b.s.figli) b.brood = b.s.figli.dopo; replant(b); }
+  for (let i = bugs.length; i--;) { const b = bugs[i]; if (b.mother || b.scorta) { releaseSpider(b); bugs.splice(i, 1); continue; } if (b.st == 'agguato') continue; if (porta && !b.q && b.hz < -50) b.hz = -48; Object.assign(b, { x: b.hx, z: b.hz, st: 'terra', air: false, roll: 0, vx: 0, vy: 0, vz: 0, act: '', rage: 0, look: null, surf: walkS }); b.y = floorH(b.x, b.z); if (b.s.figli) b.brood = b.s.figli.dopo; replant(b); }
   restQueen(); say(!porta ? 'Armatura esaurita. Riparti dal pozzo.' : queen?.phase > 1 && !Q.won ? 'Armatura esaurita. La Matriarca resta ferita: riparti dalla membrana.' : 'Armatura esaurita. Riparti dalla membrana.'); tanks();
 }
 
@@ -136,13 +136,13 @@ const wish = V(0, 0, 0), keys = {}, stick = { x: 0, y: 0 }; let firing = false;
 function stepHero(dt, t) {
   wish.set((keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + stick.x, 0, (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + stick.y);
   if (wish.length() > 1) wish.normalize(); wish.applyAxisAngle(UPV, H.yaw); if (H.down > 0) { wish.set(0, 0, 0); if ((H.down -= dt) <= 0) respawn(); }
-  const k = damp(H.ground ? wish.lengthSq() > .01 ? 12 : 15 : 4.5, dt); H.lento = Math.max(0, H.lento - dt); const passo = (mondo == 1 && H.p.y < LAGO ? RUN * .62 : RUN) * (H.lento > 0 ? .42 : 1); H.v.x += (wish.x * passo - H.v.x) * k; H.v.z += (wish.z * passo - H.v.z) * k;
+  const k = damp(H.ground ? wish.lengthSq() > .01 ? 12 : 15 : 4.5, dt); H.lento = Math.max(0, H.lento - dt); const passo = (mondo == 1 && H.p.y < LAGO ? RUN * .62 : H.ground ? RUN * andatura() : RUN) * (H.lento > 0 ? .42 : 1); H.v.x += (wish.x * passo - H.v.x) * k; H.v.z += (wish.z * passo - H.v.z) * k;
 
   stepSchivata(dt);
 
   /* salto: più alto se tieni premuto; vale anche un attimo prima di toccare terra o dopo aver lasciato il bordo */
   H.buf -= dt; H.air = H.ground ? 0 : H.air + dt;
-  if (H.buf > 0 && H.air < .1 && !H.down) { if (SC.t > 0) { SC.t = 0; H.v.x = SC.x * RUN; H.v.z = SC.z * RUN; } H.v.y = LEAP; H.ground = false; H.air = .2; H.buf = 0; noise(.18, .16, 300, 900, 1.5); puffAt(cave, H.p.x, H.p.y + .1, H.p.z, { c: cave.dustC, size: .7, grow: 2.4, life: .45, o: .25, vy: .1 }); }
+  if (H.buf > 0 && H.air < .1 && !H.down) { if (SC.t > 0) { SC.t = 0; H.v.x = SC.x * RUN; H.v.z = SC.z * RUN; } const vv = Math.hypot(H.v.x, H.v.z); if (vv > RUN) { H.v.x *= RUN / vv; H.v.z *= RUN / vv; } H.v.y = LEAP; H.ground = false; H.air = .2; H.buf = 0; noise(.18, .16, 300, 900, 1.5); puffAt(cave, H.p.x, H.p.y + .1, H.p.z, { c: cave.dustC, size: .7, grow: 2.4, life: .45, o: .25, vy: .1 }); }
   else if (H.buf > 0 && H.stivali && !H.doppio && !H.ground && !H.tiro && !H.down) { H.v.y = 7.2; H.doppio = true; H.buf = 0; noise(.22, .18, 500, 1500, 2); burst(cave, H.p, { n: 12, c: COL.ice, k: 3, sp: 3, up: 0, size: .05, life: .4 }); puffAt(cave, H.p.x, H.p.y, H.p.z, { c: COL.ice, size: .9, grow: 2.2, life: .3, o: .5, vy: -1, add: true }); }
   if (H.ground || H.tiro) H.doppio = false; if (H.spore && (H.quiete += dt) > 8 && H.hp < massimo() && !H.down) { H.quiete = 4; heal(.5); tone(.3, .05, 700, 900, 'sine'); }
   const da = stanza(H.p.x, H.p.z); let gy;
@@ -158,7 +158,7 @@ function stepHero(dt, t) {
   for (const q of mondo > 1 ? NIV.plats : plats) { const dx = H.p.x - q.x, dz = H.p.z - q.z, d = Math.hypot(dx, dz); if (d < q.r && H.p.y <= q.top - .45) { H.p.x = q.x + dx / (d || 1) * q.r; H.p.z = q.z + dz / (d || 1) * q.r; } }
   gy = standH(H.p.x, H.p.z, H.p.y); H.ground = H.v.y <= 0 && (H.p.y <= gy || was && H.p.y - gy < .4); if (H.ground) { H.p.y = gy; pose.vy = H.v.y; H.v.y = 0; }
   }
-  H.q = stanza(H.p.x, H.p.z); stepStanze(dt, t);
+  H.q = stanza(H.p.x, H.p.z); stepStanze(dt, t); stepRitmo(dt, t);
 
   /* acido: lago e pozze */
   if (mondo == 1 && H.p.y < -1.3 && !H.tuta) { burst(cave, H.p, { n: 30, c: COL.acid, k: 1.2, sp: 4, up: 7, size: .1, life: .8 }); H.hurt = 0; H.p.set(0, .3, H.p.z < -34 ? -37 : -18.5); H.v.set(0, 0, 0); hero.A.y = null; hero.A.q.fresh = true; hurt(1); say('L’acido corrode. Salta da una colonna all’altra.'); }
@@ -255,7 +255,7 @@ fillLair();
 function resetCave() {
   cambiaMondo(1); resetNivalis();
   bugs.forEach(releaseSpider); bugs.length = 0; met.clear(); fillLair(); for (const o of bolts) o.o.visible = false; for (const o of orbs) o.g.visible = false; for (const q of cave.pools) { q.m.visible = false; q.now = 0; }
-  resetSchivata(); resetArsenale(); resetAvventura(); resetQueen(); Object.assign(H, { hp: TANKS, ground: true, yaw: 0, pitch: -.08, hurt: 0, cd: 0, relic: false, open: 0, dark: 0, air: 0, buf: 0, held: false, down: 0, burn: 0, rampino: false, tuta: false, caldo: false, corrente: false, strappata: false, celle: 0, stivali: false, spore: false, doppio: false, quiete: 0, q: null, gancio: null, tiro: false, lento: 0 }); resetStanze(); resetCasse(); H.p.set(0, 0, 0); H.v.set(0, 0, 0); H.seen.clear(); hero.A.y = null; hero.A.q.fresh = true;
+  resetSchivata(); resetRitmo(); resetArsenale(); resetAvventura(); resetQueen(); Object.assign(H, { hp: TANKS, ground: true, yaw: 0, pitch: -.08, hurt: 0, cd: 0, relic: false, open: 0, dark: 0, air: 0, buf: 0, held: false, down: 0, burn: 0, rampino: false, tuta: false, caldo: false, corrente: false, strappata: false, celle: 0, stivali: false, spore: false, doppio: false, quiete: 0, q: null, gancio: null, tiro: false, lento: 0 }); resetStanze(); resetCasse(); H.p.set(0, 0, 0); H.v.set(0, 0, 0); H.seen.clear(); hero.A.y = null; hero.A.q.fresh = true;
   gate = 0; membrane.visible = true; membrane.scale.set(1, .35, 1); relic.visible = true; shake = 0; lightHall(false); cave.fog.density = .036; for (const k in stats) stats[k] = 0;
 }
 function hang(b) { b.st = 'soffitto'; b.roll = Math.PI; b.surf = roofH; b.y = roofH(b.x, b.z) - 2 * b.h; replant(b); }
