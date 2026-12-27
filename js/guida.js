@@ -27,7 +27,7 @@ const LEZIONI = [
   { figura: 'salta', indica: 'jump', qui: () => GU.lago && prossimaColonna(), testo: () => GU.lago ? coarse ? 'L’acido brucia. Tocca Salta e passa da una colonna all’altra.' : 'L’acido brucia. Con la barra spazio salti da una colonna all’altra.' : coarse ? 'Tocca Salta per saltare.' : 'Con la barra spazio salti.',
     fatto: () => GU.lago ? H.relic || H.p.z < RIVA : GU.salti > 0 },
   { figura: () => altare() ? 'salta' : 'mappa', indica: () => altare() ? 'jump' : 'map', qui: () => altare() && doveP.copy(relic.position).setY(relic.position.y + .7), testo: () => altare() ? 'Salta sull’altare e prendi la reliquia.' : 'Segui il punto azzurro sulla mappa: è la reliquia.', fatto: () => H.relic, serve: () => mondo == 1 },
-  { figura: 'sali', indica: 'swap', testo: () => coarse ? 'Una nuova epoca ti aspetta: sali alla colonia.' : 'Una nuova epoca ti aspetta: premi V e sali alla colonia.', fatto: () => false, serve: () => mondo == 1 && H.relic && C.era < 2 && !H.open && !STANZE.some(q => q.membrana && q.aperta) },
+  { figura: 'sali', indica: 'swap', testo: () => coarse ? 'La reliquia è spenta: sali alla colonia per accenderla.' : 'La reliquia è spenta: premi V e sali alla colonia per accenderla.', fatto: () => false, serve: () => mondo == 1 && H.relic && C.era < 2 && !H.open && !STANZE.some(q => q.membrana && q.aperta) },
 ];
 const impara = () => GU.passo < LEZIONI.length, insegna = () => impara() && view == 'cave' && !(H.q && GU.passo > 2);   // le ultime lezioni parlano della grotta: nelle caverne laterali aspettano fuori
 const cautela = () => impara() && !H.relic ? .5 : 1, ultimaCella = () => impara() && !H.relic ? Math.min(1, H.hp) : 0;   // chi sta imparando viene notato da più vicino e, prima della reliquia, non soccombe
@@ -69,19 +69,10 @@ const FIGURE = {   // 48 punti di lato. va: la parte che si muove   k: corallo, 
 const INDICATI = ['stick', 'fire', 'jump', 'map', 'swap']; let figura = '';
 function mostraGuida() {
   const si = insegna(), l = LEZIONI[GU.passo], vede = si && $('msg').hidden && $('alarm').hidden, f = !vede ? figura : GU.fatta > 0 ? 'fatto' : oppure(l.figura), mappa = !si || GU.passo > 3 || H.relic, su = si && !(GU.fatta > 0) && oppure(l.indica);
-  document.body.classList.toggle('impara', si); document.body.classList.toggle('senzamappa', !mappa); for (const i of INDICATI) $(i).classList.toggle('indica', i == su);
+  document.body.classList.toggle('impara', si); document.body.classList.toggle('senzamappa', !mappa); for (const i of INDICATI) $(i).classList.toggle('indica', i == su || i == 'swap' && !si && ORA.chiama);
   $('lezione').hidden = !vede; $('mano').hidden = !vede || !coarse || GU.passo > 0 || GU.fatta > 0 || ptr.size > 0; if (!vede) return;
   if (f != figura) { figura = f; $('figura').innerHTML = `<svg viewBox="0 0 48 48">${FIGURE[f]}</svg>`; } $('lezione').classList.toggle('fatta', f == 'fatto'); $('lezione').classList.toggle('stretta', mappa);
   scrivi($('quale'), `${GU.passo + 1} di ${LEZIONI.length}.`); scrivi($('cosaFare'), GU.dice || l.testo());
 }
-/* la freccia sopra il ragno o la colonna. Se sono fuori dallo schermo sta sul bordo e dice da che parte girarsi */
-const doveS = V(0, 0, 0);
-function segnala() {
-  const e = $('segno'), q = insegna() && !(GU.fatta > 0) && !H.down && LEZIONI[GU.passo].qui?.(); if (e.hidden == !!q) e.hidden = !q; if (!q) return;
-  const W = innerWidth, A = innerHeight, davanti = doveS.copy(q).applyMatrix4(cam.matrixWorldInverse).z < -.1, destra = doveS.x > 0; doveS.copy(q).project(cam); let x = (doveS.x + 1) / 2 * W, y = (1 - doveS.y) / 2 * A;
-  const lato = !davanti || x < 30 || x > W - 30; if (lato) { x = destra ? W - 76 : 76; y = A * .5 + 20; } const sopra = !lato && y < 40; if (!lato) y = sopra ? 110 : clamp(y, 70, A - 40);
-  e.classList.toggle('lato', lato); e.classList.toggle('destra', lato && destra); e.classList.toggle('sopra', sopra); e.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
-}
-
 $('basta').onclick = chiudiGuida; addEventListener('keydown', e => { if (e.code == 'KeyG' && !e.repeat && !e.ctrlKey && !e.metaKey && !fermo && insegna()) chiudiGuida(); });
 $('ripeti').onclick = () => { continua(); if (view == 'colony') passo = 0; else { resetGuida(); $('msg').hidden = true; sayT = 0; } hud(); };   // chi la chiede la vede subito: il messaggio che c'era si toglie

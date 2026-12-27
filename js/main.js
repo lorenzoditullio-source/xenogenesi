@@ -49,7 +49,7 @@ function frame(now) {
 }
 function start(s = {}) {
   const vecchia = !s.view && leggi(); if (vecchia) try { proponi(vecchia); $('load').hidden = true; requestAnimationFrame(frame); return; } catch { cancella(); fermo = ''; $('ripresa').hidden = true; document.body.classList.remove('racconto'); newGame(); foes.forEach(releaseSpider); foes.length = 0; }
-  if (s.relic) { H.relic = true; relic.visible = false; } if (s.way) { C.era = 2; C.way = s.way; place(s.way, 2, -13, false); } if (s.open) H.open = 1; if (s.won) Q.won = true;
+  if (s.relic) { H.relic = true; relic.visible = false; } if (s.way) { H.caldo = true; C.era = 2; C.way = s.way; place(s.way, 2, -13, false); } if (s.open) H.open = 1; if (s.won) Q.won = true;
   wave(FIRST, 21, -15); resetTempesta(); tanks(); evo(); setView(s.view || 'cave'); if (!s.view) apriStoria(); $('load').hidden = true; requestAnimationFrame(frame);
 }
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ view: pagina < 0 ? view : '', relic: H.relic, way: C.way, open: H.open >= 1, won: Q.won })); hot?.ready ? hot.ready(start) : start(hot?.data ?? {});

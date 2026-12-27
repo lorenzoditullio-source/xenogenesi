@@ -1,18 +1,4 @@
-// L'avventura: obiettivi, messaggi della comandante Varga sparsi nelle caverne, diario
-
-/* la prossima tappa: quella dopo l'ultima compiuta, così chi salta un pezzo non torna indietro */
-const TAPPE = [
-  ['Attraversa il lago di acido saltando sulle colonne', () => H.relic || H.p.z < -36],
-  ['Raggiungi la luce in fondo alla grotta', () => H.relic],
-  ['Brucia la membrana sulla parete sinistra ed esplora la cripta', () => H.rampino],
-  ['Raggiungi con il rampino la galleria in alto a destra', () => H.tuta],
-  ['Con la tuta scendi nel lago e cerca il passaggio a sinistra', () => H.celle > 0],
-  ['Brucia la grande membrana in fondo alla grotta', () => H.open > 0],
-  ['Batti la Matriarca: colpisci l’occhio quando si apre', () => Q.won],
-  ['Ascolta il segnale in fondo alla sala della Matriarca', () => AV.note.has(6)],
-  ['Attraversa il portale e segui Varga', () => false],
-];
-const tappa = () => { let n = 0; const l = mondo > 1 ? TAPPE2 : TAPPE; l.forEach(([, f], i) => { if (f()) n = i + 1; }); return l[n]?.[0] || ''; };
+// L'avventura: i messaggi della comandante Varga sparsi nelle caverne e il diario
 
 /* x, z nella grotta, oppure stanza con u (metri dall'imbocco) e d (di lato). se: compare solo quando è vero */
 const MESSAGGI = [
@@ -29,14 +15,6 @@ const MESSAGGI = [
   { mondo: 2, x: 6, z: -143, titolo: 'Giorno 15', testo: 'Il Guardiano protegge il Cuore, la macchina che trasforma. Il suo ghiaccio cede solo quando atterra vicino a un braciere acceso.' },
   { stanza: 3, u: 31, d: 3, titolo: 'Renzi, giorno 2', testo: 'Questi funghi sono piantati in file. Era un campo. I Primi coltivavano, mangiavano, avevano paura come noi.' },
   { stanza: 4, u: 28, d: -3, titolo: 'Renzi, giorno 3', testo: 'Ogni tomba è vuota e porta lo stesso segno: una figura in piedi, poi una con otto zampe. Non li hanno sepolti. Sono usciti.' },
-];
-const TAPPE2 = [
-  ['Il freddo ti consuma: raggiungi il primo braciere', () => PN.fuochi[0]],
-  ['Attraversa il crepaccio saltando sui pilastri', () => H.p.z < -60 || PN.fuochi[2]],
-  ['Accendi i tre fari dei Primi', () => PN.aperto],
-  ['Oltre il muro di ghiaccio, raggiungi la cittadella', () => !!PN.capo || PN.vinto],
-  ['Attira il Guardiano vicino a un braciere acceso, poi colpiscilo', () => PN.vinto],
-  ['Raggiungi Varga, accanto al Cuore', () => PN.finita],
 ];
 const AV = { note: new Set() }, PREMIO_NOTA = 6;
 for (const m of MESSAGGI) {
@@ -63,6 +41,3 @@ function scriviDiario() {
   $('diario').innerHTML = AV.note.size ? MESSAGGI.map((m, i) => AV.note.has(i) ? `<li><b>${m.titolo}</b>${m.testo}</li>` : '').join('') : '<li>Nessun messaggio, per ora. Cerca nelle caverne i registratori che brillano di azzurro.</li>';
 }
 $('apriDiario').onclick = () => { const d = $('diario'); d.hidden = !d.hidden; $('apriDiario').setAttribute('aria-expanded', !d.hidden); };
-function mostraMeta() {   // l'obiettivo sta dove compaiono i messaggi e lascia loro il posto
-  const c = view == 'colony', q = c && missione(), t = tappa(), s = q ? `${q.testo} (${premioDi(q)})` : t; $('obiettivo').textContent = (q ? `Missione della colonia: ${q.testo}. ` : '') + (t ? `Obiettivo: ${t}.` : ''); $('meta').hidden = !s || insegna() || !$('msg').hidden || !$('alarm').hidden || !$('boss').hidden || c && (!!C.plan || !!scelto && innerHeight < 480 || passo < PASSI.length); if ($('meta').textContent != s) $('meta').textContent = s;
-}

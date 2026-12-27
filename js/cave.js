@@ -95,7 +95,7 @@ makeFx(cave); makePools(cave, (x, z) => floorH(x, z));
 
 /* ---------- l'esploratrice ---------- */
 const LAGO = -1.1, RUN = 6.5, LEAP = 8.6, TANKS = 6;
-const H = { p: V(0, 0, 0), v: V(0, 0, 0), yaw: 0, pitch: -.08, hp: TANKS, ground: true, hurt: 0, cd: 0, relic: false, open: 0, seen: new Set(), dark: 0, air: 0, buf: 0, held: false, down: 0, burn: 0, rampino: false, tuta: false, celle: 0, stivali: false, spore: false, doppio: false, quiete: 0, q: null, gancio: null, tiro: false, lento: 0 };   // stivali: secondo salto, doppio: già usato; spore: l'energia torna da sola dopo un po' di quiete; lento: secondi che restano nella ragnatela
+const H = { p: V(0, 0, 0), v: V(0, 0, 0), yaw: 0, pitch: -.08, hp: TANKS, ground: true, hurt: 0, cd: 0, relic: false, open: 0, seen: new Set(), dark: 0, air: 0, buf: 0, held: false, down: 0, burn: 0, rampino: false, tuta: false, caldo: false, corrente: false, strappata: false, celle: 0, stivali: false, spore: false, doppio: false, quiete: 0, q: null, gancio: null, tiro: false, lento: 0 };   // caldo: la reliquia è accesa e il raggio brucia le membrane; corrente: gli anelli del rampino sono accesi; strappata: la tuta c'è ma va ricucita; stivali: secondo salto, doppio: già usato; spore: l'energia torna da sola dopo un po' di quiete; lento: secondi che restano nella ragnatela
 const massimo = () => TANKS + H.celle + AR.liv.armatura;   // celle di energia, comprese quelle trovate
 const hero = makeHero(); cave.add(hero); monta(hero);
 const stats = { t: 0, waves: 0, kills: 0, lost: 0, falls: 0 };   // per il riepilogo finale
@@ -191,7 +191,7 @@ const tinte = Object.fromEntries(Object.entries(ARMI).map(([k, a]) => [k, k == '
 const bA = V(0, 0, 0), bB = V(0, 0, 0), bC = V(0, 0, 0), bD = V(0, 0, 0);
 const mid = (b, out) => out.set(b.x, b.y + b.h, b.z), girth = b => b.S * .92 + .2;
 function shoot() {
-  if (H.cd > 0 || H.down > 0) return; if (!bolts.some(q => !q.o.visible)) return; const w = ARMI[AR.arma]; H.cd = w.ogni * ritmo(); const hot = H.relic, c = hot ? COL.coral : w.tinta;
+  if (H.cd > 0 || H.down > 0) return; if (!bolts.some(q => !q.o.visible)) return; const w = ARMI[AR.arma]; H.cd = w.ogni * ritmo(); const hot = H.caldo, c = hot ? COL.coral : w.tinta;
   if (w.peso) { tone(.2, .22, 260, 70, 'square'); noise(.16, .4, 700, 160); } else if (w.passa) { tone(.4, .2, hot ? 900 : 1900, 120, 'sawtooth'); noise(.3, .4, 5200, 500); } else if (w.colpi > 1) { noise(.26, .7, 1500, 160); tone(.14, .2, 300, 60, 'square'); } else { tone(.16, .2, hot ? 520 : 1300, 90, 'square'); noise(.12, .35, 2400, 300); } const near = hero.A.aim > .8; hero.A.hold = 1.3; hero.A.rec = 1;
   /* mira: il punto sotto il mirino, con un piccolo aiuto se un ragno è vicino alla linea di tiro */
   cam.getWorldDirection(bD); bA.copy(cam.position).addScaledVector(bD, 30); let best = coarse ? .17 : .04;
@@ -213,17 +213,17 @@ function scoppia(p, w, n, c) {
 }
 function stepBolts(dt) {
   for (const b of bolts) if (b.o.visible) {
-    const p = b.o.position; bA.copy(p); b.t -= dt; const w = b.a, n = w.danno * forza('potenza') * (H.relic ? 2 : 1); if (w.peso) { b.v.y -= w.peso * dt; b.o.rotation.x += dt * 9; } p.addScaledVector(b.v, dt); const qs = stanza(p.x, p.z); let hit = p.y < standH(p.x, p.z, p.y + .5) || !(qs?.aria(p.x, p.y, p.z) || p.y < roof(p.x, p.z) && Math.abs(p.x) < cR(p.z)), col = H.relic ? COL.coral : w.tinta;
+    const p = b.o.position; bA.copy(p); b.t -= dt; const w = b.a, n = w.danno * forza('potenza') * (H.caldo ? 2 : 1); if (w.peso) { b.v.y -= w.peso * dt; b.o.rotation.x += dt * 9; } p.addScaledVector(b.v, dt); const qs = stanza(p.x, p.z); let hit = p.y < standH(p.x, p.z, p.y + .5) || !(qs?.aria(p.x, p.y, p.z) || p.y < roof(p.x, p.z) && Math.abs(p.x) < cR(p.z)), col = H.caldo ? COL.coral : w.tinta;
     bD.subVectors(p, bA); const l2 = bD.lengthSq() || 1;
     for (let i = bugs.length; i--;) { const q = bugs[i]; if (!q.m.visible || q.st == 'agguato' || b.presi.has(q)) continue;
       mid(q, bC); const k = clamp(bB.subVectors(bC, bA).dot(bD) / l2, 0, 1); bB.copy(bA).addScaledVector(bD, k); if (bB.distanceTo(bC) > girth(q)) continue;
       if (w.passa) b.presi.add(q); else { hit = true; p.copy(bB); } const L = b.v.length(); if (!w.peso) strike(q, n, b.v.x / L, b.v.z / L); burst(cave, bB, { n: 9, c: q.s.pozza ? 0x8fc41a : 0x8a1420, k: 1, sp: 3.5, up: 3, size: .06, life: .5 }); if (hit) break;
     }
     if (!hit && hitQueen(bA, bD, l2, p, n)) { if (w.peso) scoppia(p, w, n, col); b.o.visible = false; continue; }
-    if (qs && qs.porta < .5 && qs.aria(p.x, p.y, p.z)) { hit = true; if (!qs.aperta) { if (H.relic) { qs.aperta = 1; noise(.5, .5, 500, 140, 3, 'lowpass'); clicks(.3, .7); } else say('La membrana assorbe i colpi. Serve un raggio più caldo.'); } }
+    if (qs && qs.porta < .5 && qs.aria(p.x, p.y, p.z)) { hit = true; if (!qs.aperta) { if (H.caldo) { qs.aperta = 1; noise(.5, .5, 500, 140, 3, 'lowpass'); clicks(.3, .7); } else say(H.relic ? 'La membrana assorbe i colpi. Porta la reliquia alla colonia: scalderà il tuo raggio.' : 'La membrana assorbe i colpi. Serve un raggio più caldo.'); } }
     if (mondo > 1) { if (!PN.aperto && p.z < NIV.MURO + 1) { hit = true; if (bA.z > NIV.MURO) tell('muro', 'Il muro di ghiaccio non cede ai colpi. Servono i tre fari.'); } } else if ((bA.z - DOOR - .3) * (p.z - DOOR - .3) <= 0) {   // parete della membrana
       const foro = Math.hypot(p.x, p.y - 2.7) < 3.1; if (!foro || gate < .5) hit = true;
-      if (foro && !H.open && bA.z > DOOR) { if (H.relic) H.open = .01; else say('La membrana assorbe i colpi. Serve un raggio più caldo.'); }
+      if (foro && !H.open && bA.z > DOOR) say(H.caldo ? 'La grande membrana è troppo spessa. Dalla colonia, punta il raggio orbitale sul pozzo.' : 'La grande membrana assorbe i colpi. Servirà molto più calore di così.');
     }
     if (w.peso && (hit || b.t < 0)) { scoppia(p, w, n, col); } if (hit) { burst(cave, p, { n: 6, c: col, k: 3, sp: 4, up: 3, size: .04, life: .3 }); puffAt(cave, p.x, p.y, p.z, { c: col, size: .8, grow: 1.6, life: .14, o: .8, vy: 0, add: true }); flash.color.set(col); flash.position.copy(p); flash.intensity = 50; }
     if (hit || b.t < 0) b.o.visible = false;
@@ -252,7 +252,7 @@ fillLair();
 function resetCave() {
   cambiaMondo(1); resetNivalis();
   bugs.forEach(releaseSpider); bugs.length = 0; met.clear(); fillLair(); for (const o of bolts) o.o.visible = false; for (const o of orbs) o.g.visible = false; for (const q of cave.pools) { q.m.visible = false; q.now = 0; }
-  resetArsenale(); resetAvventura(); resetQueen(); Object.assign(H, { hp: TANKS, ground: true, yaw: 0, pitch: -.08, hurt: 0, cd: 0, relic: false, open: 0, dark: 0, air: 0, buf: 0, held: false, down: 0, burn: 0, rampino: false, tuta: false, celle: 0, stivali: false, spore: false, doppio: false, quiete: 0, q: null, gancio: null, tiro: false, lento: 0 }); resetStanze(); resetCasse(); H.p.set(0, 0, 0); H.v.set(0, 0, 0); H.seen.clear(); hero.A.y = null; hero.A.q.fresh = true;
+  resetArsenale(); resetAvventura(); resetQueen(); Object.assign(H, { hp: TANKS, ground: true, yaw: 0, pitch: -.08, hurt: 0, cd: 0, relic: false, open: 0, dark: 0, air: 0, buf: 0, held: false, down: 0, burn: 0, rampino: false, tuta: false, caldo: false, corrente: false, strappata: false, celle: 0, stivali: false, spore: false, doppio: false, quiete: 0, q: null, gancio: null, tiro: false, lento: 0 }); resetStanze(); resetCasse(); H.p.set(0, 0, 0); H.v.set(0, 0, 0); H.seen.clear(); hero.A.y = null; hero.A.q.fresh = true;
   gate = 0; membrane.visible = true; membrane.scale.set(1, .35, 1); relic.visible = true; shake = 0; lightHall(false); cave.fog.density = .036; for (const k in stats) stats[k] = 0;
 }
 function hang(b) { b.st = 'soffitto'; b.roll = Math.PI; b.surf = roofH; b.y = roofH(b.x, b.z) - 2 * b.h; replant(b); }
@@ -321,7 +321,7 @@ function stepCave(dt, t) {
   if (Q.won && bugs.length && Math.random() < dt * 7) strike(bugs[0], 1e9, 0, 0);   // senza la Matriarca lo sciame si spegne
   /* reliquia e membrana */
   relic.rotation.y = t; halo.rotation.x = t * 1.3; relic.position.y = 2.6 + Math.sin(t * 2) * .12;
-  if (!H.relic && H.p.distanceTo(RELIC) < 1.5) { H.relic = true; H.dark = 2.6; tone(2.4, .3, 180, 38); relic.visible = false; burst(cave, relic.position, { n: 26, c: COL.ice, k: 3, sp: 4, up: 4, size: .08, life: .9, g: 6 }); say('Raggio termico trovato: brucia le membrane. Qualcosa si è svegliato.', 6); evo(); }
+  if (!H.relic && H.p.distanceTo(RELIC) < 1.5) { H.relic = true; H.dark = 2.6; tone(2.4, .3, 180, 38); relic.visible = false; burst(cave, relic.position, { n: 26, c: COL.ice, k: 3, sp: 4, up: 4, size: .08, life: .9, g: 6 }); say('Hai la reliquia dei Primi, ma è spenta: portala alla colonia. Qualcosa si è svegliato.', 6); evo(); }
   /* luci e atmosfera */
   H.dark = Math.max(0, H.dark - dt); const lit = H.dark > 0 ? (H.dark > .5 ? .03 : Math.random() < .5 ? .1 : 1) : 1; lightHall(H.p.z < DOOR - 2, H.q && H.p.x * H.q.s - H.q.x0 > 1.5 ? H.q : null); lampsC.forEach((l, i) => { const sala = cave.hall && i in HLAMPS; if (sala && Q.won) l.color.lerp(dawn, damp(.5, dt)); l.intensity = l.i0 * lit * (sala ? .03 + Q.lamp : 1) * (i == 3 && H.relic || cave.q && !cave.q.lampade[i] ? .22 : 1) * (.9 + .1 * Math.sin(t * 7 + i * 3) * Math.sin(t * 3.1 + i)); });
   cave.fog.density += ((cave.hall ? .021 : H.q?.grande ? .017 : .036) - cave.fog.density) * damp(1.2, dt); heart.scale.setScalar(1 + Math.sin(t * 2.6) * .03); heart.material.emissiveIntensity = Q.won ? .05 : .45 + .25 * Math.sin(t * 2.6);
