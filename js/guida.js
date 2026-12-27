@@ -26,7 +26,7 @@ const LEZIONI = [
     fatto: () => GU.prede > 0 || GU.fuoco > .5 && !preda() || GU.lago && H.p.z < -20 },
   { figura: 'salta', indica: 'jump', qui: () => GU.lago && prossimaColonna(), testo: () => GU.lago ? coarse ? 'L’acido brucia. Tocca Salta e passa da una colonna all’altra.' : 'L’acido brucia. Con la barra spazio salti da una colonna all’altra.' : coarse ? 'Tocca Salta per saltare.' : 'Con la barra spazio salti.',
     fatto: () => GU.lago ? H.relic || H.p.z < RIVA : GU.salti > 0 },
-  { figura: () => altare() ? 'salta' : 'mappa', indica: () => altare() ? 'jump' : 'map', qui: () => altare() && doveP.copy(relic.position).setY(relic.position.y + .7), testo: () => altare() ? 'Salta sull’altare e prendi la reliquia.' : 'Segui il punto azzurro sulla mappa: è la reliquia.', fatto: () => H.relic, serve: () => mondo == 1 },
+  { figura: () => altare() ? 'salta' : 'mappa', indica: () => altare() ? 'jump' : 'map', qui: () => altare() && doveP.copy(relic.position).setY(relic.position.y + .7), testo: () => altare() ? 'Salta sull’altare e prendi la reliquia.' : 'Segui il cristallo azzurro sulla mappa: è la reliquia.', fatto: () => H.relic, serve: () => mondo == 1 },
   { figura: 'sali', indica: 'swap', testo: () => coarse ? 'Una nuova epoca ti aspetta: sali alla colonia.' : 'Una nuova epoca ti aspetta: premi V e sali alla colonia.', fatto: () => false, serve: () => mondo == 1 && H.relic && C.era < 2 && !H.open && !STANZE.some(q => q.membrana && q.aperta) },
 ];
 const impara = () => GU.passo < LEZIONI.length, insegna = () => impara() && view == 'cave' && !(H.q && GU.passo > 2);   // le ultime lezioni parlano della grotta: nelle caverne laterali aspettano fuori
