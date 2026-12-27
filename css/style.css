@@ -57,7 +57,7 @@ kbd{font:inherit;border:1.5px solid currentColor;border-radius:4px;padding:0 5px
 /* la voce di Varga: in basso al centro, fra i comandi. Sul telefono in verticale sta sotto la mappa */
 #voce{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100vw - 420px));background:#0b2624d9;color:var(--bone);border-left:4px solid #bdf6ff;border-radius:4px 8px 8px 4px;padding:7px 14px;font-size:17px;line-height:1.3;pointer-events:none}#chiParla{display:block;font-size:13px;color:#bdf6ff}
 #hud:has(#boss:not([hidden])) #voce{bottom:76px}
-.coarse #voce{left:calc(34px + 124px*var(--g,1) + var(--sx));right:calc(34px + 226px*var(--g,1) + var(--dx));bottom:calc(16px + var(--giu));width:auto;max-width:none;transform:none;font-size:15px;padding:6px 11px}.coarse #hud:has(#boss:not([hidden])) #voce{bottom:calc(66px + var(--giu))}
+.coarse #voce{left:calc(34px + 124px*var(--g,1) + var(--sx));right:calc(36px + 244px*var(--g,1) + var(--dx));bottom:calc(16px + var(--giu));width:auto;max-width:none;transform:none;font-size:15px;padding:6px 11px}.coarse #hud:has(#boss:not([hidden])) #voce{bottom:calc(66px + var(--giu))}
 @media(orientation:portrait){#hud #voce,.coarse #hud:has(#boss:not([hidden])) #voce{top:calc(236px + var(--su));bottom:auto;left:12px;right:12px}}
 @media(orientation:portrait) and (max-height:600px){#hud #voce{font-size:14px;line-height:1.2}#chiParla{display:none}}
 #lezione{position:absolute;top:96px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:min(600px,calc(100vw - 32px));background:var(--bone);border-radius:8px;padding:6px;font-size:16px;line-height:1.28}
