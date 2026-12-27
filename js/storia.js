@@ -12,7 +12,7 @@ const ripresa = V(0, 0, 0);
 
 function mostraPagina(i) {
   const s = racconto[i]; pagina = i; pagT = 0; if (view != s.luogo) setView(s.luogo); view == 'cave' ? stepCave(0, time) : stepLand(0, time);
-  $('titolo').textContent = s.titolo; $('testo').textContent = s.testo; $('avanti').textContent = i < racconto.length - 1 ? 'Avanti' : racconto == STORIA ? 'Inizia a giocare' : racconto == rilettura ? 'Torna al gioco' : 'Continua'; $('indietro').disabled = !i; $('conta').textContent = racconto.length > 1 ? `${i + 1} di ${racconto.length}` : ''; stepStoria(0);
+  $('titolo').textContent = s.titolo; $('testo').textContent = s.testo; $('chiSei').hidden = i > 0 || racconto != STORIA; $('avanti').textContent = i < racconto.length - 1 ? 'Avanti' : racconto == STORIA ? 'Inizia a giocare' : racconto == rilettura ? 'Torna al gioco' : 'Continua'; $('indietro').disabled = !i; $('conta').textContent = racconto.length > 1 ? `${i + 1} di ${racconto.length}` : ''; stepStoria(0);
 }
 function apriStoria(pagine = STORIA, poi = newGame) { racconto = pagine; dopo = poi; if (document.pointerLockElement) document.exitPointerLock(); document.body.classList.add('racconto'); $('storia').hidden = false; mostraPagina(0); $('storia').focus({ preventScroll: true }); }
 function chiudiStoria() { if (pagina < 0) return; pagina = -1; veil = 1; document.body.classList.remove('racconto'); $('storia').hidden = true; document.activeElement?.blur(); dopo(); }   // le inquadrature spostano un po' i corpi: la partita si prepara da capo
@@ -38,10 +38,10 @@ function stepStoria(dt) {
 $('avanti').onclick = avanti; $('indietro').onclick = indietro; $('salta').onclick = chiudiStoria;
 /* con il dito il pulsante risponde anche se il tocco scivola un po', e un tocco sulla scena va avanti. Il clic che il browser aggiungerebbe dopo è annullato: finirebbe sul gioco sotto */
 {
-  const s = $('storia'), libero = t => !t.closest('button, #istruzioni'); let da = null;
+  const s = $('storia'), libero = t => !t.closest('button, #istruzioni, #chiSei'); let da = null;
   s.addEventListener('touchstart', e => { const t = e.changedTouches[0]; da = e.touches.length == 1 ? { t: e.target, x: t.clientX, y: t.clientY } : null; }, { passive: true });
   s.addEventListener('touchend', e => {
-    if (!da) return; if (e.cancelable) e.preventDefault(); audio(); const { t, x, y } = da, q = e.changedTouches[0], b = t.closest('button'), r = b?.getBoundingClientRect(), m = 28; da = null;
+    if (!da) return; if (da.t.closest('#chiSei')) { da = null; return; } if (e.cancelable) e.preventDefault(); audio(); const { t, x, y } = da, q = e.changedTouches[0], b = t.closest('button'), r = b?.getBoundingClientRect(), m = 28; da = null;
     if (b ? q.clientX > r.left - m && q.clientX < r.right + m && q.clientY > r.top - m && q.clientY < r.bottom + m : libero(t) && Math.hypot(q.clientX - x, q.clientY - y) < m) b ? b.click() : avanti();
   }, { passive: false });
   s.addEventListener('click', e => { if (libero(e.target)) avanti(); });

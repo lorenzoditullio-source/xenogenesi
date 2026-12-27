@@ -61,7 +61,7 @@ function consiglio() {
 /* ---------- la schermata ---------- */
 let sveglia = 0;
 function fall() {
-  if (C.over) return; C.hp = 0; if (!RI.foto) ricorda(); RI.volte++; RI.caduta = C.n; const [k, titolo, testo] = consiglio(), n = RI.foto.C.n + 1; poi = soccorsa(); C.over = true; conserva(CHIAVE, poi); conserva(ONDATA, RI);   // anche chiudendo il gioco adesso si riparte da lì
+  if (C.over) return; C.hp = 0; registra(); if (!RI.foto) ricorda(); RI.volte++; RI.caduta = C.n; const [k, titolo, testo] = consiglio(), n = RI.foto.C.n + 1; poi = soccorsa(); C.over = true; conserva(CHIAVE, poi); conserva(ONDATA, RI);   // anche chiudendo il gioco adesso si riparte da lì
   for (const t in keys) keys[t] = false; firing = H.held = false; stick.x = stick.y = 0; if (document.pointerLockElement) document.exitPointerLock();
   $('comeFu').textContent = `Lo sciame ha sfondato il Nucleo${C.n ? ` all’ondata ${C.n}` : ''}${view == 'cave' ? ' mentre eri sotto terra. Quello che hai trovato resta tuo' : ''}.`; $('consiglio').innerHTML = `${foto(k)}<span><b>${titolo}</b>${testo}</span>`;
   $('again').firstChild.textContent = `Riparti dall’ondata ${n}`; $('again').lastElementChild.textContent = `La base torna com’era: ${poi.crew.length} truppe, ${poi.C.ore} cristalli e ${Math.round(poi.C.wave)} secondi per prepararti`; $('dallaprima').hidden = n < 2;
