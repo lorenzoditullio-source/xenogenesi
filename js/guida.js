@@ -74,14 +74,5 @@ function mostraGuida() {
   if (f != figura) { figura = f; $('figura').innerHTML = `<svg viewBox="0 0 48 48">${FIGURE[f]}</svg>`; } $('lezione').classList.toggle('fatta', f == 'fatto'); $('lezione').classList.toggle('stretta', mappa);
   scrivi($('quale'), `${GU.passo + 1} di ${LEZIONI.length}.`); scrivi($('cosaFare'), GU.dice || l.testo());
 }
-/* la freccia sopra il ragno o la colonna. Se sono fuori dallo schermo sta sul bordo e dice da che parte girarsi */
-const doveS = V(0, 0, 0);
-function segnala() {
-  const e = $('segno'), q = insegna() && !(GU.fatta > 0) && !H.down && LEZIONI[GU.passo].qui?.(); if (e.hidden == !!q) e.hidden = !q; if (!q) return;
-  const W = innerWidth, A = innerHeight, davanti = doveS.copy(q).applyMatrix4(cam.matrixWorldInverse).z < -.1, destra = doveS.x > 0; doveS.copy(q).project(cam); let x = (doveS.x + 1) / 2 * W, y = (1 - doveS.y) / 2 * A;
-  const lato = !davanti || x < 30 || x > W - 30; if (lato) { x = destra ? W - 76 : 76; y = A * .5 + 20; } const sopra = !lato && y < 40; if (!lato) y = sopra ? 110 : clamp(y, 70, A - 40);
-  e.classList.toggle('lato', lato); e.classList.toggle('destra', lato && destra); e.classList.toggle('sopra', sopra); e.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
-}
-
 $('basta').onclick = chiudiGuida; addEventListener('keydown', e => { if (e.code == 'KeyG' && !e.repeat && !e.ctrlKey && !e.metaKey && !fermo && insegna()) chiudiGuida(); });
 $('ripeti').onclick = () => { continua(); if (view == 'colony') passo = 0; else { resetGuida(); $('msg').hidden = true; sayT = 0; } hud(); };   // chi la chiede la vede subito: il messaggio che c'era si toglie

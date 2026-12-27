@@ -51,7 +51,7 @@ function ripristina(s) {
 /* ---------- alla riapertura ---------- */
 function proponi(s) {
   ripristina(s); ritrova(s); fermo = 'ripresa'; daLeggere = !s.letta; view == 'cave' ? stepCave(0, time) : stepLand(0, time); document.body.classList.add('racconto'); const m = Math.max(1, Math.round(s.stats.t / 60));
-  $('dove').textContent = s.caduta ? `La colonia era caduta. Riparti dall’ondata ${C.n + 1}, con la base riparata e ${Math.round(C.wave)} secondi per prepararti.` : mondo > 1 ? `Sei su Nivalis, il mondo dei Primi. ${tappa() ? `Obiettivo: ${tappa().toLowerCase()}.` : 'La storia è conclusa.'}` : s.Q.won ? `Hai già battuto la Matriarca. La colonia è nella ${C.era > 1 ? 'seconda' : 'prima'} epoca.` : `${C.era > 1 ? 'Seconda' : 'Prima'} epoca, ${C.n ? `ondata ${C.n}` : 'prima ondata in arrivo'}, colonia al ${Math.round(C.hp)}%. Hai giocato ${m == 1 ? 'un minuto' : m + ' minuti'}.`;
+  $('dove').textContent = s.caduta ? `La colonia era caduta. Riparti dall’ondata ${C.n + 1}, con la base riparata e ${Math.round(C.wave)} secondi per prepararti.` : mondo > 1 ? `Sei su Nivalis, il mondo dei Primi. ${tappa() ? `Obiettivo: ${minuscola(oppure(tappa().testo))}.` : 'La storia è conclusa.'}` : s.Q.won ? `Hai già battuto la Matriarca. La colonia è nella ${C.era > 1 ? 'seconda' : 'prima'} epoca.` : `${C.era > 1 ? 'Seconda' : 'Prima'} epoca, ${C.n ? `ondata ${C.n}` : 'prima ondata in arrivo'}, colonia al ${Math.round(C.hp)}%. Hai giocato ${m == 1 ? 'un minuto' : m + ' minuti'}.`;
   chiedi(false); $('ripresa').hidden = false;
 }
 function chiedi(si) { $('scelta').hidden = si; $('conferma').hidden = !si; }
