@@ -41,6 +41,7 @@ In superficie: una seconda risorsa ricavata dai ragni abbattuti, tecnologie da s
 - Musica che cresce quando il pericolo si avvicina.
 - Pausa, volume, velocità della visuale, difficoltà (costruite, in `js/impostazioni.js`); la qualità grafica si regola da sola.
 - Guida ai primi passi nella grotta, un comando alla volta (costruita, in `js/guida.js`).
+- Schivata e ragni che si slanciano (costruiti, in `js/schivata.js`).
 - Due strade per ogni arma e per tre difese, pagate con l'ambra (costruite, in `js/strade.js`).
 - Freccia verso la prossima tappa e obiettivi incrociati fra caverne e colonia (costruiti, in `js/obiettivi.js`).
 

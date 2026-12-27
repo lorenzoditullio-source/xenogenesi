@@ -5,6 +5,7 @@
 // danno      celle di energia tolte                morso     danno alle truppe e alla colonia
 // scala      grandezza                             premio    energia che lascia quando muore (1 = una cella)
 // punti      per l'arsenale, il doppio se cade nelle caverne
+// affondo    metri che guadagna slanciandosi mentre colpisce     doppio: probabilità di un secondo colpo di fila
 // balzo      true se ti salta addosso              distanza  se c'è, resta lontano invece di attaccare
 // figli      dopo: secondi prima di partorire, quanti: piccoli ogni volta, massimo: vivi insieme
 // pozza      acido lasciato alla morte: raggio in metri, durata in secondi
@@ -15,12 +16,12 @@
 
 const SPECIE = {
   straziatore: {
-    nome: 'Straziatore', vita: 5, velocita: 4.3, vista: 9, danno: 1, morso: 1.2, scala: 1.05, punti: 2, premio: 1, balzo: true,
+    nome: 'Straziatore', vita: 5, velocita: 4.3, vista: 9, danno: 1, morso: 1.2, affondo: 1.6, doppio: .4, scala: 1.05, punti: 2, premio: 1, balzo: true,
     forma: { zampe: 6, armi: 'falci', testa: 'teschio', addome: 'coda', spessore: 1 },
     colori: { pelle: 0x4a3040, piastra: 0x241a28, osso: 0xb8a47e, luce: 0xff2a10, bordo: 0x1c6a78, crepe: 0x8c0a05 }
   },
   corrosivo: {
-    nome: 'Corrosivo', vita: 4, velocita: 3.7, vista: 9.5, danno: 1, morso: 1, scala: 1, punti: 2, premio: 1, balzo: true,
+    nome: 'Corrosivo', vita: 4, velocita: 3.7, vista: 9.5, danno: 1, morso: 1, affondo: 1.3, scala: 1, punti: 2, premio: 1, balzo: true,
     pozza: { raggio: 2.1, durata: 8 }, avviso: 'Corrosivo: quando muore lascia una pozza di acido. Abbattilo da lontano.',
     forma: { zampe: 8, armi: 'palpi', testa: 'ragno', addome: 'acido', spessore: .85 },
     colori: { pelle: 0x3a4422, piastra: 0x1b2212, osso: 0xb9b48a, luce: 0xb4f01c, bordo: 0x4f8a12, crepe: 0x1c3a02 }
@@ -37,7 +38,7 @@ const SPECIE = {
     colori: { pelle: 0x7a4a34, piastra: 0x3a2220, osso: 0xd8c8a0, luce: 0xff8a30, bordo: 0xc2603a, crepe: 0x8c2a05 }
   },
   colosso: {
-    nome: 'Colosso', vita: 32, velocita: 2.1, vista: 14, danno: 2, morso: 7, scala: 2.1, punti: 8, premio: 2,
+    nome: 'Colosso', vita: 32, velocita: 2.1, vista: 14, danno: 2, morso: 7, affondo: 2.4, scala: 2.1, punti: 8, premio: 2,
     forma: { zampe: 8, armi: 'falci', testa: 'teschio', addome: 'corazza', spessore: 1.45 },
     colori: { pelle: 0x3a2a30, piastra: 0x17131a, osso: 0x8f7c60, luce: 0xff4a10, bordo: 0x8a3018, crepe: 0xff4a08 }
   },
@@ -47,7 +48,7 @@ const SPECIE = {
     colori: { pelle: 0x221a2c, piastra: 0x0c0a12, osso: 0xcfc3a4, luce: 0xd63cff, bordo: 0x7a2cb8, crepe: 0xb01cff }
   },
   brinato: {
-    nome: 'Brinato', vita: 7, velocita: 4.7, vista: 15, danno: 1, morso: 1.2, scala: 1.08, punti: 3, premio: 1, balzo: true, gelo: .28,
+    nome: 'Brinato', vita: 7, velocita: 4.7, vista: 15, danno: 1, morso: 1.2, affondo: 1.7, doppio: .5, scala: 1.08, punti: 3, premio: 1, balzo: true, gelo: .28,
     avviso: 'Brinato: ogni suo colpo ti gela. Dopo uno scontro torna vicino a un fuoco.',
     forma: { zampe: 6, armi: 'falci', testa: 'teschio', addome: 'coda', spessore: 1 },
     colori: { pelle: 0x5c7c96, piastra: 0x263c50, osso: 0xd6ecf6, luce: 0x4fd8ff, bordo: 0x6fc8ff, crepe: 0x0a4a78 }

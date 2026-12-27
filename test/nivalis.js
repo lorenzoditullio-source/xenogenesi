@@ -138,7 +138,7 @@ module.exports = prova => [
   prova('nivalis: sul telefono la freccia non copre i comandi, e la storia dell’arrivo sta nello schermo', async p => {
     await arriva(p); for (const [width, height] of [[852, 393], [932, 430], [667, 375], [568, 320], [390, 780], [320, 568]]) {
       await p.setViewportSize({ width, height }); const r = await p.evaluate(() => {
-        resize(); const no = new Set(), box = s => document.querySelector(s).getBoundingClientRect(), COMANDI = ['#top .plate', '#btns', '#map', '#stick', '#hook', '#jump', '#fire', '#meta']; PN.fuochi[0] = PN.fuochi[2] = true; PN.fari = [0, 0, 0]; let viste = 0;
+        resize(); const no = new Set(), box = s => document.querySelector(s).getBoundingClientRect(), COMANDI = ['#top .plate', '#btns', '#map', '#stick', '#hook', '#schiva', '#jump', '#fire', '#meta']; PN.fuochi[0] = PN.fuochi[2] = true; PN.fari = [0, 0, 0]; let viste = 0;
         for (const [x, z] of [[0, -62], [2, -84], [-6, -92], [1, -120]]) for (let g = 0; g < 16; g++) for (const pitch of [-.5, 0, .35]) {
           only(() => false); H.hurt = 1e9; PN.freddo = 0; sayT = 0; stand(x, z); H.yaw = g * Math.PI / 8; H.pitch = pitch; H.gancio = null; run(.12); sayT = 0; $('msg').hidden = true; hud(); segnala(); const e = $('segno'); if (e.hidden) { no.add('nascosta'); continue; } viste++;
           for (const q of [e.firstElementChild, $('metri')]) { const b = q.getBoundingClientRect(); if (b.left < 0 || b.right > innerWidth || b.top < 0 || b.bottom > innerHeight) no.add(`fuori ${x},${z}`); for (const s of COMANDI) { const c = box(s); if (c.width && b.left < c.right - 1 && b.right > c.left + 1 && b.top < c.bottom - 1 && b.bottom > c.top + 1) no.add(`${s} con ${q.id || 'freccia'}`); } }

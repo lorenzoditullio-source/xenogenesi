@@ -18,6 +18,7 @@
  <symbol id="i-pausa" viewBox="0 0 24 24"><path fill="currentColor" d="M5 3h5v18H5zM14 3h5v18h-5z"/></symbol>
  <symbol id="i-arsenale" viewBox="0 0 24 24"><path fill="currentColor" d="M1.500 7H16V5h3v2h3.500v5H14l-1.500 3H9.500L8 20H3l1.500-7h-3z"/></symbol>
  <symbol id="i-spara" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"><circle cx="12" cy="12" r="6.800"/><path d="M12 1.500v5M12 17.500v5M1.500 12h5M17.500 12h5"/></g><circle cx="12" cy="12" r="2" fill="currentColor"/></symbol>
+ <symbol id="i-schiva" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M9 12h12M15 6l6 6-6 6"/><path stroke="currentColor" stroke-width="2.400" stroke-linecap="round" d="M3 7h5M2 12h3M3 17h5"/></symbol>
  <symbol id="i-salta" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M5 11l7-7 7 7M5 17.500l7-7 7 7"/><path stroke="currentColor" stroke-width="2.400" stroke-linecap="round" d="M6 22h12"/></symbol>
  <symbol id="i-rampino" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" d="M22 2 11.500 12.500M11.500 12.500C7 11 3 13 3 17.500l2.500-1.500M11.500 12.500C13 17 11 21 6.500 21L8 18.500M11.500 12.500 6 18"/></symbol>
  <symbol id="i-raggio" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M9 12h13"/><circle cx="5" cy="12" r="3.500" fill="currentColor"/></symbol>
@@ -26,7 +27,7 @@
  <symbol id="i-granate" viewBox="0 0 24 24"><circle cx="10.500" cy="14.500" r="7.500" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" d="M15.500 8.500 18 6c1-1 2-1 3 0M20.500 2v.500M22.500 9v.500"/></symbol>
 </defs></svg>
 <div id="hud">
- <div id="tags"></div><div id="box" hidden></div><div id="aim"></div>
+ <div id="tags"></div><div id="box" hidden></div><div id="aim"></div><div id="dietro" hidden></div>
  <div id="top"><div class="plate"><h1>Xenogenesi</h1><div class="riga" id="energia" title="La tua energia"><svg class="ico" aria-hidden="true"><use href="#i-vita"/></svg><div class="tanks" id="tanks" role="img" aria-label="Energia"></div></div><div class="riga" id="freddo" role="img" aria-label="Freddo" title="Il freddo: scaldati a un fuoco" hidden><svg class="ico" aria-hidden="true"><use href="#i-freddo"/></svg><span class="barra"><i id="gelo"></i></span></div><div class="riga" id="col" title="Quanto resiste la colonia"><svg class="ico" aria-hidden="true"><use href="#i-colonia"/></svg><span class="barra"><i id="barraC"></i></span><b id="quantaC"></b></div><div id="inMano" hidden></div><div class="res" id="res" hidden></div><div id="arrivo" hidden></div></div>
  <div id="btns"><button id="pausa" aria-label="Pausa" title="Pausa"><svg class="ico" aria-hidden="true"><use href="#i-pausa"/></svg></button><button id="apriArs"><svg class="ico" aria-hidden="true"><use href="#i-arsenale"/></svg><span>Arsenale</span> <b id="punti" aria-label="punti">0</b></button><button id="swap"></button></div></div>
  <div id="alarm" hidden><span>La colonia è sotto attacco</span><button id="def">Torna a difenderla</button></div>
@@ -35,12 +36,12 @@
  <div id="lezione" hidden><span id="figura" aria-hidden="true"></span><p role="status"><b id="quale"></b> <span id="cosaFare"></span></p><button id="basta">Chiudi<kbd>G</kbd></button></div>
  <div id="boss" role="meter" aria-label="Vita della Matriarca" aria-valuemin="0" aria-valuemax="100" hidden><b id="nomeB">Matriarca</b><div><i id="vita"></i></div></div>
  <div id="map" class="plate"><canvas id="mm" width="300" height="300"></canvas></div>
- <div id="keys" class="plate">Clicca per prendere la mira, poi muovi il mouse. WASD per correre, spazio per saltare (tienilo premuto per andare più in alto), clic per sparare. R apre l’arsenale, Q cambia arma. M apre la mappa, Esc o P la pausa. Con V sali alla colonia: lì costruisci torrette e addestri soldati.</div>
+ <div id="keys" class="plate">Clicca per prendere la mira, poi muovi il mouse. WASD per correre, spazio per saltare (tienilo premuto per andare più in alto), clic per sparare, C o Maiusc per schivare. R apre l’arsenale, Q cambia arma. M apre la mappa, Esc o P la pausa. Con V sali alla colonia: lì costruisci torrette e addestri soldati.</div>
  <div id="sotto" hidden><div id="poteri"></div>
   <div id="cmd" class="plate"><div id="guida" hidden><span id="passo" role="status"></span><button id="chiudi">Salta</button></div><p id="sel"></p><div id="lista"></div>
    <div id="scheda" hidden><span id="ritratto"></span><div><b id="chi"></b><p id="cosa"></p><p id="serve"></p></div><div id="dueVie" hidden><button id="strA" ><span></span><b></b><i></i><small></small></button><button id="strB" ><span></span><b></b><i></i><small></small></button></div><nav><button id="bMigliora">Livello 2<small></small></button><button id="bSmonta">Smonta<small></small></button><button id="bVia">Chiudi</button></nav></div>
    <div id="posa" hidden><button id="qui"></button><button id="no">Annulla</button></div></div></div>
- <div id="touch"><div id="stick"><i></i><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 7l8 9H42zM50 93l8-9H42zM7 50l9-8v16zM93 50l-9-8v16z"/></svg></div><div id="acts"><button id="arma" aria-label="Cambia arma" hidden></button><button id="hook" hidden><svg class="ico" aria-hidden="true"><use href="#i-rampino"/></svg><span>Rampino</span></button><button id="jump"><svg class="ico" aria-hidden="true"><use href="#i-salta"/></svg><span>Salta</span></button><button id="fire"><svg class="ico" aria-hidden="true"><use href="#i-spara"/></svg><span>Spara</span></button></div></div>
+ <div id="touch"><div id="stick"><i></i><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 7l8 9H42zM50 93l8-9H42zM7 50l9-8v16zM93 50l-9-8v16z"/></svg></div><div id="acts"><button id="arma" aria-label="Cambia arma" hidden></button><button id="hook" hidden><svg class="ico" aria-hidden="true"><use href="#i-rampino"/></svg><span>Rampino</span></button><button id="schiva"><svg class="ico" aria-hidden="true"><use href="#i-schiva"/></svg><span>Schiva</span></button><button id="jump"><svg class="ico" aria-hidden="true"><use href="#i-salta"/></svg><span>Salta</span></button><button id="fire"><svg class="ico" aria-hidden="true"><use href="#i-spara"/></svg><span>Spara</span></button></div></div>
  <div id="epoch" hidden><div><h2>La reliquia apre tre strade alla colonia</h2><section id="ways"></section></div></div>
 </div>
 <div id="over" role="alertdialog" aria-labelledby="tOver" aria-describedby="comeFu" hidden><div><h2 id="tOver">La colonia è caduta</h2><p id="comeFu"></p><div id="consiglio"></div><nav><button id="again"> <small></small></button><button id="dallaprima">Ricomincia dalla prima ondata<small>Tieni edifici, truppe e cristalli di adesso</small></button></nav></div></div>
@@ -105,6 +106,7 @@
 <script src="js/avventura.js"></script>
 <script src="js/paesaggi.js"></script>
 <script src="js/strade.js"></script>
+<script src="js/schivata.js"></script>
 <script src="js/obiettivi.js"></script>
 <script src="js/mappa.js"></script>
 <script src="js/impostazioni.js"></script>

@@ -11,6 +11,7 @@ Un gioco 3D che si apre nel browser oppure si installa su Windows. Unisce tre id
 | Muoversi | W A S D o frecce | leva a sinistra |
 | Guardare e mirare | clic nella scena, poi mouse | trascina il dito |
 | Saltare | spazio, tenuto premuto si sale di più | Salta |
+| Schivare | C o Maiusc, nella direzione in cui corri | Schiva |
 | Sparare | clic o F | Spara |
 | Cambiare arma | Q, rotella o 1-4 | pulsante blu con il nome dell'arma |
 | Arsenale | R | Arsenale, in alto |
@@ -257,6 +258,7 @@ Per farlo comparire:
 | `js/queen.js` | lo scontro con la Matriarca: mosse, fasi, segni a terra, morte. I numeri da regolare sono in cima |
 | `js/nivalis.js` | il secondo pianeta: canyon, freddo, bracieri, fari, Guardiano, finali |
 | `js/avventura.js` | messaggi di Varga, diario |
+| `js/schivata.js` | lo scatto che evita i colpi, i ragni che restano scoperti, l'avviso di chi attacca da dietro |
 | `js/strade.js` | le due strade di armi e difese, l'ambra, fuochi, scosse e rallentamenti |
 | `js/obiettivi.js` | i materiali che legano caverne e colonia, le tappe della storia, la striscia che dice che cosa fare, la freccia nella scena |
 | `js/paesaggi.js` | l'arredo delle zone grandi, le casse, i luoghi del deserto |
