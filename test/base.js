@@ -122,8 +122,8 @@ module.exports = prova => [
   }),
 
   prova('la telecamera non trema quando i fotogrammi sono irregolari', async p => {
-    const cm = await p.evaluate(() => { only(() => false); stand(0, 6); H.yaw = 0; keys.KeyW = true; run(1); const d = [], ms = [16, 33, 16, 16, 50, 16, 25]; for (let i = 0; i < 90; i++) { __x.step(ms[i % 7] / 1000); d.push(cam.position.z - H.p.z); } return (Math.max(...d) - Math.min(...d)) * 100; });
-    assert.ok(cm < .5, `oscilla di ${cm.toFixed(1)} cm`);
+    const cm = await p.evaluate(() => [0, 99].map(pace => { only(() => false); clearFoes(); resetRitmo(); stand(0, 7); H.v.set(0, 0, 0); H.yaw = 0; keys.KeyW = true; const passo = dt => { RT.pace = pace; RT.lungo = pace ? 1 : 0; RT.vuoto = 0; __x.step(dt); }; RT.lungo = pace ? 1 : 0; for (let i = 0; i < 60; i++) passo(1 / 60); const d = [], ms = [16, 33, 16, 16, 50, 16, 25]; for (let i = 0; i < 60; i++) { passo(ms[i % 7] / 1000); d.push(cam.position.z - H.p.z); } return [(Math.max(...d) - Math.min(...d)) * 100, Math.hypot(H.v.x, H.v.z)]; }));
+    assert.ok(cm[0][0] < .5 && cm[1][0] < .5, `oscilla di ${cm} cm`); assert.ok(cm[1][1] > cm[0][1] + 2, 'le due andature sono diverse');
   }),
 
   prova('se il computer fatica la risoluzione scende, anche quando è lentissimo, e una pausa non conta', async p => {
