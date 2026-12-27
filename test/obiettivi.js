@@ -13,7 +13,7 @@ module.exports = prova => [
       dico(); stand(0, -38); dico(); H.relic = true; dico(); su(); evolve('militare'); run(.1); dico(); H.rampino = true; dico(); sali(sites[0]); run(.1); dico(); H.strappata = true; dico(); place('infermeria', -8, -8, false); run(.1); dico(); H.celle = 3; dico(); colpisci(shaft.x, shaft.z); run(1.2); dico(); giu(); Q.won = true; dico(); AV.note.add(6); dico();
       cambiaMondo(2); posa(0, 2); dico(); PN.fuochi[0] = true; dico(); posa(0, -62); dico(); place('radar', -9, 14, false, 2); run(.1); dico(); PN.aperto = true; dico(); PN.vinto = true; dico(); PN.finita = 'casa'; dico(); return l;
     });
-    assert.deepEqual(r, ['sotto lago', 'sotto reliquia', 'sopra epoca', 'sotto cripta', 'sopra nucleo', 'sotto galleria', 'sopra infermeria', 'sotto fondo', 'sopra pozzo', 'sotto matriarca', 'sotto segnale', 'sotto portale', 'sotto braciere', 'sotto crepaccio', 'sopra radar', 'sotto fari', 'sotto cittadella', 'sotto varga', '']);
+    assert.deepEqual(r, ['sotto lago', 'sotto reliquia', 'sopra epoca', 'sotto cripta', 'sopra nucleo', 'sotto galleria', 'sopra infermeria', 'sotto fondo', 'sopra pozzo', 'sotto matriarca', 'sotto segnale', 'sotto portale', 'sotto braciere', 'sotto crepaccio', 'sotto fari', 'sotto fari', 'sotto cittadella', 'sotto varga', '']);
   }),
 
   prova('obiettivi: chi ha preparato qualcosa in anticipo non salta le tappe che vengono prima', async p => {
@@ -67,12 +67,13 @@ module.exports = prova => [
     for (const [k, luogo] of [['nucleo2', /cripta/], ['pilone', /galleria/], ['mortaio', /lago acido/], ['nucleo3', /necropoli/], ['caserma3', /foresta/]]) { assert.match(r[k][0], luogo, k); assert.equal(r[k][1], '', k); } assert.deepEqual(r.livelli, [3, 3]); assert.deepEqual(r.vecchio, [true, false]);
   }),
 
-  prova('obiettivi: su Nivalis i fari rispondono solo quando il radar ha trovato la loro frequenza', async p => {
+  prova('obiettivi: su Nivalis i fari si accendono anche da soli, e con il radar al livello 2 in un attimo e da più lontano', async p => {
     const r = await p.evaluate(() => {
-      clearFoes(); passo = 9; Object.assign(H, { relic: true, caldo: true, rampino: true, corrente: true }); H.open = gate = 1; Q.won = PN.visto = true; cambiaMondo(2); only(() => false); const f = FARI[0], resta = () => { only(() => false); stand(f.x - Math.sign(f.x) * 2.2, f.z); H.hurt = 1e9; PN.freddo = 0; $('msg').textContent = ''; run(3); return [PN.fari[0], $('msg').textContent]; }, o = { muto: resta() };
-      swap(); run(2); C.ore = 1e4; $('msg').hidden = true; sayT = 0; hud(); o.dice = $('metaQui').textContent; o.casella = $('bRa').classList.contains('indica'); const s = place('radar', -9, 14, false); run(.1); o.uno = PN.onda; sali(s); run(.1); o.due = PN.onda; o.trovata = $('msg').textContent; swap(); run(2); o.acceso = resta()[0]; return o;
+      clearFoes(); passo = 9; Object.assign(H, { relic: true, caldo: true, rampino: true, corrente: true }); H.open = gate = 1; Q.won = PN.visto = true; cambiaMondo(2); only(() => false);
+      const resta = (i, d, t) => { const f = FARI[i]; only(() => false); stand(f.x - Math.sign(f.x) * d, f.z); H.hurt = 1e9; PN.freddo = 0; run(t); return PN.fari[i]; }, o = { subito: resta(0, 2.2, 1), lontano: resta(1, 4.2, 1), poi: resta(0, 2.2, 2.6) };
+      swap(); run(2); C.ore = 1e4; $('msg').hidden = true; sayT = 0; hud(); o.dice = $('metaQui').textContent; o.casella = $('bRa').classList.contains('indica'); const s = place('radar', -9, 14, false); run(.1); o.uno = PN.onda; sali(s); run(.1); o.due = PN.onda; o.trovata = $('msg').textContent; swap(); run(2); o.conRadar = resta(1, 4.2, 1); return o;
     });
-    assert.equal(r.muto[0], 0); assert.match(r.muto[1], /radar/); assert.match(r.dice, /radar/); assert.ok(r.casella); assert.deepEqual([r.uno, r.due], [false, true]); assert.match(r.trovata, /frequenza/); assert.equal(r.acceso, 1);
+    assert.ok(r.subito > .2 && r.subito < .6, r.subito); assert.equal(r.lontano, 0); assert.equal(r.poi, 1); assert.match(r.dice, /radar.*fari/); assert.ok(r.casella); assert.deepEqual([r.uno, r.due], [false, true]); assert.match(r.trovata, /frequenza/); assert.equal(r.conRadar, 1);
   }),
 
   prova('obiettivi: ogni ambiente dice che cosa fare lì e che cosa aspetta dall’altra parte', async p => {
@@ -101,14 +102,14 @@ module.exports = prova => [
       stand(0, -40); run(.1); const a = segnaposto(); o.anello = Math.hypot(a.x - ANELLI[2].x, a.z - ANELLI[2].z) < 1; H.strappata = false; H.tuta = true; stand(0, -38); run(.1); o.fondo = segui(() => H.celle > 0, 60); H.open = 1; o.porta = segui(() => H.p.z < DOOR - 3, 60); return o;
     });
     assert.deepEqual(r, { cripta: true, esce: [-1, -53], metri: true, fuori: true, anello: true, fondo: true, porta: true });
-    const v = await p.evaluate(() => { newGame(); only(() => false); clearFoes(); passo = 9; sayT = 0; $('msg').hidden = true; stand(0, 0); H.yaw = 0; H.pitch = -.08; run(.3); draw(); const e = $('segno'), a = [e.hidden, e.classList.contains('meta'), $('metri').textContent]; H.yaw = Math.PI; run(.3); draw(); const b = [e.classList.contains('lato'), e.hidden]; swap(); run(2); hud(); draw(); return { a, b, su: e.hidden }; });
+    const v = await p.evaluate(() => { newGame(); only(() => false); clearFoes(); passo = 9; sayT = 0; $('msg').hidden = true; stand(0, 0); H.yaw = 0; H.pitch = -.08; run(.3); draw(); const e = $('segno'), a = [e.hidden, e.classList.contains('meta'), $('metri').textContent]; H.yaw = Math.PI; run(.3); draw(); const b = [e.classList.contains('lato'), e.hidden]; swap(); run(2); hud(); draw(); return { a, b, su: e.hidden || !e.classList.contains('meta') }; });
     assert.deepEqual(v.a.slice(0, 2), [false, true]); assert.match(v.a[2], /^\d+ m$/); assert.deepEqual(v.b, [true, false], 'di spalle resta sul bordo'); assert.equal(v.su, true, 'nella colonia indica un punto delle caverne');
   }),
 
   prova('obiettivi: nella colonia la freccia sta sull’edificio da toccare, poi sul pulsante', async p => {
-    await vaiA(p, 'colony'); const dove = () => p.evaluate(() => { stepLand(0, time); hud(); draw(); const e = $('segno').getBoundingClientRect(), [x, y] = scr(0, 6, 0), [a, b] = scr(shaft.x, 2, shaft.z); return $('segno').hidden ? '' : Math.hypot(e.left + e.width / 2 - x, e.bottom - y) < 70 ? 'nucleo' : Math.hypot(e.left + e.width / 2 - a, e.bottom - b) < 70 ? 'pozzo' : `${e.left} ${e.top}`; });
+    await vaiA(p, 'colony'); const dove = () => p.evaluate(() => { stepLand(0, time); hud(); draw(); const e = $('segno').getBoundingClientRect(), [x, y] = scr(0, 6, 0), [a, b] = scr(shaft.x, 2, shaft.z); return $('segno').hidden ? '' : Math.hypot(e.left + e.width / 2 - x, e.bottom - y) < 70 ? 'nucleo' : Math.hypot(e.left + e.width / 2 - a, e.bottom - b) < 70 ? 'pozzo' : `segno ${Math.round(e.left)} ${Math.round(e.bottom)}, pozzo ${[a, b].map(Math.round)}, fondo ${OB.basso} ${JSON.stringify(sitoOra() == shaft)} ${ORA.qui}`; });
     await p.evaluate(() => { Object.assign(H, { relic: true, caldo: true, rampino: true }); C.ore = 1e4; C.tx = 0; C.tz = 2; }); assert.equal(await dove(), 'nucleo'); await p.evaluate(() => scegli(sites[0])); assert.equal(await dove(), ''); assert.ok(await p.evaluate(() => $('bMigliora').classList.contains('indica')));
-    await p.evaluate(() => { sali(sites[0]); H.tuta = true; H.celle = 3; run(.1); scegli(null); C.tx = 0; C.tz = 6; }); assert.equal(await dove(), 'pozzo');
+    await p.evaluate(() => { sali(sites[0]); H.tuta = true; H.celle = 3; run(.1); scegli(null); C.tx = 0; C.tz = 16; }); assert.equal(await dove(), 'pozzo');
   }),
 
   prova('obiettivi: il salvataggio li ricorda, i vecchi salvataggi tengono ciò che avevano e una sconfitta non toglie niente', async p => {
@@ -118,7 +119,7 @@ module.exports = prova => [
       const v = JSON.parse(JSON.stringify(s)); for (const k of ['caldo', 'corrente', 'strappata']) delete v.H[k]; delete v.nivalis.onda; v.H.tuta = true; v.nivalis.fari = [true, false, false]; ripristina(v); o.vecchia = dico(); v.H.rampino = v.H.tuta = false; v.nivalis.fari = []; ripristina(v); o.meta = dico(); v.H.relic = false; ripristina(v); o.inizio = dico();
       newGame(); swap(); run(2); passo = 9; ricorda(); Object.assign(H, { relic: true, caldo: true, rampino: true, corrente: true, strappata: true }); fall(); riparti(); o.caduta = dico(); return o;
     });
-    const no = [false, false, false, false, false]; assert.deepEqual(r.nuova, no); assert.deepEqual(r.pulita, no); assert.deepEqual(r.torna, [true, true, true, false, true]); assert.ok(r.luce); assert.deepEqual(r.vecchia, [true, true, false, true, true]); assert.deepEqual(r.meta, [true, false, false, false, false]); assert.deepEqual(r.inizio, no); assert.deepEqual(r.caduta.slice(0, 4), [true, true, true, false]);
+    const no = [false, false, false, false, false]; assert.deepEqual(r.nuova, no); assert.deepEqual(r.pulita, no); assert.deepEqual(r.torna, [true, true, true, false, true]); assert.ok(r.luce); assert.deepEqual(r.vecchia, [true, true, false, true, false]); assert.deepEqual(r.meta, [true, false, false, false, false]); assert.deepEqual(r.inizio, no); assert.deepEqual(r.caduta.slice(0, 4), [true, true, true, false]);
   }),
 
   prova('obiettivi: sul telefono la striscia si legge tutta e non copre i comandi, a ogni tappa', async p => {

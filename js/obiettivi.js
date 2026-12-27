@@ -17,7 +17,7 @@ const infermeria = () => sites.find(s => s.kind == 'infermeria');
 function intreccia() {
   if (H.rampino && !H.corrente && livNucleo() > 1) { H.corrente = true; mostraStanze(); trillo(); return 'La corrente arriva fino alle caverne: gli anelli del rampino si sono accesi.'; }
   if (H.strappata && view == 'colony' && sites.some(s => s.kind == 'infermeria' && s.k >= 1)) { H.strappata = false; H.tuta = true; veste(); trillo(); return 'L’infermeria ha ricucito la tuta: ora puoi camminare dentro il lago di acido.'; }
-  if (mondo > 1 && !PN.onda && livelloDi('radar') > 1) { PN.onda = true; trillo(); return 'Il radar ha trovato la frequenza dei fari: adesso possono accendersi.'; }
+  if (mondo > 1 && !PN.onda && livelloDi('radar') > 1) { PN.onda = true; trillo(); return PN.aperto ? '' : 'Il radar ha trovato la frequenza dei fari: ora si accendono in un attimo e da più lontano.'; }
   return '';
 }
 const trillo = () => [523, 784, 1047].forEach((f, i) => setTimeout(() => tone(.6, .12, f, f, 'sine'), i * 130));
@@ -28,8 +28,8 @@ function nelPozzo() {
 }
 
 /* ---------- le tappe della storia ----------
-   dove: l'ambiente in cui si compie   testo: che cosa fare, detto lì   via: la stessa cosa detta dall'altro ambiente   fatto: compiuta   presto: si può preparare prima, quindi non vuol dire che quelle precedenti siano superate
-   meta: il punto delle caverne a cui porta il segnaposto   casella, sito: il pulsante o l'edificio da toccare nella colonia   costo, per: cristalli che servono, e per che cosa   come: la missione che chiede la stessa cosa   arrivo: la frase con cui le caverne accolgono chi scende */
+   dove: l'ambiente in cui si compie   testo: che cosa fare, detto lì   via: la stessa cosa detta dall'altro ambiente   fatto: compiuta
+   meta: il punto delle caverne a cui porta il segnaposto   casella, sito: il pulsante o l'edificio da toccare nella colonia   dice: due parole sulla freccia al posto dei metri   costo, per: cristalli che servono, e per che cosa   come: la missione che chiede la stessa cosa   arrivo: la frase con cui le caverne accolgono chi scende */
 const punto = (x, y, z, q = null) => ({ x, y, z, q }), sulDono = STANZE.map(q => punto(q.dono.x, q.dono.y + 1.3, q.dono.z, q)), sullaCassa = CASSE.map(c => punto(c.x, c.y + 1.2, c.z, STANZE[c.stanza])), pari = (x, z, h = 2) => punto(x, NIV.terra(x, z) + h, z);
 const altarino = punto(0, 2.8, -47), oltre = punto(0, 2.7, DOOR - 3.5), inFondo = [punto(0, 2.4, -92), punto(0, 2.8, -100)], anelloFuori = punto(ANELLI[2].x, ANELLI[2].y, ANELLI[2].z), anelloDentro = punto(ANELLI[3].x, ANELLI[3].y, ANELLI[3].z, STANZE[1]);
 /* il più vicino all'esploratrice fra quelli che vanno bene. Si chiede a ogni fotogramma: non crea liste nuove */
@@ -48,18 +48,17 @@ const TAPPE = [
   { id: 'segnale', dove: 'cave', testo: 'Ascolta il segnale in fondo alla sala della Matriarca', fatto: () => AV.note.has(6), meta: () => inFondo[0], arrivo: 'La grotta è silenziosa.' },
   { id: 'portale', dove: 'cave', testo: 'Attraversa il portale e segui Varga', fatto: () => false, meta: () => inFondo[1], arrivo: 'La grotta è silenziosa.' },
 ];
-const suiFuochi = FUOCHI.map(f => pari(f.x, f.z, 2.4)), suiFari = FARI.map(f => pari(f.x, f.z, 3)), cittadella = pari(0, -134), suVarga = pari(VARGA.x, VARGA.z, 2.4), spento = i => !(PN.fari[i] >= 1);
+const suiFuochi = FUOCHI.map(f => pari(f.x, f.z, 2.4)), suiFari = FARI.map(f => pari(f.x, f.z, 3)), cittadella = pari(0, -134), suVarga = pari(VARGA.x, VARGA.z, 2.4), spento = i => !(PN.fari[i] >= 1), esca = i => FUOCHI[i].arena && !(FUOCHI[i].pausa > 0), inCarica = () => { for (const k of PN.fari) if (k > 0 && k < 1) return true; return false; };
 const TAPPE2 = [
   { id: 'braciere', dove: 'cave', testo: 'Il freddo ti consuma: raggiungi il primo braciere', fatto: () => PN.fuochi[0], meta: () => suiFuochi[0], arrivo: 'Il freddo non aspetta: resta vicino ai fuochi.' },
   { id: 'crepaccio', dove: 'cave', testo: 'Attraversa il crepaccio saltando sui pilastri', fatto: () => H.p.z < -60 || PN.fuochi[2], meta: () => suiFuochi[2], arrivo: 'Il freddo non aspetta: resta vicino ai fuochi.' },
-  { id: 'radar', dove: 'colony', come: 'radar', presto: true, testo: () => antenna() ? 'Porta il radar al livello 2: troverà la frequenza dei fari' : 'Costruisci il radar e portalo al livello 2: troverà la frequenza dei fari', via: 'I fari sono muti: la loro frequenza la trova il radar della colonia, al livello 2', fatto: () => PN.onda, casella: () => antenna() ? '' : 'bRa', sito: antenna, costo: () => EDIFICI.radar.costo[antenna() ? 1 : 0], per: 'il radar' },
-  { id: 'fari', dove: 'cave', testo: 'Accendi i tre fari dei Primi', fatto: () => PN.aperto, meta: () => piuVicino(suiFari, spento), arrivo: 'I fari adesso ti sentono: entra nel cerchio finché non si accendono.' },
+  { id: 'fari', dove: 'cave', testo: () => inCarica() ? 'Resta nel cerchio finché il faro non si accende' : `Accendi i tre fari e il muro cadrà (${fariAccesi()} su 3)`, fatto: () => PN.aperto, meta: () => piuVicino(suiFari, spento), arrivo: 'Il muro cade quando i tre fari sono accesi: entra nel cerchio di luce accanto a ognuno.' },
   { id: 'cittadella', dove: 'cave', testo: 'Oltre il muro di ghiaccio, raggiungi la cittadella', fatto: () => !!PN.capo || PN.vinto, meta: () => cittadella, arrivo: 'Il freddo non aspetta: resta vicino ai fuochi.' },
-  { id: 'guardiano', dove: 'cave', testo: 'Attira il Guardiano vicino a un braciere acceso, poi colpiscilo', fatto: () => PN.vinto, meta: () => null },
+  { id: 'guardiano', dove: 'cave', testo: 'Attira il Guardiano vicino a un braciere acceso, poi colpiscilo', fatto: () => PN.vinto, meta: () => PN.capo && !(PN.capo.sciolto > 0) ? piuVicino(suiFuochi, esca) : null, dice: 'Attiralo qui' },
   { id: 'varga', dove: 'cave', testo: 'Raggiungi Varga, accanto al Cuore', fatto: () => PN.finita, meta: () => suVarga },
 ];
 /* la prossima tappa: quella dopo l'ultima compiuta, così chi salta un pezzo non torna indietro */
-function tappa() { const l = mondo > 1 ? TAPPE2 : TAPPE; let n = 0; for (let i = 0; i < l.length; i++) if (!l[i].presto && l[i].fatto()) n = i + 1; while (n < l.length && l[n].fatto()) n++; return l[n]; }
+function tappa() { const l = mondo > 1 ? TAPPE2 : TAPPE; let n = 0; for (let i = 0; i < l.length; i++) if (l[i].fatto()) n = i + 1; while (n < l.length && l[n].fatto()) n++; return l[n]; }
 
 /* ---------- mentre mancano i cristalli ----------
    le casse di Varga ne contengono, e nelle due grandi caverne c'è altro da trovare */
@@ -70,7 +69,7 @@ const inPiu = r => piuVicino(sullaCassa, r.cassa) || (preso(r.n) ? null : sulDon
 
 /* ---------- che cosa fare adesso ----------
    qui, la: le due righe della striscia   t, m: la tappa o la missione da indicare in questo ambiente   chiama: è ora di passare dall'altra parte */
-const ORA = { qui: '', la: '', t: null, m: null, chiama: false }, OB = { id: '', chiama: 0, zitto: 0, basso: 0, metri: -1 };   // id: la tappa di prima   chiama: secondi per cui il pulsante richiama sotto   zitto: secondi per cui le missioni aspettano, c'è un messaggio importante   basso: fin dove arriva la scena sopra il pannello   metri: quelli scritti accanto al segnaposto
+const ORA = { qui: '', la: '', t: null, m: null, chiama: false }, OB = { id: '', chiama: 0, zitto: 0, basso: 0 };   // id: la tappa di prima   chiama: secondi per cui il pulsante richiama sotto   zitto: secondi per cui le missioni aspettano, c'è un messaggio importante   basso: fin dove arriva la scena sopra il pannello
 const minuscola = s => s[0].toLowerCase() + s.slice(1), mancano = n => n == 1 ? 'manca un cristallo' : `mancano ${n} cristalli`, conPremio = m => `${m.testo} (${premioDi(m)})`, corti = t => Math.max(0, Math.ceil((t?.costo?.() || 0) - C.ore));
 function compito() {
   const o = ORA, t = tappa(), qui = t?.dove == view, n = corti(t); o.t = o.m = null; o.qui = o.la = ''; o.chiama = false;
@@ -109,24 +108,26 @@ function mostraMeta() {
 
 /* ---------- il segnaposto delle caverne ----------
    il prossimo punto verso la meta: per entrare in una stanza o uscirne si passa dall'imbocco. m: metri di strada che restano */
-const SG = { x: 0, y: 0, z: 0, m: 0 }, bocca = (q, u) => [q.s * (q.x0 + u), q.z0];
+const SG = { x: 0, y: 0, z: 0, m: 0, dice: '', scritto: '' }, doveS = V(0, 0, 0), doveE = V(0, 0, 0);   // scritto: ciò che si legge adesso sulla freccia
+/* si passa dall'imbocco della stanza q, u metri dentro */
+function passaDa(q, u) { const s = SG, x = q.s * (q.x0 + u); s.m += Math.hypot(s.x - x, s.z - q.z0); s.x = x; s.y = q.base + 2.2; s.z = q.z0; }
 function segnaposto() {
   const t = tappa(), r = t?.dove == 'colony' && corti(t) > POCO && ripiego(), g = t?.dove == 'cave' ? t.meta() : r ? inPiu(r) : null; if (!g) return null;
-  const a = mondo > 1 ? null : H.q, b = g.q, s = SG; s.x = g.x; s.y = g.y; s.z = g.z; s.m = 0; let x = g.x, z = g.z;
-  if (b && a != b) { const [bx, bz] = bocca(b, b.porta < .6 ? 0 : 1.2); s.m += Math.hypot(x - bx, z - bz); s.x = x = bx; s.z = z = bz; s.y = b.base + 2.2; }
-  if (a && a != b) { const [ax, az] = bocca(a, -1.2); s.m += Math.hypot(x - ax, z - az); s.x = ax; s.z = az; s.y = a.base + 2.2; }
+  const a = mondo > 1 ? null : H.q, b = g.q, s = SG; s.x = g.x; s.y = g.y; s.z = g.z; s.m = 0; s.dice = t.dice || ''; if (b && a != b) passaDa(b, b.porta < .6 ? 0 : 1.2); if (a && a != b) passaDa(a, -1.2);
   s.m += Math.hypot(s.x - H.p.x, s.z - H.p.z); return s;
 }
 
 /* ---------- il segno sulla scena ----------
-   la freccia della guida e quella della colonia stanno sopra la cosa da toccare, il segnaposto sta nel punto da raggiungere e dice i metri. Mai due insieme: fuori dallo schermo il segno sta sul bordo e dice da che parte girarsi */
-const doveS = V(0, 0, 0), doveE = V(0, 0, 0);
+   la freccia della guida e quella della colonia stanno sopra la cosa da toccare, quella delle tappe sul punto da raggiungere e dice i metri. Mai due insieme.
+   Se il punto è fuori dallo schermo la freccia sta di lato e dice da che parte girarsi. Quella delle tappe resta lontana dai comandi e non copre il mirino */
 function segnala() {
-  const e = $('segno'), c = view == 'colony', l = insegna() && !(GU.fatta > 0) && !H.down && LEZIONI[GU.passo].qui?.(), s = !c && !l && !impara() && !(H.down > 0) && $('boss').hidden && segnaposto(), k = c && !C.plan && !scelto && !imparaBase() && sitoOra();
-  const q = l || s && s.m > 3 && s || k && doveE.set(k.x, k == shaft ? 2.6 : EDIFICI[k.kind].alto, k.z); if (e.hidden == !!q) e.hidden = !q; if (!q) return;
-  const W = innerWidth, A = innerHeight, davanti = doveS.copy(q).applyMatrix4(cam.matrixWorldInverse).z < -.1, destra = doveS.x > 0; doveS.copy(q).project(cam); let x = (doveS.x + 1) / 2 * W, y = (1 - doveS.y) / 2 * A;
-  const lato = !davanti || x < 30 || x > W - 30; if (lato) { x = destra ? W - 76 : 76; if (!c) y = A * .5 + 20; } const alto = c ? 130 : 40, sopra = !lato && y < alto; y = lato && !c ? y : sopra ? c ? 170 : 110 : clamp(y, c ? 130 : 70, c ? OB.basso || A - 40 : A - 40);
-  e.classList.toggle('meta', q == s); e.classList.toggle('lato', lato); e.classList.toggle('destra', lato && destra); e.classList.toggle('sopra', sopra);
-  if (q == s) { const m = Math.round(s.m); if (m != OB.metri) { OB.metri = m; $('metri').textContent = `${m} m`; } e.style.opacity = !lato && Math.hypot(x - W / 2, y - A / 2) < 60 ? .4 : 1; } else e.style.opacity = 1;   // davanti al mirino si fa da parte
-  e.style.transform = `translate(${x}px,${y - (k && !sopra && !lato ? 26 : 0)}px) translate(-50%,${q == s ? '-50%' : '-100%'})`;
+  const e = $('segno'), c = view == 'colony', l = insegna() && !(GU.fatta > 0) && !H.down && LEZIONI[GU.passo].qui?.(), s = !c && !l && !impara() && !(H.down > 0) && ($('boss').hidden || mondo > 1) && segnaposto(), k = c && !C.plan && !scelto && !imparaBase() && sitoOra();
+  const q = l || s && (s.dice || s.m > 3) && s || k && doveE.set(k.x, k == shaft ? 2.6 : EDIFICI[k.kind].alto, k.z); if (e.hidden == !!q) e.hidden = !q; if (!q) return;
+  const W = innerWidth, A = innerHeight, m = q == s, bordo = !m ? 30 : coarse && W > A ? 165 : 60, alto = !m ? c ? 130 : 70 : A < 481 ? 142 : W < 701 ? 266 : 190, davanti = doveS.copy(q).applyMatrix4(cam.matrixWorldInverse).z < -.1, destra = doveS.x > 0; doveS.copy(q).project(cam); let x = (doveS.x + 1) / 2 * W, y = (1 - doveS.y) / 2 * A;
+  const lato = !davanti || x < bordo || x > W - bordo, sopra = !lato && y < (c ? 130 : 40), fondo = c ? OB.basso || A - 40 : A - 40; if (lato) { const o = m ? bordo : 76; x = destra ? W - o : o; y = m ? Math.max(alto, A * .46) : c ? clamp(y, alto, fondo) : A * .5 + 20; } else y = sopra ? m ? alto : c ? 170 : 110 : clamp(y - (k ? 26 : 0), alto, m ? Math.max(alto, A * .62) : fondo);
+  if (m && !lato && Math.abs(x - W / 2) < 34 && y > A / 2 - 22 && y < A / 2 + 48) y = A / 2 - 22;
+  e.classList.toggle('meta', m); e.classList.toggle('lato', lato); e.classList.toggle('destra', lato && destra); e.classList.toggle('sopra', sopra); e.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
+  if (!m) return; const t = s.dice || `${Math.round(s.m)} m`; if (t != s.scritto) $('metri').textContent = s.scritto = t;
+  /* la scritta sta dalla parte opposta al mirino, se c'è posto */
+  const largo = s.dice ? 124 : 80, orlo = bordo > 100 ? 142 : 0, fuori2 = Math.abs(x - W / 2) < 100 && !lato; let sinistra = fuori2 ? x < W / 2 : x > W / 2; if (x - largo < orlo) sinistra = false; if (x + largo > W - orlo) sinistra = true; e.classList.toggle('oltre', sinistra);
 }

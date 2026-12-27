@@ -9,3 +9,4 @@ const COLONNE = 8, FOTO = [
 document.documentElement.style.setProperty('--righe', Math.ceil(FOTO.length / COLONNE));
 /* la foto di un oggetto: riempie in larghezza il posto che trova. Chi legge lo schermo sente già il nome accanto */
 const foto = k => { const i = FOTO.indexOf(k); return `<i class="foto" aria-hidden="true" style="--c:${i % COLONNE};--r:${Math.floor(i / COLONNE)}"></i>`; };
+const ico = k => `<svg class="ico" aria-hidden="true"><use href="#i-${k}"/></svg>`;   // i disegni dei comandi stanno in index.html

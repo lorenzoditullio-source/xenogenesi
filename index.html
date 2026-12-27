@@ -10,28 +10,43 @@
 </head><body class="cave">
 <canvas id="c" aria-label="Scena di gioco 3D"></canvas>
 <div id="brina"></div>
+<svg hidden><defs>
+ <symbol id="i-vita" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21.5C5 16.5 2 12.6 2 8.6 2 5.300 4.500 3 7.400 3 9.300 3 11 4 12 5.600 13 4 14.700 3 16.600 3 19.500 3 22 5.300 22 8.600c0 4-3 7.900-10 12.900z"/></symbol>
+ <symbol id="i-freddo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" d="M12 2v20M3.300 7l17.400 10M20.700 7L3.300 17M9 3.500l3 3 3-3M9 20.500l3-3 3 3M2.800 11l4-1.100-1.100-4M21.200 13l-4 1.100 1.100 4M5.700 18.100l1.100-4-4-1.100M18.300 5.900l-1.100 4 4 1.100"/></symbol>
+ <symbol id="i-colonia" viewBox="0 0 24 24"><path fill="currentColor" d="M11 2h2v4.100A9.500 9.500 0 0 1 21.500 15h-19A9.500 9.500 0 0 1 11 6.100zM1.500 17h21v4H15v-2.500H9V21H1.500z"/></symbol>
+ <symbol id="i-caverne" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M1 21.500 4.500 9 10 3l6 1 4.500 6L23 21.500h-5.500C17.500 15 16 11 12 11s-5.500 4-5.500 10.500zM11 13h2v4h2.500L12 21.500 8.500 17H11z"/></symbol>
+ <symbol id="i-pausa" viewBox="0 0 24 24"><path fill="currentColor" d="M5 3h5v18H5zM14 3h5v18h-5z"/></symbol>
+ <symbol id="i-arsenale" viewBox="0 0 24 24"><path fill="currentColor" d="M1.500 7H16V5h3v2h3.500v5H14l-1.500 3H9.500L8 20H3l1.500-7h-3z"/></symbol>
+ <symbol id="i-spara" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"><circle cx="12" cy="12" r="6.800"/><path d="M12 1.500v5M12 17.500v5M1.500 12h5M17.500 12h5"/></g><circle cx="12" cy="12" r="2" fill="currentColor"/></symbol>
+ <symbol id="i-salta" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M5 11l7-7 7 7M5 17.500l7-7 7 7"/><path stroke="currentColor" stroke-width="2.400" stroke-linecap="round" d="M6 22h12"/></symbol>
+ <symbol id="i-rampino" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" d="M22 2 11.500 12.500M11.500 12.500C7 11 3 13 3 17.500l2.500-1.500M11.500 12.500C13 17 11 21 6.500 21L8 18.500M11.500 12.500 6 18"/></symbol>
+ <symbol id="i-raggio" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M9 12h13"/><circle cx="5" cy="12" r="3.500" fill="currentColor"/></symbol>
+ <symbol id="i-ventaglio" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2.600" stroke-linecap="round" d="M9 9.500 20 4M9.500 12H22M9 14.500 20 20"/><circle cx="4.500" cy="12" r="3" fill="currentColor"/></symbol>
+ <symbol id="i-lancia" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2.600" stroke-linecap="round" d="M2 12h13"/><path fill="currentColor" d="M13 5.500 23.500 12 13 18.500 15.500 12z"/><path stroke="currentColor" stroke-width="2.200" stroke-linecap="round" d="M8 7v10"/></symbol>
+ <symbol id="i-granate" viewBox="0 0 24 24"><circle cx="10.500" cy="14.500" r="7.500" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" d="M15.500 8.500 18 6c1-1 2-1 3 0M20.500 2v.500M22.500 9v.500"/></symbol>
+</defs></svg>
 <div id="hud">
  <div id="tags"></div><div id="box" hidden></div><div id="aim"></div>
- <div id="top"><div class="plate"><h1>Xenogenesi</h1><div class="tanks" id="tanks" aria-label="Energia"></div><div id="freddo" role="img" aria-label="Freddo" hidden>Freddo<span><i id="gelo"></i></span></div><div id="col" style="margin-top:5px"></div><div class="res" id="res" hidden></div><div id="arrivo" hidden></div></div>
- <div id="btns"><button id="pausa">Pausa</button><button id="apriArs">Arsenale <b id="punti" aria-label="punti">0</b></button><button id="swap"></button></div></div>
+ <div id="top"><div class="plate"><h1>Xenogenesi</h1><div class="riga" id="energia" title="La tua energia"><svg class="ico" aria-hidden="true"><use href="#i-vita"/></svg><div class="tanks" id="tanks" role="img" aria-label="Energia"></div></div><div class="riga" id="freddo" role="img" aria-label="Freddo" title="Il freddo: scaldati a un fuoco" hidden><svg class="ico" aria-hidden="true"><use href="#i-freddo"/></svg><span class="barra"><i id="gelo"></i></span></div><div class="riga" id="col" title="Quanto resiste la colonia"><svg class="ico" aria-hidden="true"><use href="#i-colonia"/></svg><span class="barra"><i id="barraC"></i></span><b id="quantaC"></b></div><div id="inMano" hidden></div><div class="res" id="res" hidden></div><div id="arrivo" hidden></div></div>
+ <div id="btns"><button id="pausa" aria-label="Pausa" title="Pausa"><svg class="ico" aria-hidden="true"><use href="#i-pausa"/></svg></button><button id="apriArs"><svg class="ico" aria-hidden="true"><use href="#i-arsenale"/></svg><span>Arsenale</span> <b id="punti" aria-label="punti">0</b></button><button id="swap"></button></div></div>
  <div id="alarm" hidden><span>La colonia è sotto attacco</span><button id="def">Torna a difenderla</button></div>
  <div id="segno" hidden><i><svg viewBox="0 0 34 38"><path d="M12 3h10v15h9L17 35 3 18h9z"/></svg></i><b id="metri"></b></div><div id="mano" hidden></div>
  <div id="msg" role="status"></div><div id="meta" hidden><span id="metaQui"></span><small id="metaLa" hidden></small></div>
  <div id="lezione" hidden><span id="figura" aria-hidden="true"></span><p role="status"><b id="quale"></b> <span id="cosaFare"></span></p><button id="basta">Chiudi<kbd>G</kbd></button></div>
  <div id="boss" role="meter" aria-label="Vita della Matriarca" aria-valuemin="0" aria-valuemax="100" hidden><b id="nomeB">Matriarca</b><div><i id="vita"></i></div></div>
  <div id="map" class="plate"><canvas id="mm" width="300" height="300"></canvas></div>
- <div id="keys" class="plate">Clicca per prendere la mira, poi muovi il mouse. WASD per correre, spazio per saltare (tienilo premuto per andare più in alto), clic per sparare. R apre l’arsenale, Q cambia arma. Esc o P per la pausa. Con V sali alla colonia: lì costruisci torrette e addestri soldati.</div>
+ <div id="keys" class="plate">Clicca per prendere la mira, poi muovi il mouse. WASD per correre, spazio per saltare (tienilo premuto per andare più in alto), clic per sparare. R apre l’arsenale, Q cambia arma. M apre la mappa, Esc o P la pausa. Con V sali alla colonia: lì costruisci torrette e addestri soldati.</div>
  <div id="sotto" hidden><div id="poteri"></div>
   <div id="cmd" class="plate"><div id="guida" hidden><span id="passo" role="status"></span><button id="chiudi">Salta</button></div><p id="sel"></p><div id="lista"></div>
    <div id="scheda" hidden><span id="ritratto"></span><div><b id="chi"></b><p id="cosa"></p><p id="serve"></p></div><nav><button id="bMigliora">Livello 2<small></small></button><button id="bSmonta">Smonta<small></small></button><button id="bVia">Chiudi</button></nav></div>
    <div id="posa" hidden><button id="qui"></button><button id="no">Annulla</button></div></div></div>
- <div id="touch"><div id="stick"><i></i></div><div id="acts"><button id="arma" aria-label="Cambia arma" hidden></button><button id="hook" hidden>Rampino</button><button id="jump">Salta</button><button id="fire">Spara</button></div></div>
+ <div id="touch"><div id="stick"><i></i><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 7l8 9H42zM50 93l8-9H42zM7 50l9-8v16zM93 50l-9-8v16z"/></svg></div><div id="acts"><button id="arma" aria-label="Cambia arma" hidden></button><button id="hook" hidden><svg class="ico" aria-hidden="true"><use href="#i-rampino"/></svg><span>Rampino</span></button><button id="jump"><svg class="ico" aria-hidden="true"><use href="#i-salta"/></svg><span>Salta</span></button><button id="fire"><svg class="ico" aria-hidden="true"><use href="#i-spara"/></svg><span>Spara</span></button></div></div>
  <div id="epoch" hidden><div><h2>La reliquia apre tre strade alla colonia</h2><section id="ways"></section></div></div>
 </div>
 <div id="over" role="alertdialog" aria-labelledby="tOver" aria-describedby="comeFu" hidden><div><h2 id="tOver">La colonia è caduta</h2><p id="comeFu"></p><div id="consiglio"></div><nav><button id="again"> <small></small></button><button id="dallaprima">Ricomincia dalla prima ondata<small>Tieni edifici, truppe e cristalli di adesso</small></button></nav></div></div>
-<div id="win" hidden><div><h2 id="vinto">La Matriarca è caduta</h2><p id="fine"></p><dl id="conti"></dl><button id="again2">Nuova partita</button><button id="stay">Resta sul pianeta</button></div></div>
+<div id="win" hidden><div><h2 id="vinto">La Matriarca è caduta</h2><p id="fine"></p><nav><button id="stay">Resta sul pianeta</button><button id="again2">Nuova partita</button></nav><dl id="conti"></dl></div></div>
 <div id="menu" role="dialog" aria-labelledby="fermo" hidden><div><h2 id="fermo">Partita in pausa</h2>
- <p id="obiettivo"></p><button id="ripeti">Ripeti la guida</button><button id="rileggi">Rileggi la storia</button><button id="apriDiario" aria-expanded="false" aria-controls="diario"></button><ul id="diario" hidden></ul>
+ <p id="obiettivo"></p><button id="apriCarta">Mappa e significato dei segni</button><button id="ripeti">Ripeti la guida</button><button id="rileggi">Rileggi la storia</button><button id="vediTitoli">Titoli di coda</button><button id="apriDiario" aria-expanded="false" aria-controls="diario"></button><ul id="diario" hidden></ul>
  <label for="volume">Volume <output id="volumeV"></output></label><input id="volume" type="range" min="0" max="100" step="5">
  <label for="vista">Velocità della visuale <output id="vistaV"></output></label><input id="vista" type="range" min="40" max="200" step="10">
  <div class="dito"><b id="lTasti">Pulsanti sullo schermo</b><div id="tasti" class="gruppo" role="group" aria-labelledby="lTasti"><button data-v="0.85">Piccoli</button><button data-v="1">Medi</button><button data-v="1.2">Grandi</button></div></div>
@@ -47,12 +62,18 @@
  <h3>Reperti</h3><p>Quello che riportano a casa vale per tutta la partita.</p><div id="reperti"></div></div></div>
 <div id="incontro" role="dialog" aria-labelledby="tInc" hidden><div id="veduta"></div><button id="dopo">Decido dopo</button><div><h2 id="tInc"></h2><p id="trovato"></p><div id="premio"></div><nav><button id="rischia"> <small></small></button><button id="sicuri"> <small></small></button></nav></div></div>
 <div id="gira">Metti il telefono in orizzontale</div>
+<section id="carta" hidden role="dialog" aria-label="Mappa"><div><canvas id="cartaC" width="640" height="640"></canvas><div><h2>Mappa</h2><ul id="legenda"></ul><button id="chiudiCarta">Chiudi la mappa</button></div></div></section>
 <div id="iris"></div>
 <div id="storia" role="dialog" tabindex="-1" aria-labelledby="titolo" hidden><button id="installa" hidden>Installa il gioco</button><p id="istruzioni" hidden>In Safari tocca <b>Condividi</b>, poi <b>Aggiungi alla schermata Home</b>. Il gioco avrà la sua icona e si aprirà a schermo intero.</p><button id="salta">Salta la storia</button><div><div aria-live="polite"><h2 id="titolo"></h2><p id="testo"></p></div><nav><button id="indietro">Indietro</button><span id="conta"></span><button id="avanti">Avanti</button></nav></div></div>
 <div id="ripresa" role="dialog" aria-labelledby="bentornata" hidden><div><h2 id="bentornata">La colonia ti aspettava</h2>
  <div id="scelta"><p id="dove"></p><nav><button id="dacapo">Ricomincia da capo</button><button id="riprendi">Riprendi</button></nav></div>
  <div id="conferma" hidden><p>La partita salvata andrà persa e ripartirai dall’inizio.</p><nav><button id="ripensaci">Annulla</button><button id="sicuro">Sì, ricomincia</button></nav></div></div></div>
 <div id="bivio" role="dialog" aria-labelledby="tBivio" hidden><div><h2 id="tBivio">Il Cuore può essere usato una volta sola</h2><p>«Non sono prigioniera» dice Varga. «Il Cuore può darci l’energia per tornare a casa, oppure ridare ai Primi la loro forma. Io ho già scelto di restare. Adesso scegli tu.»</p><nav><button id="casa">Torniamo a casa<small>Il Cuore alimenta la nave della colonia</small></button><button id="primi">Liberiamo i Primi<small>Il Cuore annulla la trasformazione</small></button></nav></div></div>
+<div id="titoli" role="dialog" tabindex="-1" aria-label="Titoli di coda" hidden><div id="rullo">
+ <h2>Xenogenesi</h2>
+ <dl><dt>Pensato in Abruzzo da</dt><dd>Damiano</dd><dd>Eleonora</dd><dd>e il papà</dd></dl>
+ <dl><dt>Creato nel cloud da</dt><dd>Claude</dd></dl>
+ <p>Grazie per aver giocato</p></div><button id="saltaTitoli">Salta<kbd>Esc</kbd></button></div>
 <div id="load"><b>Xenogenesi</b><span id="lt" role="status">Preparo il pianeta…</span></div>
 <script src="js/installa.js"></script>
 <script src="js/avvio.js"></script>
@@ -84,10 +105,12 @@
 <script src="js/avventura.js"></script>
 <script src="js/paesaggi.js"></script>
 <script src="js/obiettivi.js"></script>
+<script src="js/mappa.js"></script>
 <script src="js/impostazioni.js"></script>
 <script src="js/storia.js"></script>
 <script src="js/salva.js"></script>
 <script src="js/caduta.js"></script>
 <script src="js/guida.js"></script>
+<script src="js/titoli.js"></script>
 <script src="js/main.js"></script>
 </body></html>

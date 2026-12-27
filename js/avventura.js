@@ -10,7 +10,7 @@ const MESSAGGI = [
   { stanza: 2, u: 15, d: 0, titolo: 'Giorno 6', testo: 'La tuta regge. Se mi stai ascoltando, batti la Matriarca e seguimi. Io ho trovato una fessura e passo adesso.' },
   { x: 0, z: -92, se: () => Q.won, titolo: 'Segnale in arrivo', testo: 'Qui Varga. Sono viva, sono dall’altra parte. È il mondo dei Primi: tutto ghiaccio, e una luce che si accende ogni notte. Non sono sola.' },
   { mondo: 2, x: -6, z: -13, titolo: 'Giorno 7', testo: 'Qui il freddo uccide in meno di un minuto. I bracieri dei Primi funzionano ancora: avvicinati e si accendono. Vai da un fuoco all’altro.' },
-  { mondo: 2, x: -7, z: -66, titolo: 'Giorno 9', testo: 'Alcuni Primi rimasero qui e costruirono tre fari, per richiamare chi era partito dentro un corpo nuovo. Nessuno è mai tornato.' },
+  { mondo: 2, x: -7, z: -66, titolo: 'Giorno 9', testo: 'Alcuni Primi rimasero qui e costruirono tre fari, per richiamare chi era partito dentro un corpo nuovo. Nessuno è mai tornato. Ma il muro di ghiaccio cade solo davanti alla loro luce.' },
   { mondo: 2, x: 9, z: -106, titolo: 'Giorno 12', testo: 'Ho trovato Renzi. Lo sciame lo ha cambiato, ma mi ha riconosciuta. Dentro quelle creature c’è ancora qualcuno.' },
   { mondo: 2, x: 6, z: -143, titolo: 'Giorno 15', testo: 'Il Guardiano protegge il Cuore, la macchina che trasforma. Il suo ghiaccio cede solo quando atterra vicino a un braciere acceso.' },
   { stanza: 3, u: 31, d: 3, titolo: 'Renzi, giorno 2', testo: 'Questi funghi sono piantati in file. Era un campo. I Primi coltivavano, mangiavano, avevano paura come noi.' },

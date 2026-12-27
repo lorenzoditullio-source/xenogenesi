@@ -27,7 +27,7 @@ const aiuti = () => {
   window.mira = v => { const dx = v.x - cam.position.x, dy = v.y - cam.position.y, dz = v.z - cam.position.z; H.yaw = Math.atan2(-dx, -dz); H.pitch = Math.atan2(dy, Math.hypot(dx, dz)); };
   /* esploratrice nella sala, ingresso già concluso, Matriarca ferma in fondo che non attacca finché non glielo si chiede */
   window.sala = (x, z, fase = 1) => {
-    only(() => false); if (C.wave < 1e8) clearFoes(); H.relic = true; relic.visible = false;
+    only(() => false); if (C.wave < 1e8) clearFoes(); H.relic = H.caldo = true; relic.visible = false;
     if (!Q.on) { H.open = 1; run(.1); stand(0, -69); for (let t = 0; !(Q.on && queen.st == 'caccia' && !queen.act) && t < 20; t += 1 / 60) { H.hurt = 1; __x.step(1 / 60); } }
     marks.forEach(m => m.o.visible = false); waves.forEach(w => w.o.visible = false); spits.forEach(s => s.o.visible = false); cave.pools.forEach(q => q.t = q.life);
     Object.assign(queen, { x: 0, z: -88, y: floorH(0, -88), yaw: Math.PI, roll: 0, vx: 0, vz: 0, vy: 0, air: false, st: 'caccia', act: '', phase: fase, hp: queen.s.vita * (4 - fase) / 3 }); replant(queen); Q.list = []; Q.wait = 1e9;

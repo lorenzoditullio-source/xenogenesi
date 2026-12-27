@@ -140,8 +140,11 @@ module.exports = prova => [
     /* in superficie: via, torretta e un soldato */
     await v(); await p.click('#evo'); await p.click('#ways button:nth-child(1)'); await p.evaluate(() => run(1)); await p.click('#bTu'); const [x, y] = await p.evaluate(() => { stepLand(0, time); return scr(13, 0, -11); }); await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.up(); await p.click('#bSo'); await p.evaluate(() => run(2));
     passi.colonia = await p.evaluate(() => [C.way, sites.some(s => s.kind == 'turret' && Math.abs(s.x - 13) < 1), crew.length > 0]);
-    /* di nuovo sotto: si brucia la membrana e si combatte */
-    await v(); passi.membrana = await p.evaluate(() => { esplora([[0, -52], [0, -56]], 60); H.yaw = H.pitch = 0; for (let t = 0; H.open < 1 && t < 5; t += 1 / 60) { firing = true; __x.step(1 / 60); } firing = false; return H.open; });
+    /* con la lega della cripta, che ha la sua prova, il Nucleo sale di livello e il raggio orbitale scende nel pozzo */
+    await p.evaluate(() => { H.rampino = true; C.ore = 1e3; C.tx = C.tz = 0; run(.1); hud(); }); const tocca = async (x, y, z) => p.mouse.click(...await p.evaluate(q => { stepLand(0, time); return scr(...q); }, [x, y, z])); await tocca(0, 3, 0); await p.click('#bMigliora'); await p.click('#bVia');
+    await p.evaluate(() => { C.tz = 12; run(.1); hud(); }); await p.click('#porbita'); await tocca(-4, .5, 13); await p.evaluate(() => run(2));
+    /* di nuovo sotto, a combattere */
+    await v(); passi.membrana = await p.evaluate(() => { esplora([[0, -52], [0, -56]], 60); return H.open; });
     passi.scontro = await p.evaluate(() => { const t = combatti(280); run(11); return { vinta: Q.won, sotto: t < 280, colonia: C.hp > 0, schermo: !$('win').hidden, via: /militare/.test($('win').innerText) }; });
     assert.deepEqual(passi, { reliquia: true, colonia: ['militare', true, true], membrana: 1, scontro: { vinta: true, sotto: true, colonia: true, schermo: true, via: true } });
     await p.click('#again2'); assert.deepEqual(await p.evaluate(() => [view, H.p.z, Q.won, H.relic, C.way]), ['cave', 0, false, false, '']);

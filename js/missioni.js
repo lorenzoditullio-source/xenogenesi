@@ -3,6 +3,7 @@
 /* id: con questo nome si salva   fatto: vero quando è compiuta, guardando lo stato della partita   casella, sito: il pulsante da mettere in evidenza o l'edificio da toccare   puo: ciò che serve c'è; senza, si passa alla missione dopo   ore, punti: premio in cristalli e in punti per l'Arsenale */
 const usati = new Set(), livelloDi = k => Math.max(0, ...sites.filter(s => s.kind == k).map(s => s.liv)), quanti = k => crew.filter(u => u.tipo == k).length;
 const MISSIONI = [
+  { id: 'fari', testo: 'Porta il radar al livello 2: i fari di Nivalis si accenderanno in un attimo', fatto: () => livelloDi('radar') > 1, puo: () => mondo > 1, casella: () => livelloDi('radar') ? '' : 'bRa', sito: () => sites.find(s => s.kind == 'radar'), ore: 80 },
   { id: 'torretta', testo: 'Tocca una torretta e portala al livello 2', fatto: () => livelloDi('turret') > 1, sito: () => sites.find(s => s.kind == 'turret' && s.liv < 2), ore: 50 },
   { id: 'infermeria', testo: 'Costruisci un’infermeria: cura i feriti e ripara la colonia', fatto: () => livelloDi('infermeria') > 0, casella: 'bIn', ore: 60 },
   { id: 'segnale', testo: 'Manda la squadra nella tempesta, verso un segnale sconosciuto', fatto: () => PA.luoghi.size > 0, punti: 10 },
