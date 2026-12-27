@@ -29,9 +29,9 @@
  <div id="epoch" hidden><div><h2>La reliquia apre tre strade alla colonia</h2><section id="ways"></section></div></div>
 </div>
 <div id="over" role="alertdialog" aria-labelledby="tOver" aria-describedby="comeFu" hidden><div><h2 id="tOver">La colonia è caduta</h2><p id="comeFu"></p><div id="consiglio"></div><nav><button id="again"> <small></small></button><button id="dallaprima">Ricomincia dalla prima ondata<small>Tieni edifici, truppe e cristalli di adesso</small></button></nav></div></div>
-<div id="win" hidden><div><h2 id="vinto">La Matriarca è caduta</h2><p id="fine"></p><dl id="conti"></dl><button id="again2">Nuova partita</button><button id="stay">Resta sul pianeta</button></div></div>
+<div id="win" hidden><div><h2 id="vinto">La Matriarca è caduta</h2><p id="fine"></p><nav><button id="stay">Resta sul pianeta</button><button id="again2">Nuova partita</button></nav><dl id="conti"></dl></div></div>
 <div id="menu" role="dialog" aria-labelledby="fermo" hidden><div><h2 id="fermo">Partita in pausa</h2>
- <p id="obiettivo"></p><button id="ripeti">Ripeti la guida</button><button id="rileggi">Rileggi la storia</button><button id="apriDiario" aria-expanded="false" aria-controls="diario"></button><ul id="diario" hidden></ul>
+ <p id="obiettivo"></p><button id="ripeti">Ripeti la guida</button><button id="rileggi">Rileggi la storia</button><button id="vediTitoli">Titoli di coda</button><button id="apriDiario" aria-expanded="false" aria-controls="diario"></button><ul id="diario" hidden></ul>
  <label for="volume">Volume <output id="volumeV"></output></label><input id="volume" type="range" min="0" max="100" step="5">
  <label for="vista">Velocità della visuale <output id="vistaV"></output></label><input id="vista" type="range" min="40" max="200" step="10">
  <div class="dito"><b id="lTasti">Pulsanti sullo schermo</b><div id="tasti" class="gruppo" role="group" aria-labelledby="lTasti"><button data-v="0.85">Piccoli</button><button data-v="1">Medi</button><button data-v="1.2">Grandi</button></div></div>
@@ -53,6 +53,11 @@
  <div id="scelta"><p id="dove"></p><nav><button id="dacapo">Ricomincia da capo</button><button id="riprendi">Riprendi</button></nav></div>
  <div id="conferma" hidden><p>La partita salvata andrà persa e ripartirai dall’inizio.</p><nav><button id="ripensaci">Annulla</button><button id="sicuro">Sì, ricomincia</button></nav></div></div></div>
 <div id="bivio" role="dialog" aria-labelledby="tBivio" hidden><div><h2 id="tBivio">Il Cuore può essere usato una volta sola</h2><p>«Non sono prigioniera» dice Varga. «Il Cuore può darci l’energia per tornare a casa, oppure ridare ai Primi la loro forma. Io ho già scelto di restare. Adesso scegli tu.»</p><nav><button id="casa">Torniamo a casa<small>Il Cuore alimenta la nave della colonia</small></button><button id="primi">Liberiamo i Primi<small>Il Cuore annulla la trasformazione</small></button></nav></div></div>
+<div id="titoli" role="dialog" tabindex="-1" aria-label="Titoli di coda" hidden><div id="rullo">
+ <h2>Xenogenesi</h2>
+ <dl><dt>Pensato in Abruzzo da</dt><dd>Damiano</dd><dd>Eleonora</dd><dd>e il papà</dd></dl>
+ <dl><dt>Creato nel cloud da</dt><dd>Claude</dd></dl>
+ <p>Grazie per aver giocato</p></div><button id="saltaTitoli">Salta<kbd>Esc</kbd></button></div>
 <div id="load"><b>Xenogenesi</b><span id="lt" role="status">Preparo il pianeta…</span></div>
 <script src="js/installa.js"></script>
 <script src="js/avvio.js"></script>
@@ -89,5 +94,6 @@
 <script src="js/salva.js"></script>
 <script src="js/caduta.js"></script>
 <script src="js/guida.js"></script>
+<script src="js/titoli.js"></script>
 <script src="js/main.js"></script>
 </body></html>

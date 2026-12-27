@@ -204,7 +204,7 @@ const FINI = {
 function apriBivio() { fermo = 'bivio'; firing = false; for (const k in keys) keys[k] = false; stick.x = stick.y = 0; if (document.pointerLockElement) document.exitPointerLock(); document.body.classList.add('racconto'); $('bivio').hidden = false; $('casa').focus({ preventScroll: true }); }
 function decidi(k) {
   if (fermo != 'bivio') return; const f = FINI[k]; fermo = ''; PN.finita = k; $('bivio').hidden = true; bugs.forEach(releaseSpider); bugs.length = 0; if (k == 'primi') foes.forEach(f => f.hp = Math.min(f.hp, 1));
-  apriStoria(f.pagine, () => { setView('cave'); posa(0, -164); H.yaw = 0; $('msg').hidden = true; salva(); victory(f); });
+  apriStoria(f.pagine, () => { const torna = () => { setView('cave'); posa(0, -164); H.yaw = 0; $('msg').hidden = true; }; torna(); salva(); apriTitoli(() => { torna(); victory(f); }); });
 }
 $('casa').onclick = () => decidi('casa'); $('primi').onclick = () => decidi('primi');
 addEventListener('keydown', e => { if (fermo == 'bivio' && e.code != 'Tab' && !e.ctrlKey && !e.metaKey) e.stopImmediatePropagation(); }, true);
