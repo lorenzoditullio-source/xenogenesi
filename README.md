@@ -261,6 +261,8 @@ Per farlo comparire:
 | `js/sfida.js` | la sfida a ondate dopo la Matriarca |
 | `js/musica.js` | la musica, che cresce con il pericolo |
 | `js/classifica.js` | il nome di chi gioca, il punteggio e la classifica su questo dispositivo |
+| `js/comune.js` | la classifica di tutti i telefoni, solo per chi sceglie di partecipare |
+| `servizio/` | il servizio in rete della classifica di tutti: Worker di Cloudflare e tabella del database |
 | `js/voce.js` | i messaggi di Varga come sottotitoli, una frase per volta |
 | `js/ritmo.js` | passo lungo dove non c'è pericolo, agguati a chi cammina in pace, cerchio di ritorno dalle grandi caverne |
 | `js/schivata.js` | lo scatto che evita i colpi, i ragni che restano scoperti, l'avviso di chi attacca da dietro |
